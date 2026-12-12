@@ -61,8 +61,34 @@ function errorMessage(cause: unknown): string {
   return parsed.success ? parsed.data.message : 'unknown error';
 }
 
+const CID_V0 = /^Qm[1-9A-HJ-NP-Za-km-z]{44}$/;
+const CID_V1 = /^b[a-z2-7]{20,}$/;
+
+/** Path segments inside an IPFS directory; no `..`, `?`, `#` or encoded separators. */
+const SAFE_SEGMENT = /^[A-Za-z0-9._~-]+$/;
+
+function isCid(value: string): boolean {
+  return CID_V0.test(value) || CID_V1.test(value);
+}
+
+/** Maps `ipfs://<cid>/<path>` onto `<cid>/<path>`; rejects a non-CID or an unsafe path. */
 function ipfsPath(uri: string): string {
-  return uri.slice('ipfs://'.length).replace(/^ipfs\//, '');
+  const parts = uri
+    .slice('ipfs://'.length)
+    .replace(/^ipfs\//, '')
+    .split('/');
+
+  const cid = parts[0];
+
+  if (cid === undefined || !isCid(cid)) throw new Error('invalid ipfs cid');
+
+  for (const segment of parts.slice(1)) {
+    if (!SAFE_SEGMENT.test(segment) || segment === '.' || segment === '..') {
+      throw new Error('invalid ipfs path');
+    }
+  }
+
+  return parts.join('/');
 }
 
 async function relayText(url: string, relay: Relay): Promise<string> {

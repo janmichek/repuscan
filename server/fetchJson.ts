@@ -1,4 +1,4 @@
-import { blockedUrl } from './urlGuard';
+import { blockedResolvedUrl, systemResolver, type HostResolver } from './dnsGuard';
 
 const TIMEOUT_MS = 8_000;
 const MAX_BYTES = 256 * 1024;
@@ -68,13 +68,13 @@ function jsonFailure(text: string | null): RelayResult | null {
   return null;
 }
 
-async function fetchStep(current: URL): Promise<Step> {
+async function fetchStep(current: URL, timeoutMs: number): Promise<Step> {
   let response: Response;
 
   try {
     response = await fetch(current, {
       redirect: 'manual',
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
   } catch {
     return { result: { status: 502, body: 'Upstream unreachable', type: 'text/plain' } };
@@ -100,8 +100,16 @@ async function fetchStep(current: URL): Promise<Step> {
   return { result: { status: 200, body: text ?? '', type: 'application/json' } };
 }
 
-/** Relays JSON from a public https URL, for files served without CORS headers. */
-export async function relayJson(raw: string): Promise<RelayResult> {
+/**
+ * Relays JSON from a public https URL, for files served without CORS headers.
+ * `deadlineMs` is the total budget for the call; every hop and every DNS
+ * lookup spends from it so a slow upstream cannot pin the worker.
+ */
+export async function relayJson(
+  raw: string,
+  resolve: HostResolver = systemResolver,
+  deadlineMs: number = TIMEOUT_MS
+): Promise<RelayResult> {
   let current: URL;
 
   try {
@@ -110,10 +118,20 @@ export async function relayJson(raw: string): Promise<RelayResult> {
     return { status: 400, body: 'Bad url', type: 'text/plain' };
   }
 
-  for (let hop = 0; hop < MAX_HOPS; hop++) {
-    if (blockedUrl(current)) return { status: 400, body: 'Blocked url', type: 'text/plain' };
+  const deadline = Date.now() + deadlineMs;
 
-    const step = await fetchStep(current);
+  for (let hop = 0; hop < MAX_HOPS; hop++) {
+    // Resolve every hop, not just the first: a redirect must not reach an
+    // internal address, and a public name may point into the private range.
+    if (await blockedResolvedUrl(current, resolve)) {
+      return { status: 400, body: 'Blocked url', type: 'text/plain' };
+    }
+
+    const remaining = deadline - Date.now();
+
+    if (remaining <= 0) return { status: 502, body: 'Upstream timeout', type: 'text/plain' };
+
+    const step = await fetchStep(current, Math.max(1, remaining));
 
     if ('result' in step) return step.result;
 
@@ -123,14 +141,19 @@ export async function relayJson(raw: string): Promise<RelayResult> {
   return { status: 502, body: 'Too many redirects', type: 'text/plain' };
 }
 
-export async function relayResponse(raw: string): Promise<Response> {
-  const relayed = await relayJson(raw);
+export async function relayResponse(
+  raw: string,
+  resolve: HostResolver = systemResolver,
+  deadlineMs: number = TIMEOUT_MS
+): Promise<Response> {
+  const relayed = await relayJson(raw, resolve, deadlineMs);
 
   return new Response(relayed.body, {
     status: relayed.status,
     headers: {
       'content-type': relayed.type,
-      'cache-control': relayed.status === 200 ? 'public, s-maxage=3600, max-age=300' : 'no-store',
+      // Arbitrary upstream bodies must not be cached by a shared CDN.
+      'cache-control': relayed.status === 200 ? 'private, max-age=300' : 'no-store',
       'x-content-type-options': 'nosniff',
     },
   });

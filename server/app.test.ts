@@ -259,6 +259,8 @@ function testApp(
     networkStore: stores.networkStore ?? fakeNetworkStore(),
     ownerStore: stores.ownerStore ?? fakeOwnerStore(),
     reviewerStore: stores.reviewerStore ?? fakeReviewerStore(),
+    // Keep the relay and probe off the system resolver so the tests stay hermetic.
+    resolveHost: async () => ['93.184.216.34'],
   });
 }
 
@@ -677,7 +679,7 @@ describe('GET /api/fetch-json', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toContain('application/json');
-    expect(response.headers.get('cache-control')).toContain('s-maxage');
+    expect(response.headers.get('cache-control')).toContain('private');
   });
 
   test('refuses a blocked host', async () => {
@@ -688,9 +690,35 @@ describe('GET /api/fetch-json', () => {
     expect(response.status).toBe(400);
     expect(response.headers.get('cache-control')).toBe('no-store');
   });
+
+  test('applies the security headers to API responses', async () => {
+    const response = await testApp().request('/api/networks');
+
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(response.headers.get('x-frame-options')).toBe('DENY');
+    expect(response.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
+    expect(response.headers.get('content-security-policy')).toContain("frame-ancestors 'none'");
+    expect(response.headers.get('strict-transport-security')).toContain('max-age=');
+  });
 });
 
 describe('GET /api/probe', () => {
+  test('uses the default probe with the injected resolver', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () => new Response(null, { status: 200, headers: { 'content-type': 'text/html' } })
+      )
+    );
+
+    const response = await testApp().request(
+      `/api/probe?url=${encodeURIComponent('https://93.184.216.34/health')}`
+    );
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ ok: true, status: 200 });
+  });
+
   test('returns the probe result as JSON', async () => {
     const app = createApp({
       agentStore: fakeAgentStore(),

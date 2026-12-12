@@ -16,7 +16,7 @@ test('returns a probe result', async () => {
   );
 
   const response = await handler(
-    new Request(`https://app.example/api/probe?url=${encodeURIComponent('https://example.com')}`)
+    new Request(`https://app.example/api/probe?url=${encodeURIComponent('https://93.184.216.34')}`)
   );
 
   expect(response.status).toBe(200);

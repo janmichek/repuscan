@@ -96,27 +96,30 @@ describe('fetchRegistration', () => {
   it('rotates ipfs gateways', async () => {
     const tried: string[] = [];
 
-    const parsed = await fetchRegistration('ipfs://cid/agent.json', {
-      ipfsGateways: ['https://a.example/ipfs/', 'https://b.example/ipfs/'],
-      relay: async (url) => {
-        tried.push(url);
+    const parsed = await fetchRegistration(
+      'ipfs://QmT78zSuBmuS4z925WZfrqQ1qHaJ56DQaTfyMUF7F8ff5o/agent.json',
+      {
+        ipfsGateways: ['https://a.example/ipfs/', 'https://b.example/ipfs/'],
+        relay: async (url) => {
+          tried.push(url);
 
-        if (url.startsWith('https://a.')) throw new Error('502');
+          if (url.startsWith('https://a.')) throw new Error('502');
 
-        return { status: 200, body: BODY };
-      },
-    });
+          return { status: 200, body: BODY };
+        },
+      }
+    );
 
     expect(parsed.name).toBe('Atlas');
     expect(tried).toEqual([
-      'https://a.example/ipfs/cid/agent.json',
-      'https://b.example/ipfs/cid/agent.json',
+      'https://a.example/ipfs/QmT78zSuBmuS4z925WZfrqQ1qHaJ56DQaTfyMUF7F8ff5o/agent.json',
+      'https://b.example/ipfs/QmT78zSuBmuS4z925WZfrqQ1qHaJ56DQaTfyMUF7F8ff5o/agent.json',
     ]);
   });
 
   it('fails when every gateway is down', async () => {
     await expect(
-      fetchRegistration('ipfs://cid/agent.json', {
+      fetchRegistration('ipfs://QmT78zSuBmuS4z925WZfrqQ1qHaJ56DQaTfyMUF7F8ff5o/agent.json', {
         ipfsGateways: ['https://a.example/ipfs/'],
         relay: async () => {
           throw 'plain 502';
@@ -127,7 +130,7 @@ describe('fetchRegistration', () => {
 
   it('rotates past a gateway that returns a non-registration body', async () => {
     await expect(
-      fetchRegistration('ipfs://cid/agent.json', {
+      fetchRegistration('ipfs://QmT78zSuBmuS4z925WZfrqQ1qHaJ56DQaTfyMUF7F8ff5o/agent.json', {
         ipfsGateways: ['https://a.example/ipfs/'],
         relay: async () => ({ status: 200, body: '[]' }),
       })
@@ -135,11 +138,49 @@ describe('fetchRegistration', () => {
   });
 
   it('uses the default gateway list', async () => {
-    const parsed = await fetchRegistration('ipfs://cid/agent.json', {
-      relay: async (url) => ({ status: 200, body: url.startsWith(IPFS_GATEWAYS[0]) ? BODY : '[]' }),
-    });
+    const parsed = await fetchRegistration(
+      'ipfs://QmT78zSuBmuS4z925WZfrqQ1qHaJ56DQaTfyMUF7F8ff5o/agent.json',
+      {
+        relay: async (url) => ({
+          status: 200,
+          body: url.startsWith(IPFS_GATEWAYS[0]) ? BODY : '[]',
+        }),
+      }
+    );
 
     expect(parsed.name).toBe('Atlas');
+  });
+
+  it('rejects a non-CID ipfs path before calling a gateway', async () => {
+    const tried: string[] = [];
+
+    await expect(
+      fetchRegistration('ipfs://not-a-cid/agent.json', {
+        ipfsGateways: ['https://a.example/ipfs/'],
+        relay: async (url) => {
+          tried.push(url);
+
+          return { status: 200, body: BODY };
+        },
+      })
+    ).rejects.toThrow('invalid ipfs cid');
+    expect(tried).toEqual([]);
+  });
+
+  it('rejects an ipfs path that tries to escape the gateway directory', async () => {
+    const tried: string[] = [];
+
+    await expect(
+      fetchRegistration('ipfs://QmT78zSuBmuS4z925WZfrqQ1qHaJ56DQaTfyMUF7F8ff5o/../secret', {
+        ipfsGateways: ['https://a.example/ipfs/'],
+        relay: async (url) => {
+          tried.push(url);
+
+          return { status: 200, body: BODY };
+        },
+      })
+    ).rejects.toThrow('invalid ipfs path');
+    expect(tried).toEqual([]);
   });
 
   it('rejects non-registration and unsupported payloads', async () => {
@@ -196,7 +237,9 @@ describe('runMetadataBatch', () => {
   });
 
   it('passes an explicit gateway list to the fetch step', async () => {
-    const store = fakeStore([pending('ipfs://cid/agent.json')]);
+    const store = fakeStore([
+      pending('ipfs://QmT78zSuBmuS4z925WZfrqQ1qHaJ56DQaTfyMUF7F8ff5o/agent.json'),
+    ]);
 
     const result = await runMetadataBatch({
       store,
