@@ -27,16 +27,6 @@ export function AgentList({
   return (
     <div className="table-wrap">
       <table className="agents-table">
-        <colgroup>
-          <col style={{ width: '27%' }} />
-          <col style={{ width: '9%' }} />
-          <col style={{ width: '10%' }} />
-          <col style={{ width: '13%' }} />
-          <col style={{ width: '11%' }} />
-          <col style={{ width: '8%' }} />
-          <col style={{ width: '12%' }} />
-          <col style={{ width: '10%' }} />
-        </colgroup>
         <thead>
           <tr>
             <th>Agent</th>

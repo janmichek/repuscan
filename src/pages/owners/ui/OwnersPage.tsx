@@ -13,7 +13,6 @@ export function OwnersPage() {
     <>
       <PageHeader
         title="Owners"
-        description="Every indexed agent, one row per owner address."
         icon={Wallet}
         facts={window.facts}
         note={window.note}

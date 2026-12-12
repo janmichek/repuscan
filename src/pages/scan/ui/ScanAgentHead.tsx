@@ -32,16 +32,22 @@ export function ScanAgentHead({ agent, id, scanUrl }: Props) {
               {protocol}
             </span>
           ))}
-          <StarButton
-            kind="agent"
-            chainId={agent.chainId}
-            id={agent.tokenId}
-            label={name}
-            image={agent.imageUrl}
-          />
-          <a href={scanUrl} target="_blank" rel="noopener noreferrer">
-            View on 8004scan ↗
-          </a>
+          <span className="meta-actions">
+            <StarButton
+              kind="agent"
+              chainId={agent.chainId}
+              id={agent.tokenId}
+              label={name}
+              image={agent.imageUrl}
+            />
+            <a href={scanUrl} target="_blank" rel="noopener noreferrer">
+              View on 8004scan
+              <span className="ext-arrow" aria-hidden="true">
+                {' '}
+                ↗
+              </span>
+            </a>
+          </span>
         </>
       }
     />

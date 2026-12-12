@@ -1,4 +1,5 @@
-import { useStarred, type StarKind } from '../../../shared/lib/explorer';
+import { Link } from '@tanstack/react-router';
+import { ALL_NETWORKS, useStarred, type StarKind } from '../../../shared/lib/explorer';
 import { StarredGroup } from './StarredGroup';
 import { useStarStats } from './useStarStats';
 
@@ -23,7 +24,10 @@ export function StarredPage() {
 
       {starred.length === 0 ? (
         <section className="state muted">
-          Nothing starred yet. Use “Star” on an agent, owner or reviewer page.
+          <p>Nothing starred yet. Use “Star” on an agent, owner or reviewer page.</p>
+          <Link className="btn btn-primary" to="/agents/$slug" params={{ slug: ALL_NETWORKS }}>
+            Browse agents
+          </Link>
         </section>
       ) : (
         GROUPS.map((group) => {

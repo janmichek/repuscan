@@ -77,7 +77,10 @@ export function AgentRow({ agent, chains, live, pinned }: Props) {
       <AgentChainCell agent={agent} chain={chain} />
       <AgentServicesCell agent={agent} services={services} />
       <AgentScoreCell agent={agent} live={live} />
-      <td className="num">{agent.feedbackCount}</td>
+      <td className="num feedback-count">
+        {agent.feedbackCount}
+        <span className="feedback-unit">feedback</span>
+      </td>
       <AgentOwnerCell agent={agent} known={known} />
       <td className="num">
         <Hint text={createdTitle} plain>
