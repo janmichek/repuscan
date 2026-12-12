@@ -123,6 +123,11 @@ function isNat64(hextets: readonly number[]): boolean {
   );
 }
 
+/**
+ * ::ffff:0:0/96 only. Deprecated IPv4-compatible (`::a.b.c.d`) and
+ * IPv4-translated (`::ffff:0:a.b.c.d`) forms classify as public; no resolver
+ * emits them.
+ */
 function isMappedIpv4(hextets: readonly number[]): boolean {
   if (!hextets.slice(0, 5).every((value) => value === 0)) return false;
 

@@ -1,4 +1,4 @@
-import { blockedResolvedUrl, systemResolver, type HostResolver } from './dnsGuard';
+import { blockedResolvedUrl, DNS_TIMEOUT_MS, systemResolver, type HostResolver } from './dnsGuard';
 
 const TIMEOUT_MS = 8_000;
 const MAX_BYTES = 256 * 1024;
@@ -121,17 +121,21 @@ export async function relayJson(
   const deadline = Date.now() + deadlineMs;
 
   for (let hop = 0; hop < MAX_HOPS; hop++) {
-    // Resolve every hop, not just the first: a redirect must not reach an
-    // internal address, and a public name may point into the private range.
-    if (await blockedResolvedUrl(current, resolve)) {
-      return { status: 400, body: 'Blocked url', type: 'text/plain' };
-    }
-
     const remaining = deadline - Date.now();
 
     if (remaining <= 0) return { status: 502, body: 'Upstream timeout', type: 'text/plain' };
 
-    const step = await fetchStep(current, Math.max(1, remaining));
+    // Resolve every hop, not just the first: a redirect must not reach an
+    // internal address, and a public name may point into the private range.
+    // The DNS budget comes out of the same deadline, so redirects cannot add
+    // a second full DNS timeout to the call.
+    if (
+      await blockedResolvedUrl(current, resolve, ['https:'], Math.min(DNS_TIMEOUT_MS, remaining))
+    ) {
+      return { status: 400, body: 'Blocked url', type: 'text/plain' };
+    }
+
+    const step = await fetchStep(current, Math.max(1, deadline - Date.now()));
 
     if ('result' in step) return step.result;
 

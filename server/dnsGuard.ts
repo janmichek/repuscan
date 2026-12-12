@@ -4,7 +4,7 @@ import { blockedAddress, blockedUrl } from './urlGuard';
 export type HostResolver = (hostname: string) => Promise<readonly string[]>;
 
 /** A slow nameserver must not pin a request socket on a public route. */
-const DNS_TIMEOUT_MS = 2_000;
+export const DNS_TIMEOUT_MS = 2_000;
 
 /** Resolves through the system resolver; tests inject a deterministic fake. */
 export const systemResolver: HostResolver = async (hostname) => {
