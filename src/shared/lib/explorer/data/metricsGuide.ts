@@ -411,9 +411,9 @@ export const METRIC_GROUPS = [
         name: '8004scan score',
         summary: 'A second opinion read live from 8004scan’s public API.',
         rule: 'The overall score and its feedback average, side by side with this explorer’s numbers.',
-        where: '8004scan tile; “vs 8004scan” tab.',
+        where: 'Raw on-chain hint; 8004scan tile; “vs 8004scan” tab.',
         caveat:
-          '8004scan is a comparison, not a dependency. If its API is unreachable the tile empties and nothing else changes.',
+          '8004scan is a comparison, not a dependency. If its API is unreachable the tile and the Raw on-chain hint say so and nothing else changes.',
       },
     ],
   },

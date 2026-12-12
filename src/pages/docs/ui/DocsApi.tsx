@@ -49,8 +49,8 @@ curl 'https://repuscan.example/api/owners/directory?chain=8453&page=1&pageSize=5
         browser run. The OpenAPI document is generated from <code>shared/schemas.ts</code>.
       </p>
       <p className="docs-note">
-        8004scan still appears on the agent page, but only as a comparison tile and the “vs
-        8004scan” tab. It does not feed the list, the network totals or the ranking.
+        8004scan still appears on the agent page as the Raw on-chain hint, the comparison tile and
+        the “vs 8004scan” tab. It does not feed the list, the network totals or the ranking.
       </p>
     </section>
   );
