@@ -1,9 +1,15 @@
 import { TileBox } from './TileBox';
 import type { Tile } from './tileTypes';
 
-export function StatTiles({ tiles }: { tiles: Tile[] }) {
+type Props = {
+  tiles: Tile[];
+  /** The reputation score band: one surface with hairline dividers. */
+  band?: boolean | undefined;
+};
+
+export function StatTiles({ tiles, band }: Props) {
   return (
-    <div className="tiles">
+    <div className={band ? 'tiles tiles-band' : 'tiles'}>
       {tiles.map((tile) => (
         <TileBox key={tile.label} tile={tile} />
       ))}

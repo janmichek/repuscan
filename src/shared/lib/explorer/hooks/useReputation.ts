@@ -128,6 +128,11 @@ export function useReputation(
           `n = ${onchain?.count ?? stats.coverage.total}${onchain?.capped ? ' (capped)' : ''}`,
           rawGap !== null && rawGap > 0.5 ? `+${formatNumber(rawGap)} vs filtered` : '',
           rep.counts.unknown ? `${rep.counts.unknown} unclassified not scored` : '',
+          scanScore
+            ? `8004scan ${formatNumber(scanScore.total)}`
+            : scan.error
+              ? '8004scan unreachable'
+              : '',
         ]
           .filter(Boolean)
           .join(' · '),
@@ -138,22 +143,6 @@ export function useReputation(
           rawValue === null || rawValue === undefined
             ? undefined
             : { kind: 'gauge', value: rawValue },
-      },
-      {
-        label: '8004scan',
-        value: scanScore ? formatNumber(scanScore.total) : '—',
-        hint: scan.error
-          ? 'unreachable'
-          : scanScore?.feedback
-            ? `its feedback avg ${formatNumber(scanScore.feedback.average)}`
-            : scan.loading
-              ? ''
-              : 'not scored there',
-        title: "8004scan's overall score, read live from its public API — see the vs 8004scan tab",
-        docs: '8004scan',
-        tone: 'quiet',
-        loading: scan.loading,
-        meter: scanScore ? { kind: 'gauge', value: scanScore.total } : undefined,
       },
     ];
   }, [agent.reputation, rep, stats, scan.data, scan.error, scan.loading]);

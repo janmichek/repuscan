@@ -73,6 +73,7 @@ export function ColumnChart({ title, columns, series, marker, height = 150 }: Pr
     ...columns.map((column) => column.segments.reduce((a, s) => a + s.value, 0))
   );
 
+  const compact = columns.length > 0 && columns.length < 14 && max <= 2;
   const ticks = ticksFor(max);
   const yTop = ticks.at(-1) ?? 1;
   const plotH = height - PAD.top - PAD.bottom;
@@ -83,7 +84,32 @@ export function ColumnChart({ title, columns, series, marker, height = 150 }: Pr
     <figure className="chart">
       <ColumnChartLegend title={title} marker={marker} series={series} />
       {columns.length === 0 ? <p className="muted chart-empty">Nothing dated to plot.</p> : null}
-      <div ref={plot} style={{ display: columns.length === 0 ? 'none' : undefined }}>
+      {compact ? (
+        <div className="chart-strip">
+          {columns.map((column, index) => {
+            const total = column.segments.reduce((sum, segment) => sum + segment.value, 0);
+            const barHeight = total === 0 ? 0 : Math.max(8, (total / max) * 100);
+
+            const label =
+              index === 0 ||
+              index === columns.length - 1 ||
+              index === Math.floor((columns.length - 1) / 2)
+                ? column.label
+                : undefined;
+
+            return (
+              <span key={column.label} className="chart-strip-col" title={column.title}>
+                <span
+                  className="chart-strip-bar"
+                  style={{ height: `${barHeight}%`, opacity: total === 0 ? 0.18 : 1 }}
+                />
+                {label ? <small>{label}</small> : null}
+              </span>
+            );
+          })}
+        </div>
+      ) : null}
+      <div ref={plot} style={{ display: columns.length === 0 || compact ? 'none' : undefined }}>
         {columns.length === 0 ? null : (
           <ColumnChartPlot
             width={width}

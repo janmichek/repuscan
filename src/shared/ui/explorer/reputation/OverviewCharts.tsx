@@ -7,9 +7,9 @@ import { ColumnChart } from '../ColumnChart';
 import { COUNT_SERIES } from '../palette';
 
 const ACTIVITY_SERIES = [
-  { key: 'rating', label: 'scored rating', color: 'var(--cyan-400)' },
-  { key: 'other', label: 'not scored', color: 'var(--cyan-500)' },
-  { key: 'revoked', label: 'revoked', color: 'var(--cyan-600)' },
+  { key: 'rating', label: 'scored rating', color: 'var(--chart-1)' },
+  { key: 'other', label: 'not scored', color: 'var(--chart-other)' },
+  { key: 'revoked', label: 'revoked', color: 'var(--warn)' },
 ];
 
 export function OverviewCharts({
