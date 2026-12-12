@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   SERVERLESS_POOL,
   SERVERLESS_STATEMENT_TIMEOUT_MS,
+  WORKER_STATEMENT_TIMEOUT_MS,
   WORKER_POOL,
   createSql,
   type PostgresFactory,
@@ -100,7 +101,7 @@ describe('createSql', () => {
     expect(WORKER_POOL).toBe(5);
   });
 
-  it('limits serverless statements and leaves the worker unlimited', () => {
+  it('caps serverless statements tighter than worker statements', () => {
     const seen: number[] = [];
 
     const factory: PostgresFactory = (_url, options) => {
@@ -122,7 +123,7 @@ describe('createSql', () => {
     createSql('postgres://db', SERVERLESS_POOL, factory);
     createSql('postgres://db', WORKER_POOL, factory);
 
-    expect(seen).toEqual([SERVERLESS_STATEMENT_TIMEOUT_MS, 0]);
+    expect(seen).toEqual([SERVERLESS_STATEMENT_TIMEOUT_MS, WORKER_STATEMENT_TIMEOUT_MS]);
   });
 
   it('constructs the real driver lazily and closes it', async () => {

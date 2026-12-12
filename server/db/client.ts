@@ -43,10 +43,15 @@ export const WORKER_POOL = 5;
 /** Hung API queries fail into the live fallback instead of the platform limit. */
 export const SERVERLESS_STATEMENT_TIMEOUT_MS = 5_000;
 
+/** A worker query that never returns means a half-open socket; fail it and retry. */
+export const WORKER_STATEMENT_TIMEOUT_MS = 60_000;
+
 const OPTIONS = { prepare: false, idle_timeout: 20, connect_timeout: 5 } as const;
 
 function statementTimeout(maxConnections: number): number {
-  return maxConnections === SERVERLESS_POOL ? SERVERLESS_STATEMENT_TIMEOUT_MS : 0;
+  return maxConnections === SERVERLESS_POOL
+    ? SERVERLESS_STATEMENT_TIMEOUT_MS
+    : WORKER_STATEMENT_TIMEOUT_MS;
 }
 
 function wrap(raw: RawTx, root: RawSql): Sql {

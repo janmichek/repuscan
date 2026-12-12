@@ -98,6 +98,9 @@ process.on('SIGINT', stop);
 
 process.on('SIGTERM', stop);
 
+/** A hung RPC call must not freeze the whole pass; each chain gets its own budget. */
+const chainTimeoutMs = Number(process.env['INDEXER_CHAIN_TIMEOUT_MS'] ?? 600_000);
+
 async function syncAll(): Promise<void> {
   await runBounded(chains, chainConcurrency, async (chain) => {
     const rpc = clients.get(chain.chainId);
@@ -105,13 +108,21 @@ async function syncAll(): Promise<void> {
     if (!rpc) return;
 
     try {
-      const result = await syncChain({
-        chain,
-        rpc,
-        store: indexerStore,
-        log: console.log,
-        maxChunks,
-      });
+      const result = await Promise.race([
+        syncChain({
+          chain,
+          rpc,
+          store: indexerStore,
+          log: console.log,
+          maxChunks,
+        }),
+        new Promise<never>((_, reject) =>
+          setTimeout(
+            () => reject(new Error(`sync timed out after ${chainTimeoutMs}ms`)),
+            chainTimeoutMs
+          )
+        ),
+      ]);
 
       console.log(
         `${chain.slug}: ${result.indexedTo}/${result.safeHead} in ${result.chunks} chunk(s)${result.rewound ? ' after reorg' : ''}`
