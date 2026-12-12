@@ -10,14 +10,23 @@ const tempDirs: string[] = [];
 
 /** Every `IN (...)` list in the prune/guard SQL: both `NOT IN` and `CHECK`. */
 const IN_LIST = /\b(?:NOT\s+)?IN\s*\(([\d,\s]+)\)/g;
+const CHECK_LIST = /\bCHECK\s*\(chain_id\s+IN\s*\(([\d,\s]+)\)/g;
 
-function chainIdsFrom(sql: string): number[][] {
-  return [...sql.matchAll(IN_LIST)].map((match) =>
+function idsFrom(sql: string, pattern: RegExp): number[][] {
+  return [...sql.matchAll(pattern)].map((match) =>
     (match[1] ?? '')
       .split(',')
       .map((part) => Number(part.trim()))
       .filter((id) => Number.isInteger(id))
   );
+}
+
+function chainIdsFrom(sql: string): number[][] {
+  return idsFrom(sql, IN_LIST);
+}
+
+function checkIdsFrom(sql: string): number[][] {
+  return idsFrom(sql, CHECK_LIST);
 }
 
 function sortedIds(ids: readonly number[]): number[] {
@@ -121,10 +130,17 @@ describe('loadMigrations', () => {
 
     const kept = sortedIds(CHAIN_CATALOG.map((chain) => chain.chainId));
     const lists = [...chainIdsFrom(prune.sql), ...chainIdsFrom(guard.sql)];
+    const checks = checkIdsFrom(guard.sql);
 
+    expect(prune.sql).toContain('NOT IN');
     expect(lists.length).toBeGreaterThan(0);
+    expect(checks.length).toBeGreaterThan(0);
 
     for (const list of lists) {
+      expect(sortedIds(list)).toEqual(kept);
+    }
+
+    for (const list of checks) {
       expect(sortedIds(list)).toEqual(kept);
     }
 
@@ -145,8 +161,47 @@ describe('applyMigrations', () => {
 
     expect(applied).toEqual(['0001_first.sql', '0002_second.sql']);
     expect(state.transactions).toBe(2);
+    expect(
+      state.queries.some((entry) => entry.query.startsWith('SELECT pg_advisory_xact_lock'))
+    ).toBe(true);
     expect(state.queries.some((query) => query.query === migrations[0]?.sql)).toBe(true);
     expect(state.applied).toEqual(['0001_first.sql', '0002_second.sql']);
+  });
+
+  it('skips a migration another worker applied while waiting for the lock', async () => {
+    const state: FakeState = { applied: [], queries: [], transactions: 0 };
+    let selects = 0;
+
+    const db: Sql = {
+      async query(text: string, params: readonly QueryParam[] = []) {
+        state.queries.push({ query: text, params });
+
+        if (text.startsWith('SELECT version')) {
+          selects += 1;
+
+          return selects === 1 ? [] : [{ version: '0001_first.sql' }];
+        }
+
+        return [];
+      },
+      async transaction<T>(callback: (inner: Sql) => Promise<T>) {
+        state.transactions += 1;
+
+        return callback(db);
+      },
+      async close() {},
+    };
+
+    const first = migrations[0];
+
+    if (!first) return;
+
+    await expect(applyMigrations(db, [first])).resolves.toEqual([]);
+    expect(state.transactions).toBe(1);
+    expect(
+      state.queries.some((entry) => entry.query.startsWith('SELECT pg_advisory_xact_lock'))
+    ).toBe(true);
+    expect(state.queries.some((entry) => entry.query === first.sql)).toBe(false);
   });
 
   it('is idempotent', async () => {

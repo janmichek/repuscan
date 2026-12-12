@@ -42,7 +42,8 @@ export const MAINNET_ROWS_A = [
     79_095_237n,
     1_000n,
     15,
-    'https://bsc-mainnet.nodereal.io/v1/64a9df0874fb4a93b9d0a3849de012d3',
+    // Keyless public archive endpoint; the indexer can override with INDEXER_RPC_URL_56.
+    'https://56.rpc.thirdweb.com',
     1_000n,
   ],
   [

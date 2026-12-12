@@ -16,6 +16,9 @@ const SCHEMA_MIGRATIONS = `CREATE TABLE IF NOT EXISTS schema_migrations (
   applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 )`;
 
+/** Serializes concurrent app/worker startup so only one process applies a pending migration. */
+const MIGRATION_LOCK_KEY = '7412345678';
+
 /** Reads `NNNN_name.sql` files in lexical order; the version is the file name. */
 export async function loadMigrations(dir: string = DEFAULT_DIR): Promise<Migration[]> {
   const names = (await readdir(dir)).filter((name) => /^\d{4}_.+\.sql$/.test(name)).toSorted();
@@ -41,11 +44,22 @@ export async function applyMigrations(
   for (const migration of migrations) {
     if (done.has(migration.version)) continue;
 
-    await db.transaction(async (tx) => {
+    const appliedNow = await db.transaction(async (tx) => {
+      await tx.query('SELECT pg_advisory_xact_lock($1)', [MIGRATION_LOCK_KEY]);
+
+      const current = new Set(
+        appliedVersions.parse(await tx.query('SELECT version FROM schema_migrations'))
+      );
+
+      if (current.has(migration.version)) return false;
+
       await tx.query(migration.sql);
       await tx.query('INSERT INTO schema_migrations (version) VALUES ($1)', [migration.version]);
+
+      return true;
     });
-    applied.push(migration.version);
+
+    if (appliedNow) applied.push(migration.version);
   }
 
   return applied;
