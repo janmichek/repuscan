@@ -8912,6 +8912,7 @@ tbody tr:hover .addr-identicon {
 }
 
 .chart-strip {
+  position: relative;
   display: flex;
   align-items: flex-end;
   gap: 4px;
@@ -8929,12 +8930,31 @@ tbody tr:hover .addr-identicon {
 }
 
 .chart-strip-bar {
-  display: block;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 1px;
   width: 100%;
   max-width: 14px;
   min-height: 2px;
+  overflow: hidden;
   border-radius: 2px 2px 0 0;
   background: var(--chart-1);
+}
+
+.chart-strip-seg {
+  display: block;
+  flex-basis: 0;
+  width: 100%;
+  min-height: 1px;
+}
+
+.chart-strip-marker {
+  position: absolute;
+  top: 8px;
+  bottom: 20px;
+  z-index: 1;
+  border-left: 1.5px dashed var(--warn);
+  pointer-events: none;
 }
 
 .chart-strip small {
@@ -9116,6 +9136,8 @@ tbody tr:hover .addr-identicon {
 /* Topbar nav gets a real edge fade at the same width as its scroller. */
 @media (max-width: 1180px) {
   .nav {
+    /* Leave a fade-wide gap after the last link so it can scroll clear of the mask. */
+    padding-right: 80px;
     -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent);
     mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent);
   }

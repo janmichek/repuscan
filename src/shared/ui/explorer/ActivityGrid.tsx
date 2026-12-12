@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { DAY, MONTHS } from './activityMath';
+import { useEffect, useMemo, useState } from 'react';
+import { DAY, monthLabelsOf, visibleWeeks } from './activityMath';
 import { formatDate } from '../../lib/explorer';
 import type { ActivityCell } from './activityMath';
 import { ActivityGridHead } from './ActivityGridHead';
@@ -39,36 +39,19 @@ function yearWeeks(year: number, perDay: Map<number, number>): (ActivityCell | n
   return out;
 }
 
-function monthLabelsOf(weeks: (ActivityCell | null)[][]): { col: number; text: string }[] {
-  const labels: { col: number; text: string }[] = [];
-  let lastMonth = '';
+const CLOCK_TICK = 60_000;
 
-  weeks.forEach((week, col) => {
-    const first = week.find((cell) => cell);
+/** Keep the 30-day cutoff current while the card stays mounted. */
+function useNowSeconds(): number {
+  const [now, setNow] = useState(() => Date.now() / 1000);
 
-    if (!first) return;
-    const month = first.date.slice(5, 7);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now() / 1000), CLOCK_TICK);
 
-    if (month !== lastMonth) {
-      labels.push({ col, text: MONTHS[Number(month) - 1] ?? '' });
-      lastMonth = month;
-    }
-  });
+    return () => clearInterval(timer);
+  }, []);
 
-  return labels;
-}
-
-/** Keep the grid on the weeks that hold data, with one quiet week on each side. */
-function visibleWeeks(weeks: (ActivityCell | null)[][]): (ActivityCell | null)[][] {
-  const first = weeks.findIndex((week) => week.some((cell) => cell && cell.count > 0));
-
-  if (first === -1) return weeks;
-
-  let last = weeks.length - 1;
-
-  while (last > first && !weeks[last]?.some((cell) => cell && cell.count > 0)) last--;
-
-  return weeks.slice(Math.max(0, first - 1), Math.min(weeks.length, last + 2));
+  return now;
 }
 
 export function ActivityGrid({ times, label }: { times: number[]; label?: string }) {
@@ -112,9 +95,24 @@ export function ActivityGrid({ times, label }: { times: number[]; label?: string
   }, [perDay, year]);
 
   const activeDays = weeks.flat().filter((cell) => cell && cell.count > 0).length;
-  const lastAt = times.length > 0 ? Math.max(...times) : undefined;
-  const [now] = useState(() => Date.now() / 1000);
-  const recent30 = times.filter((time) => time >= now - 30 * DAY).length;
+  const now = useNowSeconds();
+
+  const lastAt = useMemo(() => {
+    let latest: number | undefined;
+
+    for (const time of times) {
+      if (time > now) continue;
+
+      if (latest === undefined || time > latest) latest = time;
+    }
+
+    return latest;
+  }, [times, now]);
+
+  const recent30 = useMemo(
+    () => times.filter((time) => time >= now - 30 * DAY && time <= now).length,
+    [times, now]
+  );
 
   return (
     <section className="panel activity">

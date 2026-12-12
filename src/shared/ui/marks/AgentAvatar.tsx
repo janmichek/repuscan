@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { arcPath } from './geometry';
 import { hashText, nextHash, pickColor } from './hash';
+import { SmallGlyph } from './SmallGlyph';
 import { toDisplayUrl } from '../../lib/explorer/data/metadata';
 
 const CELLS = [
@@ -169,43 +170,6 @@ function renderAvatarPattern({ art }: PatternProps) {
   );
 }
 
-const GLYPH_STARS = [
-  { x: 31, y: 10, r: 1.35 },
-  { x: 39, y: 14, r: 0.8 },
-  { x: 34, y: 19, r: 1.05 },
-] as const;
-
-function smallGlyph(art: AvatarArt) {
-  return (
-    <svg className="avatar-glyph-art" viewBox="0 0 50 50" aria-hidden="true">
-      {GLYPH_STARS.map((star, index) => (
-        <circle
-          key={`${star.x}-${star.y}`}
-          cx={star.x}
-          cy={star.y}
-          r={star.r}
-          fill={index % 2 === 0 ? art.accent : '#bfe9f2'}
-          opacity={0.55 + index * 0.07}
-        />
-      ))}
-      <path
-        d={arcPath({
-          cx: 26,
-          cy: 27,
-          radius: 17,
-          start: 70 + (art.orbit.start % 60),
-          sweep: 58 + (art.orbit.sweep % 46),
-        })}
-        fill="none"
-        stroke={art.accent}
-        strokeWidth="1.2"
-        strokeLinecap="round"
-        opacity="0.9"
-      />
-    </svg>
-  );
-}
-
 export function AgentAvatar({ image, label, pending, seed, large }: Props) {
   const [failedSrc, setFailedSrc] = useState<string | undefined>(undefined);
   const art = useMemo(() => buildArt(seed ?? label), [seed, label]);
@@ -242,7 +206,7 @@ export function AgentAvatar({ image, label, pending, seed, large }: Props) {
       </>
     );
   } else {
-    face = smallGlyph(art);
+    face = <SmallGlyph accent={art.accent} orbit={art.orbit} label={label} />;
   }
 
   return <span className={classes.join(' ')}>{face}</span>;

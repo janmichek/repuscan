@@ -3,6 +3,7 @@ import type { Column } from '../../lib/explorer/data/chartData';
 import type { Series } from './palette';
 import { ColumnChartLegend } from './ColumnChartLegend';
 import { ColumnChartPlot } from './ColumnChartPlot';
+import { ColumnChartStrip } from './ColumnChartStrip';
 import { PAD, buildBars, ticksFor } from './columnChartMath';
 
 type Props = {
@@ -49,6 +50,18 @@ function tipFor(columns: Column[], slot: number, width: number, hover: number | 
   };
 }
 
+function isCompact(columns: Column[], max: number): boolean {
+  return columns.length > 0 && columns.length < 14 && max <= 2;
+}
+
+function markerLeftFor(columns: Column[], marker: { at: number } | undefined): number | undefined {
+  if (!marker || columns.length === 0) return undefined;
+  const offset = columns[0]?.label === '< 0' ? 1 : 0;
+  const at = Math.min(marker.at, 100) / 10;
+
+  return Math.min(100, Math.max(0, ((offset + at) / columns.length) * 100));
+}
+
 export function ColumnChart({ title, columns, series, marker, height = 150 }: Props) {
   const plot = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(640);
@@ -73,41 +86,20 @@ export function ColumnChart({ title, columns, series, marker, height = 150 }: Pr
     ...columns.map((column) => column.segments.reduce((a, s) => a + s.value, 0))
   );
 
-  const compact = columns.length > 0 && columns.length < 14 && max <= 2;
+  const compact = isCompact(columns, max);
   const ticks = ticksFor(max);
   const yTop = ticks.at(-1) ?? 1;
   const plotH = height - PAD.top - PAD.bottom;
   const { slot, barW, bars } = buildBars(columns, width, plotH, yTop);
   const colors = Object.fromEntries(series.map((item) => [item.key, item.color]));
+  const markerLeft = markerLeftFor(columns, marker);
 
   return (
     <figure className="chart">
       <ColumnChartLegend title={title} marker={marker} series={series} />
       {columns.length === 0 ? <p className="muted chart-empty">Nothing dated to plot.</p> : null}
       {compact ? (
-        <div className="chart-strip">
-          {columns.map((column, index) => {
-            const total = column.segments.reduce((sum, segment) => sum + segment.value, 0);
-            const barHeight = total === 0 ? 0 : Math.max(8, (total / max) * 100);
-
-            const label =
-              index === 0 ||
-              index === columns.length - 1 ||
-              index === Math.floor((columns.length - 1) / 2)
-                ? column.label
-                : undefined;
-
-            return (
-              <span key={column.label} className="chart-strip-col" title={column.title}>
-                <span
-                  className="chart-strip-bar"
-                  style={{ height: `${barHeight}%`, opacity: total === 0 ? 0.18 : 1 }}
-                />
-                {label ? <small>{label}</small> : null}
-              </span>
-            );
-          })}
-        </div>
+        <ColumnChartStrip columns={columns} max={max} colors={colors} markerLeft={markerLeft} />
       ) : null}
       <div ref={plot} style={{ display: columns.length === 0 || compact ? 'none' : undefined }}>
         {columns.length === 0 ? null : (

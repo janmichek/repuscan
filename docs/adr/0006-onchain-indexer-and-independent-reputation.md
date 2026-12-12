@@ -23,7 +23,8 @@ scored deterministically, so every primary view can read owned data.
   chain-wide tag scales plus per-agent scores.
 - Serve `/api/agents`, `/api/agents/{chainId}/{tokenId}`, the reputation endpoint,
   `/api/networks` and `/api/networks/{chainId}/stats` from the owned stores.
-- Keep 8004scan only as a live comparison value on the agent detail page and the “vs 8004scan” tab.
+- Keep 8004scan only as a live comparison value on the agent detail page: the comparison tile, the
+  Raw on-chain tile hint, and the “vs 8004scan” tab.
 - Run the API on the Vercel Node.js runtime so `postgres.js` can use `DATABASE_URL`.
 
 ## Consequences
@@ -33,7 +34,7 @@ scored deterministically, so every primary view can read owned data.
   or database degrades to a 503 instead of a proxy 502.
 - Scores are reproducible: the same formula runs in the worker and the browser, and every response
   carries its formula version and a canonical-input hash.
-- 8004scan data is structurally limited to the comparison tile/tab, and the unused scan fetchers
-  are removed.
+- 8004scan data is structurally limited to the comparison tile, the Raw on-chain tile hint, and the
+  “vs 8004scan” tab, and the unused scan fetchers are removed.
 - ADR 0005’s sort restriction (`created_at`, `total_score`, `total_feedbacks`) no longer applies;
   SQL orders by score, feedback count, registration time and token id with unrated rows last.
