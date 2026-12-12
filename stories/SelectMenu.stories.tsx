@@ -7,7 +7,7 @@ const OPTIONS = [
   { value: 'base', label: 'Base', chainId: 8453 },
   { value: 'arbitrum', label: 'Arbitrum', chainId: 42161 },
   { value: 'optimism', label: 'Optimism', chainId: 10 },
-  { value: 'celo', label: 'Celo', chainId: 42220 },
+  { value: 'monad', label: 'Monad', chainId: 143 },
 ];
 
 const meta = {

@@ -481,8 +481,8 @@ describe('loadTxFacts', () => {
         logs: [feedbackLog(A, 3n, uri, ZERO)],
       }),
     });
-    // Base Sepolia scans at most 1,000 blocks at a time, from the registry's creation block.
-    const chain = { ...CHAIN, reputationFromBlock: 0n };
+    // Base Sepolia scans at most 250 blocks at a time through its logs endpoint.
+    const chain = { ...CHAIN, reputationFromBlock: 0n, logsRpcUrl: undefined };
     const facts = await loadTxFacts({
       chain,
       client,
@@ -495,7 +495,7 @@ describe('loadTxFacts', () => {
     expect(facts.file).toMatchObject({ uri, json: { text: 'ok' } });
     expect(seen.fromBlock).toBeLessThanOrEqual(4_321n);
     expect(seen.toBlock).toBeGreaterThanOrEqual(4_321n);
-    expect(seen.toBlock! - seen.fromBlock! + 1n).toBeLessThanOrEqual(1_000n);
+    expect(seen.toBlock! - seen.fromBlock! + 1n).toBeLessThanOrEqual(250n);
   });
 
   it('narrows the log window when the RPC refuses the configured range', async () => {
@@ -521,7 +521,7 @@ describe('loadTxFacts', () => {
           : [];
       },
     });
-    const chain = { ...CHAIN, reputationFromBlock: 0n };
+    const chain = { ...CHAIN, reputationFromBlock: 0n, logsRpcUrl: undefined };
     const facts = await loadTxFacts({
       chain,
       client,

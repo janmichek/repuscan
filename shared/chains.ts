@@ -1,17 +1,18 @@
-import { MAINNET_ROWS_A, MAINNET_ROWS_B, MAINNET_ROWS_C, TESTNET_ROWS } from './chainRows';
+import { MAINNET_ROWS_A, MAINNET_ROWS_B, TESTNET_ROWS } from './chainRows';
 import { chainFromRow } from './chainRows/row';
 
 /**
  * Every chain the explorer knows, in picker order. Pure data: the browser
  * maps it onto viem chain objects and the server reads it without a browser.
  *
- * Mainnets mirror 8004scan's EVM catalog. Start blocks are the IdentityRegistry
- * contract creation blocks where the public RPC exposes archive state, and the
- * earliest indexed registration otherwise, so a backfill never starts at genesis.
+ * The catalog is deliberately small: eight mainnets and four testnets. Start
+ * blocks are the IdentityRegistry contract creation blocks where the public
+ * RPC exposes archive state, and the earliest indexed registration otherwise,
+ * so a backfill never starts at genesis.
  */
 export type { ChainRecord } from './chainTypes';
 
-const MAINNET_ROWS = [...MAINNET_ROWS_A, ...MAINNET_ROWS_B, ...MAINNET_ROWS_C];
+const MAINNET_ROWS = [...MAINNET_ROWS_A, ...MAINNET_ROWS_B];
 
 export const CHAIN_CATALOG = [
   ...MAINNET_ROWS.map((row) => chainFromRow(row, false)),
