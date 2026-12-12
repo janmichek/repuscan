@@ -26,7 +26,9 @@ await writeFile(`${fn}/package.json`, `${JSON.stringify({ type: 'module' }, null
 await writeFile(
   `${fn}/.vc-config.json`,
   `${JSON.stringify(
-    { runtime: 'nodejs22.x', handler: 'index.js', launcherType: 'Nodejs', maxDuration: 10 },
+    // Cold starts on a suspended Postgres branch can outlast the 10 s default;
+    // the per-query statement timeout in server/db/client.ts still bounds queries.
+    { runtime: 'nodejs22.x', handler: 'index.js', launcherType: 'Nodejs', maxDuration: 30 },
     null,
     2
   )}\n`
