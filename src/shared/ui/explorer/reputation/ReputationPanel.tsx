@@ -67,7 +67,7 @@ export function ReputationPanel({
               Feedback dated back to {formatDate(agent.feedbackSince)} (log scan window).
             </p>
           ) : null}
-          <StatTiles tiles={tiles} />
+          <StatTiles tiles={tiles} band />
           <OverviewTab feedback={agent.feedback} stats={stats} report={report} rep={rep} />
         </>
       ),

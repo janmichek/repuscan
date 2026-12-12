@@ -49,6 +49,7 @@ export function Layout() {
         starCount={starCount}
         resolved={source.data}
         showSource={Boolean(scope.chain) && !isAgentsList}
+        showNetwork={!isAgentsList}
         onSwitch={onSwitch}
       />
       <main>

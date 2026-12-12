@@ -7,13 +7,16 @@ type Props = {
 };
 
 /**
- * The repuscan seal: a trust shield carrying a live reputation pulse, inside a
- * dark tile with a cyan-to-blue ring. Header and hero.
+ * The repuscan mark: a night tile split by a diagonal, a constellation of agents
+ * in the upper corner, a centred five-point star and a cyan quarter-circle.
+ * Header and favicon.
  */
 export function BrandMark({ size = 28, decorative }: Props) {
   const id = useId().replace(/:/g, '');
-  const ring = `ring-${id}`;
-  const badge = `badge-${id}`;
+  const tile = `tile-${id}`;
+  const base = `base-${id}`;
+  const lit = `lit-${id}`;
+  const mono = `mono-${id}`;
 
   return (
     <svg
@@ -26,34 +29,45 @@ export function BrandMark({ size = 28, decorative }: Props) {
       aria-hidden={decorative ? true : undefined}
     >
       <defs>
-        <linearGradient id={ring} x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#67e8f9" />
-          <stop offset="0.55" stopColor="#22d3ee" />
-          <stop offset="1" stopColor="#3b82f6" />
+        <clipPath id={tile}>
+          <rect x="0.5" y="0.5" width="31" height="31" rx="8" />
+        </clipPath>
+        <linearGradient id={base} x1="4" y1="2" x2="26" y2="30" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#0c2637" />
+          <stop offset="1" stopColor="#071a2a" />
         </linearGradient>
-        <linearGradient id={badge} x1="8" y1="7" x2="24" y2="25" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#a5f3fc" />
-          <stop offset="1" stopColor="#3b82f6" />
+        <linearGradient id={lit} x1="12" y1="14" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#113349" />
+          <stop offset="1" stopColor="#0d2a3e" />
+        </linearGradient>
+        <linearGradient id={mono} x1="9" y1="8" x2="23" y2="24" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#f2fcff" />
+          <stop offset="1" stopColor="#bde9f4" />
         </linearGradient>
       </defs>
-      <rect x="1.5" y="1.5" width="29" height="29" rx="9" fill={`url(#${ring})`} />
-      <rect x="4" y="4" width="24" height="24" rx="6.5" fill="#061522" />
-      <path
-        d="M16 7.2 23.6 10.1v5.8c0 4.7-3.1 7.9-7.6 9.5-4.5-1.6-7.6-4.8-7.6-9.5v-5.8Z"
-        fill="#22d3ee"
-        fillOpacity="0.07"
-        stroke={`url(#${badge})`}
-        strokeLinejoin="round"
-        strokeWidth="1.9"
-      />
-      <path
-        d="M11.7 16.2h2.8l1.7-3.7 2.1 7.4 1.5-3.7h2.5"
-        fill="none"
-        stroke="#67e8f9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="1.9"
-      />
+      <g clipPath={`url(#${tile})`}>
+        <rect x="0.5" y="0.5" width="31" height="31" fill={`url(#${base})`} />
+        <path d="M0.5 20.5 20.5 0.5H31.5V31.5H0.5Z" fill={`url(#${lit})`} />
+        <g fill="#dcf1fb">
+          <circle cx="22.5" cy="3.2" r="0.3" opacity="0.3" />
+          <circle cx="24.4" cy="2.0" r="0.52" opacity="0.72" />
+          <circle cx="26.5" cy="4.4" r="0.34" opacity="0.4" />
+          <circle cx="28.7" cy="2.2" r="0.56" opacity="0.78" />
+          <circle cx="30.8" cy="4.9" r="0.4" opacity="0.52" />
+          <circle cx="23.7" cy="6.5" r="0.3" opacity="0.3" />
+          <circle cx="26.1" cy="7.5" r="0.4" opacity="0.46" />
+          <circle cx="28.4" cy="9.3" r="0.3" opacity="0.3" />
+          <circle cx="30.5" cy="7.4" r="0.5" opacity="0.66" />
+          <circle cx="31.0" cy="10.5" r="0.34" opacity="0.4" />
+          <circle cx="27.0" cy="11.2" r="0.3" opacity="0.3" />
+          <circle cx="29.5" cy="13.4" r="0.3" opacity="0.28" />
+        </g>
+        <path
+          d="M16 7.9 17.94 13.03 23.42 13.29 19.14 16.72 20.58 22.01 16 19 11.42 22.01 12.86 16.72 8.58 13.29 14.06 13.03Z"
+          fill={`url(#${mono})`}
+        />
+        <circle cx="32" cy="32" r="8.2" fill="#10b4d3" />
+      </g>
     </svg>
   );
 }

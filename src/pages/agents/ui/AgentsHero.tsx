@@ -1,7 +1,6 @@
 import { Search } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { BrandMark } from '../../../shared/ui';
 
 type Props = {
   chainCount: number;
@@ -19,7 +18,7 @@ export function AgentsHero({ chainCount, initialQuery, onSearch }: Props) {
 
   return (
     <header className="agents-hero">
-      <BrandMark size={40} decorative />
+      <p className="agents-hero-kicker">ERC-8004 · independent reputation index</p>
       <h1>Explore 8004 reputations</h1>
       <p className="agents-hero-sub">
         Evaluate reputation, browse feedbacks and investigate for trustless agents

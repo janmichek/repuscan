@@ -3,11 +3,10 @@ import type { MouseEvent } from 'react';
 import {
   chainById,
   isNestedControl,
-  ownerScale,
   shortAddress,
   type OwnerEntry,
 } from '../../../shared/lib/explorer';
-import { AddressIdenticon, Hint, OwnerScaleChip } from '../../../shared/ui';
+import { AddressIdenticon, Hint } from '../../../shared/ui';
 import { OwnerLatestCell } from './OwnerLatestCell';
 import { OwnerNetworksCell } from './OwnerNetworksCell';
 
@@ -20,7 +19,6 @@ type Props = {
 export function OwnerRow({ owner, slug, showNetworks }: Props) {
   const navigate = useNavigate();
   const targetSlug = chainById(owner.latest.chainId)?.slug ?? slug;
-  const scale = ownerScale(owner.agents);
 
   function open(event?: MouseEvent<HTMLTableRowElement>): void {
     if (event && isNestedControl(event.target)) return;
@@ -54,7 +52,6 @@ export function OwnerRow({ owner, slug, showNetworks }: Props) {
         </Hint>
       </td>
       <td className="num">{owner.agents}</td>
-      <td>{scale ? <OwnerScaleChip scale={scale} /> : null}</td>
       {showNetworks ? <OwnerNetworksCell chainIds={owner.chainIds} /> : null}
       <OwnerLatestCell latest={owner.latest} slug={targetSlug} showNetworks={showNetworks} />
     </tr>

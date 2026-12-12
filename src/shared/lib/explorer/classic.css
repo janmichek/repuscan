@@ -1654,7 +1654,7 @@ pre {
   text-decoration: none;
 }
 
-.nav a.router-link-active {
+.nav a[data-active='true'] {
   background: color-mix(in srgb, var(--line) 80%, transparent);
   color: var(--text);
 }
@@ -2910,11 +2910,11 @@ input:focus::placeholder {
     color 0.15s var(--ease);
 }
 
-.nav a:not(.router-link-active):hover {
+.nav a:not([data-active='true']):hover {
   background: color-mix(in srgb, var(--line) 45%, transparent);
 }
 
-.nav a.router-link-active::after {
+.nav a[data-active='true']::after {
   content: '';
   position: absolute;
   right: 50%;
@@ -4646,7 +4646,7 @@ main {
 
 .brand .brand-mark {
   overflow: visible;
-  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 32%, transparent));
+  filter: none;
 }
 
 .brand-word {
@@ -4689,17 +4689,17 @@ main {
   white-space: nowrap;
 }
 
-.nav a.router-link-active {
+.nav a[data-active='true'] {
   color: var(--text);
   background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
-.nav a.router-link-active::after {
+.nav a[data-active='true']::after {
   content: none;
   animation: none;
 }
 
-.nav a:not(.router-link-active):hover {
+.nav a:not([data-active='true']):hover {
   color: var(--text);
   background: color-mix(in srgb, var(--line) 55%, transparent);
 }
@@ -4927,10 +4927,6 @@ main {
   max-width: 640px;
   margin: 28px auto 30px;
   text-align: center;
-}
-
-.agents-hero .brand-mark {
-  filter: drop-shadow(0 0 16px color-mix(in srgb, var(--accent) 34%, transparent));
 }
 
 .agents-hero h1 {
@@ -6087,4 +6083,3183 @@ dl,
 
 .pagination {
   box-shadow: none;
+}
+
+/* ==========================================================================
+   Deep field: the app seal becomes the ground, the meter and the mark
+   One system drawn from the icon: deep-sea navy planes, one hard-stop seam,
+   a mint arc that only means state, a cyan orb that only means brand.
+   ========================================================================== */
+
+:root {
+  --bg: #071018;
+  --panel: #0b1c2c;
+  --surface-0: #061018;
+  --surface-1: #081724;
+  --surface-2: #102636;
+  --line: #1e3a4e;
+  --line-2: #294e63;
+  --line-strong: #294e63;
+  --text: #e6f4f8;
+  --muted: #9db8c6;
+  --accent: #67e8f9;
+  --accent-fill: #22d3ee;
+  --accent-deep: #0891b2;
+  --accent-ink: #04141c;
+  --mint: #7fe3d4;
+  --mint-stroke: #44b1a9;
+  --mint-deep: #2c8f88;
+  --star: #bfe9f2;
+  --link: #8fd8ee;
+  --ok: #5fe0b4;
+  --warn: #f6c05a;
+  --bad: #f38c80;
+  --brand-cyan: #67e8f9;
+  --brand-ice: #d6fbff;
+  --brand-blue: #3aa6c9;
+  --brand-ink: #04141c;
+  --radius-card: 10px;
+  --radius-control: 8px;
+  --radius-identity: 22%;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --shadow-float: 0 22px 60px -30px rgb(0 0 0 / 78%);
+  --shadow-hover: 0 8px 24px rgb(0 0 0 / 35%);
+  --glow: color-mix(in srgb, var(--accent) 14%, transparent);
+  --chart-1: #3b8fa6;
+  --chart-2: #2b6c82;
+  --chart-3: #1e4c5e;
+  --chart-4: #173947;
+  --chart-other: rgb(122 170 196 / 45%);
+  color-scheme: dark;
+}
+
+/* Ground ------------------------------------------------------------------ */
+
+html {
+  background: var(--bg);
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+body {
+  background:
+    radial-gradient(
+      110rem 52rem at 84% -14rem,
+      color-mix(in srgb, var(--accent-deep) 17%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      70rem 36rem at 2% -8rem,
+      color-mix(in srgb, var(--mint-stroke) 6%, transparent),
+      transparent 68%
+    ),
+    linear-gradient(180deg, #071018 0%, #061017 52%, #050d13 100%);
+  background-attachment: fixed;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.004em;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--mint) 30%, transparent);
+  color: #fff;
+}
+
+main {
+  max-width: 1240px;
+  padding: 22px 24px 72px;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Chrome ------------------------------------------------------------------ */
+
+.topbar {
+  gap: 10px 18px;
+  min-height: 60px;
+  padding: 10px 24px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 82%, transparent);
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--accent) 5%, transparent) 26%,
+      color-mix(in srgb, var(--mint-stroke) 4%, transparent) 62%,
+      transparent
+    ),
+    color-mix(in srgb, #050f17 84%, transparent);
+  box-shadow: none;
+  backdrop-filter: blur(16px) saturate(135%);
+  animation: chrome-in 0.3s var(--ease) both;
+}
+
+@keyframes chrome-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.brand {
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.brand-mark {
+  overflow: visible;
+  filter: none;
+}
+
+.brand-word {
+  color: #f2fbfd;
+  font-weight: 700;
+}
+
+.brand-word span {
+  background: linear-gradient(100deg, var(--brand-ice), var(--brand-cyan) 58%, var(--brand-blue));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brand:hover {
+  text-decoration: none;
+}
+
+.brand:hover .brand-word span {
+  transform: none;
+}
+
+/* The active route keeps the arc language: one small mint stroke on the left. */
+.nav {
+  gap: 2px;
+}
+
+.nav a {
+  position: relative;
+  padding: 7px 12px 7px 14px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+.nav a[data-active='true'] {
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  color: var(--text);
+}
+
+.nav a[data-active='true']::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 5px;
+  width: 6px;
+  height: 12px;
+  margin-top: -6px;
+  border-left: 1.5px solid var(--mint);
+  border-radius: 50%;
+  opacity: 0;
+  animation: arc-in 0.22s var(--ease) 0.04s forwards;
+}
+
+.nav a[data-active='true']::after {
+  content: none;
+  animation: none;
+}
+
+@keyframes arc-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px) scaleY(0.4);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.nav a:not([data-active='true']):hover {
+  background: color-mix(in srgb, var(--line) 42%, transparent);
+  color: var(--text);
+}
+
+.topbar-right {
+  gap: 8px;
+}
+
+.header-network .select-trigger,
+.env-switch .select-trigger,
+.star-link {
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface-2) 64%, transparent);
+}
+
+.star-link {
+  padding: 0 9px;
+}
+
+.star-link.router-link-active {
+  border-color: color-mix(in srgb, var(--mint-stroke) 45%, transparent);
+  background: color-mix(in srgb, var(--mint) 9%, var(--surface-2));
+  color: var(--mint);
+}
+
+.star-count {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.source-badge {
+  border-radius: 8px;
+}
+
+/* Wallet ------------------------------------------------------------------ */
+
+.wallet-btn {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface-2) 64%, transparent);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.wallet-btn:hover {
+  border-color: color-mix(in srgb, var(--accent) 24%, transparent);
+  background: color-mix(in srgb, var(--surface-2) 82%, transparent);
+}
+
+.wallet-connect {
+  color: var(--accent);
+}
+
+.wallet-connect svg {
+  color: var(--accent);
+}
+
+.wallet-chip .addr-identicon {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--mint-stroke) 45%, transparent);
+}
+
+.wallet-menu {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 5%, transparent), transparent 42%),
+    color-mix(in srgb, var(--surface-1) 97%, transparent);
+  box-shadow: var(--shadow-float);
+}
+
+.wallet-menu-head {
+  border-bottom-color: var(--line);
+}
+
+.wallet-menu-label,
+.docs-kicker,
+.tile-label,
+.docs-stats dt,
+.section-label,
+.stat-heading,
+.chart-title,
+.docs-group-count {
+  letter-spacing: 0.12em;
+}
+
+.wallet-menu > a:hover,
+.wallet-menu > button:hover {
+  background: color-mix(in srgb, var(--line) 52%, transparent);
+}
+
+/* Controls ---------------------------------------------------------------- */
+
+button,
+input,
+select,
+.select-trigger {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+button:hover,
+input:hover,
+select:hover {
+  border-color: color-mix(in srgb, var(--line-strong) 70%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+textarea:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  outline: none;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 70%, transparent),
+    0 0 0 4px color-mix(in srgb, var(--accent) 11%, transparent);
+}
+
+input::placeholder {
+  color: color-mix(in srgb, var(--muted) 76%, transparent);
+}
+
+.btn {
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface-2) 78%, transparent);
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    transform 0.12s ease-out,
+    border-color 0.12s ease-out,
+    background-color 0.12s ease-out;
+}
+
+.btn:hover {
+  border-color: var(--line-strong);
+  background: color-mix(in srgb, var(--surface-2) 94%, #fff 3%);
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: scale(0.985);
+  transition-duration: 80ms;
+}
+
+.btn-primary {
+  border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+  background: linear-gradient(180deg, #8df2ff, #38cfe4 52%, #17a6c2);
+  color: var(--accent-ink);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 38%),
+    0 1px 0 rgb(0 0 0 / 20%);
+}
+
+.btn-primary:hover {
+  border-color: color-mix(in srgb, var(--accent) 62%, transparent);
+  background: linear-gradient(180deg, #b4f8ff, #55dcee 52%, #1fb3ce);
+  color: var(--accent-ink);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 48%),
+    0 6px 18px -12px color-mix(in srgb, var(--accent) 68%, transparent);
+}
+
+.btn-primary:active {
+  transform: scale(0.985);
+}
+
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.btn-ghost:hover {
+  border-color: var(--line);
+  color: var(--text);
+}
+
+.select-trigger {
+  background: color-mix(in srgb, var(--surface-2) 64%, transparent);
+}
+
+.select-trigger:hover {
+  border-color: var(--line-strong);
+}
+
+.select-trigger[data-state='open'] {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface-2));
+}
+
+.select-content,
+.hint,
+.wallet-menu,
+.dialog {
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--surface-1) 97%, transparent);
+  box-shadow: var(--shadow-float);
+}
+
+.select-item[data-highlighted],
+.select-item:hover {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+/* Tables: 36–40px rows, a mint mark on hover, no frames. ------------------ */
+
+.table-wrap {
+  border: 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-1) 76%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 3%);
+}
+
+.agents-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.agents-table thead th,
+.signals th {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.agents-table tbody td {
+  padding: 8px 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 46%, transparent);
+  font-size: 13px;
+}
+
+.agents-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.agents-table tbody tr.row-link {
+  transition:
+    background-color 0.12s ease-out,
+    box-shadow 0.12s ease-out;
+}
+
+.agents-table tbody tr.row-link:hover {
+  background: color-mix(in srgb, var(--accent) 4.5%, transparent);
+  box-shadow: inset 2px 0 0 var(--mint-stroke);
+}
+
+.agents-table tbody tr.starred {
+  background: color-mix(in srgb, var(--mint) 3.5%, transparent);
+}
+
+.agents-table tbody tr:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.agents-table .avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+}
+
+.agents-table .agent-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+
+.agents-table .agent-name small {
+  margin-top: 0;
+  font-size: 10.5px;
+}
+
+.agents-table .score-cell .score-label {
+  font-size: 13.5px;
+}
+
+.agents-table .score-track {
+  width: 48px;
+  height: 2px;
+  border-radius: 999px;
+}
+
+.agents-count {
+  border: 0;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: color-mix(in srgb, var(--accent) 74%, var(--muted));
+  letter-spacing: 0.04em;
+}
+
+.agents-hero {
+  position: relative;
+  isolation: isolate;
+  max-width: 760px;
+  margin: 26px auto 26px;
+  padding: 30px 28px 28px;
+  border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 32%, transparent), transparent 92%),
+    color-mix(in srgb, var(--surface-1) 44%, transparent);
+  gap: 12px;
+}
+
+/* The seam: one hard-stop diagonal of the icon, used on header bands only. */
+.agents-hero::before,
+.entity-head::before,
+.page-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent-deep) 12%, transparent),
+    transparent 86%
+  );
+  clip-path: polygon(0 55%, 100% 38%, 100% 0, 0 0);
+  pointer-events: none;
+}
+
+.agents-hero::after,
+.entity-head::after,
+.page-header::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--mint) 8%, transparent);
+  clip-path: polygon(0 55%, 100% 38%, 100% calc(38% + 1px), 0 calc(55% + 1px));
+  pointer-events: none;
+}
+
+.agents-hero h1 {
+  font-size: clamp(28px, 4.6vw, 38px);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.agents-hero-sub {
+  color: var(--muted);
+  font-size: 14.5px;
+}
+
+.agents-hero-search {
+  margin-top: 10px;
+}
+
+.agents-hero-field {
+  border: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface-0) 62%, transparent);
+}
+
+.agents-hero-field:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent),
+    0 0 0 4px color-mix(in srgb, var(--accent) 9%, transparent);
+}
+
+.agents-hero-field svg {
+  color: color-mix(in srgb, var(--accent) 78%, var(--muted));
+}
+
+.agents-hero-submit {
+  height: 42px;
+}
+
+/* Detail header band ------------------------------------------------------ */
+
+.entity-head {
+  position: relative;
+  isolation: isolate;
+  align-items: flex-start;
+  gap: 18px;
+  margin: 2px -8px 18px;
+  padding: 20px 20px 18px;
+  border-bottom: 0;
+  border-radius: 14px;
+}
+
+.entity-head h1 {
+  font-size: clamp(26px, 3.2vw, 32px);
+  font-weight: 650;
+  letter-spacing: -0.028em;
+}
+
+.entity-head-sub {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.entity-head .avatar.large {
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--mint-stroke) 28%, transparent);
+}
+
+/* The avatar carries the same seam, so tile and band read as one ground. */
+.entity-head .avatar.large::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--mint) 14%, transparent);
+  clip-path: polygon(0 55%, 100% 38%, 100% calc(38% + 1px), 0 calc(55% + 1px));
+  pointer-events: none;
+}
+
+.entity-head .avatar.large {
+  position: relative;
+}
+
+.entity-head .meta {
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.entity-head .chip {
+  font-size: 11px;
+}
+
+.entity-head + .tabs .tabbar {
+  margin-top: 2px;
+}
+
+/* Page headers (owners, reviewers, feedbacks) keep the seal, not the seam. - */
+
+.page-header {
+  margin: 4px 0 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 74%, transparent);
+}
+
+.page-header h1 {
+  font-weight: 650;
+  letter-spacing: -0.028em;
+}
+
+.page-header-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  background: #062a44;
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mint-stroke) 22%, transparent);
+}
+
+.page-header-sub {
+  font-size: 13.5px;
+}
+
+.page-fact {
+  border: 0;
+  background: color-mix(in srgb, var(--line) 44%, transparent);
+  font-size: 11.5px;
+}
+
+/* Tiles: architectural cards, one identity squircle for the score. -------- */
+
+.tile,
+.score-card,
+.panel,
+.chart,
+.docs-metric {
+  border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+  border-radius: 10px;
+  transition:
+    transform 0.12s ease-out,
+    border-color 0.12s ease-out,
+    background-color 0.12s ease-out;
+}
+
+.tile {
+  padding: 14px 16px 13px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--tile-tone) 5%, transparent), transparent 46%),
+    color-mix(in srgb, var(--surface-1) 82%, transparent);
+}
+
+.tile:hover,
+.score-card:hover,
+.docs-metric:hover {
+  border-color: color-mix(in srgb, var(--tile-tone, var(--accent)) 26%, var(--line));
+  background-color: color-mix(in srgb, var(--surface-1) 92%, transparent);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-hover);
+}
+
+.tile.tone-main {
+  border-radius: 18px;
+  border-color: color-mix(in srgb, var(--accent-deep) 34%, var(--line));
+  background:
+    linear-gradient(
+      140deg,
+      color-mix(in srgb, var(--accent-deep) 16%, transparent),
+      transparent 58%
+    ),
+    color-mix(in srgb, var(--surface-1) 88%, transparent);
+}
+
+.tile.tone-main:hover {
+  border-color: color-mix(in srgb, var(--accent) 36%, var(--line));
+}
+
+.tile-label {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tile-value {
+  font-size: 23px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.tile.tone-main .tile-value {
+  color: color-mix(in srgb, var(--accent) 78%, var(--text));
+}
+
+.tile-hint {
+  font-size: 11.5px;
+}
+
+.tile-meter {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top-color: color-mix(in srgb, var(--line) 54%, transparent);
+}
+
+.tile-gauge,
+.tile-step,
+.tile-sev {
+  height: 4px;
+}
+
+.tile-gauge-fill {
+  background: linear-gradient(90deg, var(--mint-stroke), var(--accent));
+}
+
+.tile-step.on {
+  background: linear-gradient(90deg, var(--mint-stroke), var(--accent));
+}
+
+.tile-sev.on {
+  background: var(--tile-tone);
+}
+
+.tile-gauge-mark {
+  top: -2px;
+  bottom: -2px;
+  width: 1px;
+  background: var(--text);
+  box-shadow: none;
+}
+
+/* Score ring: the mint arc starts at 7 o'clock, round caps, no glow. ------ */
+
+.tile-main-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+}
+
+.score-ring {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  overflow: visible;
+}
+
+.score-ring-track,
+.score-ring-fill {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.score-ring-track {
+  stroke: color-mix(in srgb, var(--line) 70%, transparent);
+  stroke-width: 2;
+}
+
+.score-ring-fill {
+  stroke: var(--mint);
+  stroke-width: 2.5;
+  animation: ring-in 0.7s var(--ease) 0.15s both;
+}
+
+@keyframes ring-in {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+
+/* Keyboard focus keeps the brand arc tick on cards. ----------------------- */
+
+.tile:focus-visible,
+.score-card:focus-visible,
+.docs-metric:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tile:focus-visible::before,
+.score-card:focus-visible::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 12px;
+  height: 12px;
+  border-top: 1.5px solid var(--mint);
+  border-left: 1.5px solid var(--mint);
+  border-top-left-radius: 7px;
+  pointer-events: none;
+}
+
+.tile {
+  position: relative;
+}
+
+/* Tabs: the arc becomes a travelling-underlined state. -------------------- */
+
+.tabbar {
+  border-bottom-color: color-mix(in srgb, var(--line) 80%, transparent);
+}
+
+.tab {
+  padding: 9px 12px;
+  border-bottom-width: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.tab::after {
+  right: 8px;
+  bottom: 0;
+  left: 8px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mint-stroke) 55%, transparent);
+  transform-origin: left;
+  transform: scaleX(0);
+  transition:
+    transform 0.18s cubic-bezier(0.65, 0, 0.35, 1),
+    background-color 0.18s ease-out;
+}
+
+.tab:hover::after {
+  transform: scaleX(1);
+}
+
+.tab[data-state='active'] {
+  color: var(--text);
+}
+
+.tab[data-state='active']::after {
+  background: linear-gradient(90deg, var(--mint-stroke), var(--accent));
+  box-shadow: none;
+  transform: scaleX(1);
+}
+
+.tab[data-state='active'] .tab-icon {
+  color: var(--mint);
+}
+
+.tab-count {
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+.tabpanel[data-state='active'] {
+  animation: fade-in 0.12s linear both;
+}
+
+.segmented button[data-state='on'] {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface-2));
+  color: var(--text);
+}
+
+/* Bars, meters and charts ------------------------------------------------ */
+
+.bar-track,
+.stack-bar,
+.tx-bar {
+  background: color-mix(in srgb, var(--line) 62%, transparent);
+}
+
+.bar-track > span,
+.stack-bar > span,
+.tx-bar span {
+  background: linear-gradient(90deg, var(--mint-stroke), var(--accent));
+  animation-duration: 0.5s;
+}
+
+.bars > li:hover,
+.signals tr:hover,
+.tx-group li:hover {
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+
+.activity-head h3,
+.chart-title {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cell.l1 {
+  background: color-mix(in srgb, var(--mint-stroke) 28%, var(--panel));
+}
+.cell.l2 {
+  background: color-mix(in srgb, var(--mint-stroke) 52%, var(--panel));
+}
+.cell.l3 {
+  background: color-mix(in srgb, var(--accent) 58%, var(--panel));
+}
+.cell.l4 {
+  background: var(--accent);
+}
+
+.cell {
+  border-radius: 2.5px;
+}
+
+.chart {
+  background: color-mix(in srgb, var(--surface-1) 72%, transparent);
+  padding: 14px 16px 12px;
+}
+
+.chart-plot svg path[fill] {
+  animation-duration: 0.5s;
+}
+
+.chart-plot svg > g:nth-child(3) path {
+  animation-delay: 30ms;
+}
+.chart-plot svg > g:nth-child(4) path {
+  animation-delay: 60ms;
+}
+.chart-plot svg > g:nth-child(5) path {
+  animation-delay: 90ms;
+}
+.chart-plot svg > g:nth-child(6) path {
+  animation-delay: 120ms;
+}
+.chart-plot svg > g:nth-child(7) path {
+  animation-delay: 150ms;
+}
+.chart-plot svg > g:nth-child(n + 8) path {
+  animation-delay: 180ms;
+}
+
+.chart-plot .grid line {
+  stroke: color-mix(in srgb, var(--line) 66%, transparent);
+}
+
+/* Empty chart: the only place the dot field appears besides empty states. - */
+
+.chart-empty {
+  position: relative;
+  overflow: hidden;
+  padding: 26px 0 22px;
+  text-align: center;
+}
+
+.chart-empty::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  right: 8%;
+  width: 120px;
+  height: 64px;
+  background-image: radial-gradient(
+    circle at center,
+    color-mix(in srgb, var(--star) 60%, transparent) 0 1px,
+    transparent 1.4px
+  );
+  background-size: 15px 13px;
+  mask-image: radial-gradient(ellipse at center, #000 8%, transparent 72%);
+  opacity: 0.42;
+  animation: dots-in 0.3s ease-out both;
+  pointer-events: none;
+}
+
+@keyframes dots-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* States: seam ground, one dot cluster, no gradient type. ----------------- */
+
+.state {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 10px 0;
+  padding: 52px 20px;
+  border: 1px solid color-mix(in srgb, var(--line) 62%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface-1) 48%, transparent);
+}
+
+.state h1 {
+  background: none;
+  color: var(--text);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.state p,
+.state li {
+  color: var(--muted);
+}
+
+.state .plain {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+}
+
+.state .plain a:hover {
+  color: var(--accent);
+}
+
+/* One dot cluster, upper right, under 2% weight, fade only. ---------------- */
+
+.state {
+  background-image:
+    radial-gradient(
+      circle at 88% 34%,
+      color-mix(in srgb, var(--star) 55%, transparent) 0 1px,
+      transparent 1.5px
+    ),
+    radial-gradient(
+      circle at 92% 22%,
+      color-mix(in srgb, var(--star) 45%, transparent) 0 1px,
+      transparent 1.5px
+    ),
+    radial-gradient(
+      circle at 83% 18%,
+      color-mix(in srgb, var(--star) 38%, transparent) 0 1px,
+      transparent 1.5px
+    );
+  background-size:
+    74px 58px,
+    42px 34px,
+    26px 26px;
+  background-position:
+    right 4% top 18px,
+    right 10% top 44px,
+    right 16% top 22px;
+  background-repeat: no-repeat;
+}
+
+/* Loading: one arc, no shimmer. ------------------------------------------ */
+
+.loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+
+.loading::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid color-mix(in srgb, var(--mint-stroke) 32%, transparent);
+  border-top-color: var(--mint);
+  border-radius: 50%;
+  animation: arc-spin 0.9s linear infinite;
+}
+
+@keyframes arc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.skeleton,
+.avatar.skeleton {
+  background: color-mix(in srgb, var(--line) 66%, var(--surface-1));
+  animation: skeleton-pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes skeleton-pulse {
+  from {
+    opacity: 0.55;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.skeleton {
+  border-radius: 5px;
+}
+
+.avatar.skeleton {
+  border-radius: 7px;
+}
+
+.avatar.large.skeleton {
+  border-radius: 14px;
+}
+
+/* Motion: quiet, transform + opacity, ground never moves. ----------------- */
+
+.page {
+  animation: page-in 0.15s linear both;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.topbar {
+  animation-duration: 0.3s;
+}
+
+.table-wrap tbody tr:not(.detail-row) {
+  animation: row-in 0.16s var(--ease) both;
+}
+
+.table-wrap tbody tr:nth-child(2) {
+  animation-delay: 24ms;
+}
+.table-wrap tbody tr:nth-child(3) {
+  animation-delay: 48ms;
+}
+.table-wrap tbody tr:nth-child(4) {
+  animation-delay: 72ms;
+}
+.table-wrap tbody tr:nth-child(5) {
+  animation-delay: 96ms;
+}
+.table-wrap tbody tr:nth-child(n + 6) {
+  animation-delay: 120ms;
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.tile,
+.score-card {
+  animation: card-in 0.16s var(--ease) both;
+}
+
+.tiles > :nth-child(2) .tile,
+.score-grid > :nth-child(2) {
+  animation-delay: 24ms;
+}
+.tiles > :nth-child(3) .tile,
+.score-grid > :nth-child(3) {
+  animation-delay: 48ms;
+}
+.tiles > :nth-child(4) .tile,
+.score-grid > :nth-child(4) {
+  animation-delay: 72ms;
+}
+.tiles > :nth-child(n + 5) .tile,
+.score-grid > :nth-child(n + 5) {
+  animation-delay: 96ms;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.badge,
+.chip {
+  transition:
+    background-color 0.12s ease-out,
+    color 0.12s ease-out;
+}
+
+.badge:hover,
+.chip:hover {
+  transform: none;
+  background: color-mix(in srgb, currentColor 11%, transparent);
+}
+
+.badge,
+.chip {
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 58%, transparent);
+  font-size: 11px;
+}
+
+.badge.ok,
+.chip.ok {
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
+  color: color-mix(in srgb, var(--ok) 84%, var(--text));
+}
+
+.chip.accent {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: color-mix(in srgb, var(--accent) 82%, var(--text));
+}
+
+.chip.warn,
+.badge.warn {
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  color: color-mix(in srgb, var(--warn) 84%, var(--text));
+}
+
+.chip.bad {
+  background: color-mix(in srgb, var(--bad) 12%, transparent);
+  color: color-mix(in srgb, var(--bad) 84%, var(--text));
+}
+
+/* Star toggle ------------------------------------------------------------- */
+
+.star-icon-btn,
+.star-toggle {
+  border-radius: 7px;
+  transition:
+    color 0.12s ease-out,
+    background-color 0.12s ease-out,
+    transform 0.22s var(--ease-spring);
+}
+
+.star-icon-btn.on,
+.star-toggle.on {
+  color: var(--mint);
+}
+
+.star-icon-btn:active,
+.star-toggle:active {
+  transform: scale(1.18);
+  transition-duration: 0.08s;
+}
+
+.star-icon-btn.on svg,
+.star-toggle.on svg {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--mint) 45%, transparent));
+}
+
+/* Avatars: 22% identity radius, matching the seal. ------------------------ */
+
+.avatar {
+  border-radius: 7px;
+}
+
+.avatar.large {
+  border-radius: 14px;
+}
+
+.avatar.large:hover {
+  transform: none;
+}
+
+/* Pagination ------------------------------------------------------------- */
+
+.pagination {
+  border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-0) 88%, transparent);
+  box-shadow: var(--shadow-float);
+}
+
+.pagination-page.current {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface-2));
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.pagination-step,
+.pagination-page {
+  border-radius: 7px;
+}
+
+/* Dialogs ---------------------------------------------------------------- */
+
+.dialog {
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 5%, transparent), transparent 46%),
+    color-mix(in srgb, var(--surface-1) 98%, transparent);
+}
+
+.dialog-icon {
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  color: var(--accent);
+}
+
+.dialog h2 {
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+/* Docs ------------------------------------------------------------------- */
+
+.docs {
+  --docs-bg: var(--surface-0);
+  --docs-panel: var(--surface-1);
+  --docs-panel-2: var(--surface-2);
+  --docs-line: var(--line);
+  --docs-text: var(--text);
+  --docs-muted: var(--muted);
+  --docs-accent: var(--accent);
+  --docs-link: var(--link);
+  --docs-warn: var(--warn);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface-0) 60%, transparent);
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+.docs-hero {
+  position: relative;
+  isolation: isolate;
+  border-bottom-color: color-mix(in srgb, var(--line) 72%, transparent);
+}
+
+.docs-hero-glow {
+  background:
+    radial-gradient(
+      760px 300px at 18% 0%,
+      color-mix(in srgb, var(--accent-deep) 16%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      620px 260px at 86% 22%,
+      color-mix(in srgb, var(--mint-stroke) 8%, transparent),
+      transparent 70%
+    );
+}
+
+.docs h1 {
+  color: #f4fdff;
+  font-weight: 650;
+  letter-spacing: -0.032em;
+}
+
+.docs h1 em {
+  background: none;
+  color: var(--mint);
+  -webkit-text-fill-color: currentColor;
+}
+
+.docs-lead {
+  color: var(--muted);
+  font-size: 15.5px;
+}
+
+.docs-kicker,
+.docs-jump-num,
+.docs-stat-note,
+.docs-group-count {
+  letter-spacing: 0.12em;
+}
+
+.docs-kicker-dot {
+  background: var(--mint);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mint) 12%, transparent);
+}
+
+.docs-stats > div {
+  border-radius: 10px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 4%, transparent), transparent 60%),
+    color-mix(in srgb, var(--surface-1) 78%, transparent);
+}
+
+.docs-stats dd {
+  color: #f4fdff;
+  font-weight: 650;
+}
+
+.docs-jump a {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-2) 52%, transparent);
+}
+
+.docs-jump a:hover {
+  border-color: color-mix(in srgb, var(--mint-stroke) 40%, transparent);
+  background: color-mix(in srgb, var(--mint) 7%, transparent);
+  color: var(--mint);
+}
+
+.docs-section > h2,
+.docs-group h2 {
+  color: #f4fdff;
+  font-weight: 650;
+}
+
+.docs-section-intro,
+.docs-group-intro {
+  color: var(--muted);
+}
+
+.docs-metric,
+.docs-steps li,
+.docs-checks li,
+.docs-chains > div,
+.docs-glossary-item,
+.docs-limits li {
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-1) 78%, transparent);
+}
+
+.docs-steps li:hover,
+.docs-checks li:hover,
+.docs-chains > div:hover,
+.docs-glossary-item:hover {
+  border-color: color-mix(in srgb, var(--accent) 26%, var(--line));
+  transform: translateY(-1px);
+}
+
+.docs code {
+  border-color: color-mix(in srgb, var(--line) 70%, transparent);
+  background: color-mix(in srgb, var(--surface-0) 82%, transparent);
+  color: var(--accent);
+  border-radius: 5px;
+}
+
+.docs-toc,
+.docs-toc ol {
+  border-color: color-mix(in srgb, var(--line) 60%, transparent);
+  background: color-mix(in srgb, var(--surface-1) 62%, transparent);
+}
+
+.docs-footer {
+  border-top-color: var(--line);
+}
+
+/* Footer ----------------------------------------------------------------- */
+
+footer {
+  border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+footer::before {
+  background: var(--mint);
+  animation: breathe 3.6s ease-in-out infinite;
+}
+
+/* Scrollbar -------------------------------------------------------------- */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--line-strong) 82%, transparent) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line-strong) 82%, transparent);
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Responsive ------------------------------------------------------------- */
+
+@media (max-width: 760px) {
+  main {
+    padding: 12px 14px 56px;
+  }
+
+  .topbar {
+    padding: 9px 14px;
+  }
+
+  .agents-hero {
+    padding: 24px 18px 22px;
+    margin-top: 18px;
+  }
+
+  .entity-head {
+    margin-inline: -4px;
+    padding: 16px 14px 16px;
+    gap: 14px;
+  }
+
+  .agents-table tbody td {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+}
+
+/* Reduced motion: values land immediately, no transforms, no stagger. ----- */
+
+@media (prefers-reduced-motion: reduce) {
+  .page,
+  .topbar,
+  .tile,
+  .score-card,
+  .state,
+  .table-wrap tbody tr:not(.detail-row),
+  .tabpanel[data-state='active'],
+  .score-ring-fill,
+  .chart-empty::before,
+  .chart-plot svg path[fill] {
+    animation: none !important;
+  }
+
+  .skeleton,
+  .avatar.skeleton {
+    animation: none !important;
+    opacity: 0.72;
+  }
+
+  .loading::before {
+    animation: none !important;
+  }
+
+  .btn:hover,
+  .tile:hover,
+  .score-card:hover,
+  .docs-metric:hover,
+  .docs-steps li:hover,
+  .docs-checks li:hover,
+  .docs-chains > div:hover,
+  .docs-glossary-item:hover {
+    transform: none;
+  }
+}
+
+/* One quiet hover for the seal tiles. */
+.page-header-icon,
+.entity-head .avatar.large {
+  transition: box-shadow 0.2s ease-out;
+}
+
+.page-header-icon:hover {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--mint) 34%, transparent),
+    0 4px 14px -10px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+/* Small screens: keep the chrome honest, never clip a control. ------------ */
+
+@media (max-width: 760px) {
+  .nav {
+    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  }
+
+  .table-wrap {
+    scrollbar-width: thin;
+  }
+
+  .table-wrap::-webkit-scrollbar {
+    height: 8px;
+  }
+
+  .table-wrap::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--line-strong) 90%, transparent);
+    background-clip: content-box;
+  }
+}
+
+@media (max-width: 620px) {
+  .topbar {
+    gap: 8px 12px;
+  }
+
+  .topbar-right {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-left: 0;
+  }
+
+  .nav {
+    order: 4;
+  }
+
+  .header-network .select-trigger,
+  .env-switch .select-trigger {
+    max-width: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .tile-main-row {
+    min-height: 46px;
+    gap: 8px;
+  }
+
+  .score-ring {
+    width: 46px;
+    height: 46px;
+  }
+
+  .tile-value {
+    font-size: 21px;
+  }
+
+  .entity-head {
+    margin-inline: -2px;
+    padding: 14px 12px 14px;
+    gap: 12px;
+  }
+
+  .entity-head .avatar.large {
+    width: 56px;
+    height: 56px;
+  }
+
+  .entity-head + .tabs .tab {
+    padding: 10px 12px;
+  }
+
+  .docs {
+    border-radius: 0;
+    background: transparent;
+  }
+}
+
+/* Specificity guard: the flat-pass button hover must not repaint the primary. */
+
+button.btn-primary,
+button.btn-primary:hover {
+  background: var(--accent-fill);
+  color: var(--accent-ink);
+}
+
+button.btn-primary:hover {
+  background: color-mix(in srgb, var(--accent-fill) 84%, #fff 16%);
+}
+
+button.btn-primary:active,
+button.btn:active {
+  transform: scale(0.985);
+  transition-duration: 80ms;
+}
+
+button.star-icon-btn:active,
+button.star-toggle:active {
+  transform: scale(1.18);
+  transition-duration: 80ms;
+}
+
+/* Hero: left-aligned type on one ground, no second seal, no gradient CTA. --- */
+
+.agents-hero {
+  align-items: flex-start;
+  max-width: 820px;
+  padding: 32px 32px 30px;
+  text-align: left;
+}
+
+.agents-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.agents-hero-kicker::before {
+  content: '';
+  width: 16px;
+  height: 1px;
+  background: var(--mint-stroke);
+}
+
+.agents-hero h1 {
+  max-width: 18ch;
+  font-size: clamp(30px, 4.2vw, 42px);
+  letter-spacing: -0.04em;
+}
+
+.agents-hero-sub {
+  max-width: 58ch;
+  font-size: 15px;
+}
+
+.agents-hero-search {
+  width: min(100%, 600px);
+}
+
+@media (max-width: 760px) {
+  .agents-hero {
+    padding: 26px 20px 24px;
+  }
+
+  .agents-hero-search {
+    width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .agents-hero h1 {
+    max-width: none;
+  }
+}
+
+/* Banded stats: one surface, hairlines, score first. --------------------- */
+
+.tiles-band {
+  grid-template-columns: 1.45fr 1fr 1fr 1.2fr;
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--line) 82%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--line) 80%, transparent);
+  margin: 10px 0 0;
+}
+
+.tiles-band > .tile {
+  border: 0;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--surface-1) 92%, transparent);
+  box-shadow: none;
+  padding: 16px 18px;
+}
+
+.tiles-band > .tile:hover {
+  border: 0;
+  background: color-mix(in srgb, var(--accent) 3.5%, var(--surface-1));
+  box-shadow: none;
+  transform: none;
+}
+
+.tiles-band > .tile.tone-main {
+  border-radius: 0;
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--accent-deep) 10%, transparent),
+      transparent 62%
+    ),
+    color-mix(in srgb, var(--surface-1) 96%, transparent);
+}
+
+.tiles-band > .tile.tone-main .tile-value {
+  color: color-mix(in srgb, var(--accent) 76%, var(--text));
+  font-size: 30px;
+  letter-spacing: -0.035em;
+}
+
+.tiles-band .tile-main-row {
+  min-height: 66px;
+}
+
+.tiles-band .score-ring {
+  width: 64px;
+  height: 64px;
+}
+
+.tiles-band .tile-hint {
+  max-width: 34ch;
+}
+
+@media (max-width: 900px) {
+  .tiles-band {
+    grid-template-columns: 1.25fr 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .tiles-band {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tiles-band > .tile {
+    padding: 13px 14px;
+  }
+
+  .tiles-band > .tile.tone-main .tile-value {
+    font-size: 24px;
+  }
+
+  .tiles-band .score-ring {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+/* Charts read as editorial rules, not boxes. ----------------------------- */
+
+.chart,
+.chart-grid > .score-panel {
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 14px 0 0;
+}
+
+.chart:hover,
+.chart-grid > .score-panel:hover {
+  border-color: color-mix(in srgb, var(--line) 78%, transparent);
+  box-shadow: none;
+  transform: none;
+}
+
+.chart-plot svg > g:hover path[fill] {
+  fill: var(--accent);
+}
+
+.chart-plot svg path[fill] {
+  transition: fill 0.12s ease-out;
+}
+
+.chart-plot .marker {
+  stroke: var(--muted);
+  stroke-dasharray: 2 4;
+  stroke-width: 1;
+}
+
+.marker-key {
+  color: var(--muted);
+}
+
+.marker-key::before {
+  border-top-color: var(--muted);
+}
+
+/* Fragment meters share one height and one accent. ----------------------- */
+
+.evidence-panel .stack-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 82%, transparent);
+}
+
+.coverage-meters .bar-track,
+.waterfall .wf-bar {
+  height: 4px;
+  border-radius: 999px;
+}
+
+.coverage-meters .bar-track > span,
+.waterfall .wf-bar span {
+  background: var(--accent);
+}
+
+.evidence-legend .swatch {
+  border-radius: 2px;
+}
+
+/* Empty state: dot cluster + one arc, no seam, and a way out. ------------ */
+
+.state {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 54px 24px 50px;
+  border: 1px solid color-mix(in srgb, var(--line) 62%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface-1) 46%, transparent);
+  animation: dots-in 0.3s ease-out both;
+}
+
+.state::before {
+  content: '';
+  position: absolute;
+  top: 42px;
+  right: 7%;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  background: conic-gradient(from 122deg, var(--mint) 0 74deg, transparent 74deg);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.state::after {
+  content: '';
+  position: absolute;
+  top: 14px;
+  right: 3%;
+  width: 196px;
+  height: 134px;
+  background-image:
+    radial-gradient(
+      circle at 74% 16%,
+      color-mix(in srgb, var(--star) 66%, transparent) 0 1.2px,
+      transparent 1.8px
+    ),
+    radial-gradient(
+      circle at 86% 28%,
+      color-mix(in srgb, var(--star) 48%, transparent) 0 0.8px,
+      transparent 1.4px
+    ),
+    radial-gradient(
+      circle at 92% 15%,
+      color-mix(in srgb, var(--star) 54%, transparent) 0 1px,
+      transparent 1.5px
+    ),
+    radial-gradient(
+      circle at 66% 34%,
+      color-mix(in srgb, var(--star) 40%, transparent) 0 0.8px,
+      transparent 1.4px
+    ),
+    radial-gradient(
+      circle at 79% 42%,
+      color-mix(in srgb, var(--star) 58%, transparent) 0 1.1px,
+      transparent 1.7px
+    ),
+    radial-gradient(
+      circle at 91% 50%,
+      color-mix(in srgb, var(--star) 34%, transparent) 0 0.7px,
+      transparent 1.3px
+    ),
+    radial-gradient(
+      circle at 70% 58%,
+      color-mix(in srgb, var(--star) 46%, transparent) 0 0.9px,
+      transparent 1.5px
+    ),
+    radial-gradient(
+      circle at 82% 66%,
+      color-mix(in srgb, var(--star) 30%, transparent) 0 0.7px,
+      transparent 1.3px
+    ),
+    radial-gradient(
+      circle at 94% 72%,
+      color-mix(in srgb, var(--star) 42%, transparent) 0 0.9px,
+      transparent 1.5px
+    ),
+    radial-gradient(
+      circle at 61% 74%,
+      color-mix(in srgb, var(--star) 26%, transparent) 0 0.6px,
+      transparent 1.2px
+    ),
+    radial-gradient(
+      circle at 76% 84%,
+      color-mix(in srgb, var(--star) 38%, transparent) 0 0.8px,
+      transparent 1.4px
+    ),
+    radial-gradient(
+      circle at 88% 88%,
+      color-mix(in srgb, var(--star) 24%, transparent) 0 0.6px,
+      transparent 1.2px
+    );
+  background-repeat: no-repeat;
+  opacity: 0.62;
+  pointer-events: none;
+}
+
+.state p {
+  margin-bottom: 0;
+}
+
+.state .btn {
+  margin-top: 16px;
+}
+
+/* Page headers borrow the entity band. ----------------------------------- */
+
+.page-header {
+  position: relative;
+  isolation: isolate;
+  margin: 2px -8px 18px;
+  padding: 18px 20px 16px;
+  border-bottom: 0;
+  border-radius: 14px;
+}
+
+.page-header-icon {
+  border-radius: 9px;
+}
+
+@media (max-width: 760px) {
+  .page-header {
+    margin-inline: -4px;
+    padding: 15px 14px 14px;
+  }
+}
+
+/* Active nav: one arc, every section. ------------------------------------ */
+
+.nav a[data-active='true']::before {
+  left: 4px;
+  width: 6px;
+  height: 14px;
+  margin-top: -7px;
+  border-left-width: 2px;
+  opacity: 1;
+}
+
+/* Tables: priority columns on phones, no clipped words. ------------------ */
+
+@media (max-width: 700px) {
+  .agents-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+  }
+
+  .agents-table colgroup {
+    display: none;
+  }
+
+  .agents-table th:nth-child(3),
+  .agents-table td:nth-child(3),
+  .agents-table th:nth-child(4),
+  .agents-table td:nth-child(4),
+  .agents-table th:nth-child(7),
+  .agents-table td:nth-child(7),
+  .agents-table th:nth-child(8),
+  .agents-table td:nth-child(8) {
+    display: none;
+  }
+
+  .agents-table th:first-child,
+  .agents-table td:first-child {
+    width: 48%;
+  }
+
+  .agents-table th:nth-child(2),
+  .agents-table td:nth-child(2) {
+    width: 10%;
+  }
+
+  .agents-table th:nth-child(5),
+  .agents-table td:nth-child(5) {
+    width: 22%;
+  }
+
+  .agents-table th:nth-child(6),
+  .agents-table td:nth-child(6) {
+    width: 20%;
+  }
+
+  .agents-table .score-track {
+    display: none;
+  }
+
+  .agents-table .score-confidence {
+    padding: 1px 4px;
+    font-size: 9px;
+  }
+}
+
+/* Pagination sits after the data, never on top of it. -------------------- */
+
+.pagination-dock {
+  position: static;
+  margin-top: 14px;
+}
+
+.pagination {
+  background: color-mix(in srgb, var(--surface-0) 96%, transparent);
+}
+
+/* Identicons are identity, not accent. ----------------------------------- */
+
+.table-wrap .addr-identicon {
+  filter: saturate(0.55) brightness(0.86);
+  transition: filter 0.12s ease-out;
+}
+
+tbody tr:hover .addr-identicon {
+  filter: none;
+}
+
+/* Entities read as one deliberate row. ----------------------------------- */
+
+#entities .docs-glossary-list {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+@media (max-width: 1180px) {
+  #entities .docs-glossary-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  #entities .docs-glossary-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Small avatars: letter on a quiet tile, not a dense circuit. ------------ */
+
+.avatar-art:not(.large) {
+  background: linear-gradient(160deg, #0b3550, #062a44);
+}
+
+.avatar-art:not(.large) .pattern {
+  display: none;
+}
+
+.avatar-art:not(.large)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--mint) 13%, transparent);
+  clip-path: polygon(0 55%, 100% 38%, 100% calc(38% + 1px), 0 calc(55% + 1px));
+  pointer-events: none;
+}
+
+.avatar-art:not(.large) .glyph {
+  z-index: 1;
+}
+
+/* Score track under roster numbers is a track, not an underline. -------- */
+
+.agents-table .score-track {
+  width: 56px;
+  height: 3px;
+  background: color-mix(in srgb, var(--line) 82%, transparent);
+}
+
+.agents-table .score-fill {
+  background: linear-gradient(90deg, var(--mint-stroke), var(--accent));
+}
+
+/* The band staggers its own four tiles. ---------------------------------- */
+
+.tiles-band > :nth-child(2) {
+  animation-delay: 24ms;
+}
+
+.tiles-band > :nth-child(3) {
+  animation-delay: 48ms;
+}
+
+.tiles-band > :nth-child(4) {
+  animation-delay: 72ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .state {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .agents-table th,
+  .agents-table td {
+    padding-right: 7px;
+    padding-left: 7px;
+  }
+}
+
+/* Review round two: 390 structure, ring safety, chart meaning. -------------- */
+
+.avatar-glyph-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The ring owns its box and never touches the tile edge. */
+.tiles-band .score-ring {
+  margin-right: 10px;
+}
+
+.agents-table .score-confidence {
+  border: 0;
+}
+
+.score-confidence.confidence-high {
+  background: color-mix(in srgb, var(--mint) 12%, transparent);
+  color: color-mix(in srgb, var(--mint) 88%, var(--text));
+}
+
+.score-confidence.confidence-medium {
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  color: color-mix(in srgb, var(--warn) 88%, var(--text));
+}
+
+.score-confidence.confidence-low {
+  background: color-mix(in srgb, var(--line) 55%, transparent);
+  color: var(--muted);
+}
+
+/* Hero wash stays under the 4% luminance delta. */
+.agents-hero::before {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent-deep) 8%, transparent),
+    transparent 86%
+  );
+}
+
+/* The seam draws once per route, from the left. */
+.agents-hero::after,
+.entity-head::after,
+.page-header::after {
+  transform-origin: left;
+  animation: seam-draw 0.32s var(--ease-out) both;
+}
+
+@keyframes seam-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Docs prose stays a reading column. */
+.docs-lead,
+.docs-section-intro,
+.docs-group-intro {
+  max-width: 68ch;
+}
+
+.docs h1 .nowrap {
+  white-space: nowrap;
+}
+
+/* 390: two-row chrome, one scrolling tab row, list rows. ------------------ */
+
+@media (max-width: 620px) {
+  .topbar-right {
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    margin-left: auto;
+    gap: 5px;
+  }
+
+  .header-network,
+  .source-badge {
+    display: none;
+  }
+
+  .brand {
+    flex: none;
+  }
+
+  .nav {
+    order: 4;
+  }
+}
+
+@media (max-width: 640px) {
+  .tabbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent);
+    scrollbar-width: none;
+  }
+
+  .tabbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab {
+    flex: none;
+  }
+
+  /* The roster is a list here: no clipped columns, no header row. */
+  .agents-table,
+  .agents-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .agents-table thead,
+  .agents-table colgroup {
+    display: none;
+  }
+
+  .agents-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 2px 10px;
+    align-items: center;
+    padding: 10px 12px;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 52%, transparent);
+  }
+
+  .agents-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .agents-table td {
+    display: block;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+  }
+
+  .agents-table td:nth-child(2),
+  .agents-table td:nth-child(3),
+  .agents-table td:nth-child(4),
+  .agents-table td:nth-child(7),
+  .agents-table td:nth-child(8) {
+    display: none;
+  }
+
+  .agents-table td:first-child {
+    grid-column: 1;
+    min-width: 0;
+  }
+
+  .agents-table td:nth-child(5) {
+    grid-column: 2;
+    justify-self: end;
+    text-align: right;
+  }
+
+  .agents-table td:nth-child(6) {
+    grid-column: 3;
+    justify-self: end;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  .agents-table .score-cell-inner {
+    align-items: flex-end;
+  }
+
+  .agents-table .score-track,
+  .agents-table .score-confidence {
+    display: none;
+  }
+
+  .table-wrap {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agents-hero::after,
+  .entity-head::after,
+  .page-header::after {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .agents-table col {
+    width: auto !important;
+  }
+
+  .agents-table td {
+    width: auto;
+  }
+
+  .agents-table .agent-cell {
+    width: 100%;
+  }
+
+  .agents-table .agent-name {
+    flex: 1 1 auto;
+  }
+}
+
+/* Column widths live here, not in a colgroup, so the mobile list can reflow. */
+.agents-table th:nth-child(1) {
+  width: 27%;
+}
+.agents-table th:nth-child(2) {
+  width: 9%;
+}
+.agents-table th:nth-child(3) {
+  width: 10%;
+}
+.agents-table th:nth-child(4) {
+  width: 13%;
+}
+.agents-table th:nth-child(5) {
+  width: 11%;
+}
+.agents-table th:nth-child(6) {
+  width: 8%;
+}
+.agents-table th:nth-child(7) {
+  width: 12%;
+}
+.agents-table th:nth-child(8) {
+  width: 10%;
+}
+
+@media (max-width: 640px) {
+  .agents-table td:first-child {
+    width: 100% !important;
+    justify-self: stretch;
+  }
+}
+
+/* A short activity range stays centred instead of hugging the panel edge. */
+.activity .grid-scroll {
+  text-align: center;
+}
+
+/* Round three: content-width band, filled activity, truthful tables. ------ */
+
+.agents-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+  grid-template-areas:
+    'kicker search'
+    'title search'
+    'sub search';
+  align-items: end;
+  column-gap: 48px;
+  row-gap: 6px;
+  max-width: none;
+  margin: 0 0 18px;
+  padding: 22px 0 20px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.agents-hero-kicker {
+  grid-area: kicker;
+  margin: 0;
+}
+
+.agents-hero h1 {
+  grid-area: title;
+  max-width: 20ch;
+  font-size: clamp(30px, 3.6vw, 40px);
+}
+
+.agents-hero-sub {
+  grid-area: sub;
+  max-width: 56ch;
+}
+
+.agents-hero-search {
+  grid-area: search;
+  align-self: end;
+  width: 100%;
+  margin: 0;
+}
+
+.agents-hero-kicker::before {
+  width: 10px;
+  height: 1px;
+  transform: rotate(-45deg);
+}
+
+.docs-kicker-dot {
+  width: 10px;
+  height: 1px;
+  border-radius: 0;
+  background: var(--mint);
+  box-shadow: none;
+  transform: rotate(-45deg);
+}
+
+.agents-meta .select-trigger {
+  height: 26px;
+  min-width: 0;
+  padding: 2px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.agents-meta .select-trigger:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 3px;
+}
+
+.agents-meta .select-trigger .select-icon {
+  color: currentColor;
+}
+
+/* Activity: the numbers fill the card the trimmed grid no longer needs. --- */
+
+.activity-body {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 36px;
+}
+
+.activity-facts {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(2, minmax(100px, auto));
+  gap: 12px 34px;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.activity-facts dt {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.activity-facts dd {
+  margin: 2px 0 0;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* The build step is a table, not an empty bar chart. ---------------------- */
+
+.score-bars > li {
+  grid-template-columns: minmax(130px, 210px) 46px 46px 50px;
+}
+
+.evidence-ladder-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 18px;
+}
+
+.evidence-ladder-head .section-label {
+  margin: 0;
+}
+
+.evidence-ladder-head .evidence-legend {
+  margin: 0;
+}
+
+/* Kinds are a definition row, not another card. --------------------------- */
+
+.kinds-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 18px;
+  margin: 18px 0 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  background: transparent;
+}
+
+.kinds-panel h3 {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+}
+
+.kinds-panel .metric-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+}
+
+.kinds-panel .metric-list dt,
+.kinds-panel .metric-list dd {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.kinds-panel .metric-list dt {
+  color: var(--muted);
+}
+
+.kinds-panel .metric-list dd {
+  color: var(--text);
+}
+
+.kinds-panel .metric-list b {
+  font-weight: 600;
+}
+
+.kinds-panel .note {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+}
+
+/* Small series get a readable strip, not a 100px plot of ones. ----------- */
+
+.chart-compact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 10px 0 4px;
+}
+
+.chart-compact span {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 54px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface-1) 70%, transparent);
+}
+
+.chart-compact b {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.chart-compact small {
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+/* One section rhythm. ----------------------------------------------------- */
+
+.activity + .chart-grid,
+.chart-grid + .kinds-panel {
+  margin-top: 40px;
+}
+
+.agents-table .score-confidence {
+  font-size: 11px;
+}
+
+.score-ring-track {
+  stroke: color-mix(in srgb, var(--line-2) 62%, transparent);
+}
+
+.feedback-unit {
+  display: none;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+@media (max-width: 900px) {
+  .agents-hero {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'kicker'
+      'title'
+      'sub'
+      'search';
+    row-gap: 8px;
+    padding: 20px 0;
+  }
+}
+
+@media (max-width: 800px) {
+  .activity-body {
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .activity-facts {
+    grid-template-columns: repeat(2, 1fr);
+    width: 100%;
+  }
+
+  .score-bars > li {
+    grid-template-columns: minmax(0, 1fr) 42px 42px 44px;
+  }
+}
+
+@media (max-width: 640px) {
+  .agents-hero {
+    grid-template-areas:
+      'title'
+      'search';
+    padding: 16px 0;
+    row-gap: 10px;
+  }
+
+  .agents-hero-kicker,
+  .agents-hero-sub {
+    display: none;
+  }
+
+  .agents-hero h1 {
+    max-width: none;
+    font-size: 28px;
+  }
+
+  .agents-hero-search {
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .agents-hero-submit {
+    width: auto;
+    height: 42px;
+    padding: 0 16px;
+  }
+
+  .feedback-unit {
+    display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agents-hero {
+    animation: none;
+  }
+}
+
+/* The roster band needs a ground for the seam to read as a seam. */
+.agents-hero {
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 58%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface-1) 32%, transparent),
+    transparent 88%
+  );
+}
+
+@media (max-width: 640px) {
+  .agents-table .agent-cell {
+    gap: 8px;
+  }
+
+  .agents-table .agent-title {
+    font-size: 12.5px;
+  }
+
+  .agents-table td:nth-child(6) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.15;
+  }
+
+  .feedback-unit {
+    display: block;
+    margin-top: 2px;
+    font-size: 9px;
+    letter-spacing: 0.02em;
+  }
+}
+
+/* Round four: restore the gauge, lighten the strip, give the name back. --- */
+
+.mobile-feedback {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .mobile-feedback {
+    display: inline;
+  }
+
+  .agents-table td:nth-child(6) {
+    display: none;
+  }
+
+  .agents-table tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .agents-table td:nth-child(5) {
+    grid-column: 2;
+  }
+}
+
+.chart-strip {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 72px;
+  padding: 8px 0 20px;
+}
+
+.chart-strip-col {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+}
+
+.chart-strip-bar {
+  display: block;
+  width: 100%;
+  max-width: 14px;
+  min-height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--chart-1);
+}
+
+.chart-strip small {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.evidence-ladder-head .evidence-legend {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px 16px;
+}
+
+.evidence-legend li {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+}
+
+@media (max-width: 640px) {
+  .evidence-ladder-head .evidence-legend {
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+}
+
+@media (max-width: 760px) {
+  .nav {
+    mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent);
+  }
+}
+
+@media (max-width: 640px) {
+  .tabbar {
+    mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent);
+  }
+}
+
+/* A bar draw should never look like a missing bar. */
+@keyframes grow-y {
+  from {
+    transform: scaleY(0.82);
+    opacity: 0.55;
+  }
+}
+
+/* The activity card is a strip, not a full-width empty panel. */
+.activity.panel {
+  max-width: 720px;
+}
+
+@media (max-width: 760px) {
+  .activity.panel {
+    max-width: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .agents-meta {
+    gap: 4px 8px;
+    font-size: 11.5px;
+  }
+
+  .agents-count {
+    padding: 2px 7px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 760px) {
+  .nav {
+    mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent);
+  }
+}
+
+@media (max-width: 640px) {
+  .tabbar {
+    mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent);
+  }
+}
+
+/* Round five: fit the activity split, put chart surfaces back, finish axes. */
+
+.activity.panel {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.activity-body {
+  display: grid;
+  grid-template-columns: minmax(0, auto) 300px;
+  align-items: start;
+  justify-content: start;
+  gap: 32px;
+}
+
+.activity-facts {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.evidence-ladder-head .evidence-legend {
+  border: 0;
+}
+
+.chart {
+  border: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-1) 82%, transparent);
+  padding: 14px 16px 12px;
+}
+
+.chart:hover {
+  border-color: color-mix(in srgb, var(--line) 78%, transparent);
+  box-shadow: none;
+}
+
+/* Counts are context, not controls. */
+.agents-count {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+}
+
+.mobile-feedback {
+  color: var(--muted);
+}
+
+/* Values line up under their definition column. */
+.kinds-panel .metric-list {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 4px 16px;
+}
+
+/* The score ring: quiet track, accent value, 12 o'clock start. */
+.score-ring-track {
+  stroke: color-mix(in srgb, var(--text) 12%, transparent);
+  stroke-width: 2;
+}
+
+.score-ring-fill {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+@media (max-width: 800px) {
+  .activity-body {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .activity-facts {
+    grid-template-columns: repeat(2, 1fr);
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .kinds-panel .metric-list {
+    grid-template-columns: 130px minmax(0, 1fr);
+  }
+}
+
+/* Topbar nav gets a real edge fade at the same width as its scroller. */
+@media (max-width: 1180px) {
+  .nav {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent);
+  }
+
+  .topbar::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    width: 62px;
+    height: 40px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, #050f17 94%, transparent));
+  }
+}
+
+@media (max-width: 640px) {
+  .tabbar {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent);
+  }
+}
+
+.activity-facts {
+  padding: 0;
+}
+
+.activity-facts dt,
+.activity-facts dd {
+  padding: 0;
+  border: 0;
+}
+
+.activity-facts > div {
+  border: 0;
+}
+
+.chart-strip {
+  width: 100%;
+}
+
+@media (max-width: 1180px) {
+  .topbar::after {
+    width: 78px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, #050f17 97%, transparent) 72%
+    );
+  }
+}
+
+/* Round six: keep the search on the band, tighten the last mobile rows. */
+
+.agents-hero {
+  background: color-mix(in srgb, var(--surface-1) 32%, transparent);
+}
+
+.agents-hero-search {
+  align-self: center;
+}
+
+.entity-head .meta-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: nowrap;
+}
+
+@media (max-width: 640px) {
+  .entity-head .meta-actions .ext-arrow {
+    display: none;
+  }
+
+  .evidence-ladder-head .evidence-legend li {
+    grid-template-columns: 8px minmax(0, 1fr) 40%;
+    gap: 8px 6px;
+  }
+
+  .evidence-ladder-head .evidence-legend b {
+    text-align: right;
+  }
+
+  .legend {
+    justify-content: flex-start;
+    padding-left: 28px;
+  }
+}
+
+.pagination {
+  width: 100%;
+  max-width: none;
+}
+
+/* Round seven: series legibility, definition alignment, shared rhythm. ---- */
+
+.activity .legend {
+  justify-content: flex-start;
+  padding-left: 28px;
+}
+
+.activity-body {
+  justify-content: space-between;
+}
+
+.activity-facts {
+  margin-left: auto;
+}
+
+.kinds-panel {
+  display: block;
+}
+
+.kinds-panel h3 {
+  margin: 0 0 8px;
+}
+
+.kinds-panel .metric-list {
+  grid-template-columns: 180px minmax(0, 1fr);
+}
+
+.score-bars > li,
+.coverage-meters li {
+  min-height: 36px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.score-ring-track {
+  stroke-width: 1.5;
+}
+
+@media (max-width: 640px) {
+  .kinds-panel .metric-list {
+    grid-template-columns: 130px minmax(0, 1fr);
+  }
+}
+
+.agents-hero-sub {
+  max-width: 68ch;
+}
+
+/* Long prose on data pages keeps a reading measure. */
+.description {
+  max-width: 72ch;
 }

@@ -96,16 +96,18 @@ export function AgentPage() {
                 ))}
               </>
             )}
-            <StarButton
-              kind="agent"
-              chainId={chain.chainId}
-              id={agent.tokenId}
-              label={name}
-              {...(file?.image ? { image: file.image } : {})}
-            />
-            <a href={agentScanUrl(chain, agent.tokenId)} target="_blank" rel="noopener noreferrer">
-              8004scan ↗
-            </a>
+            <span className="meta-actions">
+              <StarButton
+                kind="agent"
+                chainId={chain.chainId}
+                id={agent.tokenId}
+                label={name}
+                {...(file?.image ? { image: file.image } : {})}
+              />
+              <a href={agentScanUrl(chain, agent.tokenId)} target="_blank" rel="noopener noreferrer">
+                8004scan<span className="ext-arrow" aria-hidden="true"> ↗</span>
+              </a>
+            </span>
           </>
         }
       />

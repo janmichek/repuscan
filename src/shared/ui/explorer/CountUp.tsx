@@ -26,7 +26,7 @@ export function CountUp({ value }: { value: string }) {
     let frame = 0;
 
     function step(now: number) {
-      const t = Math.min(1, (now - started) / 800);
+      const t = Math.min(1, (now - started) / 600);
       const eased = 1 - (1 - t) ** 4;
 
       const text = (target * eased).toLocaleString('en-US', {

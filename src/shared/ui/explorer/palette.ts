@@ -7,16 +7,14 @@ export type Series = { key: string; label: string; color: string };
  * A legend and per-column tooltips always carry the meaning alongside the color.
  */
 export const WEIGHT_SERIES: Series[] = [
-  { key: 'clean', label: 'full weight', color: 'var(--cyan-300)' },
-  { key: 'discounted', label: 'discounted', color: 'var(--cyan-400)' },
-  { key: 'zero', label: 'weight 0', color: 'var(--cyan-500)' },
-  { key: 'revoked', label: 'revoked', color: 'var(--cyan-600)' },
+  { key: 'clean', label: 'full weight', color: 'var(--chart-1)' },
+  { key: 'discounted', label: 'discounted', color: 'var(--chart-2)' },
+  { key: 'zero', label: 'weight 0', color: 'var(--chart-3)' },
+  { key: 'revoked', label: 'revoked', color: 'var(--chart-4)' },
 ];
 
 /** Single-series magnitude (distributions, volumes). */
-export const COUNT_SERIES: Series[] = [
-  { key: 'count', label: 'reviews', color: 'var(--cyan-400)' },
-];
+export const COUNT_SERIES: Series[] = [{ key: 'count', label: 'reviews', color: 'var(--chart-1)' }];
 
 type WeightClass = 'clean' | 'discounted' | 'zero' | 'revoked';
 

@@ -13,16 +13,10 @@ export const STEP_DOCS = new Map<string, DocsAnchor>([
 
 /** Evidence rungs run dim → bright as the evidence gets stronger. */
 export const LADDER_COLOR: Record<LadderId, string> = {
-  bare: 'var(--cyan-600)',
-  context: 'var(--cyan-400)',
-  file: 'var(--cyan-300)',
+  bare: 'var(--chart-3)',
+  context: 'var(--chart-2)',
+  file: 'var(--mint-stroke)',
 };
-
-export function barWidth(value: number | null): string {
-  if (value === null) return '0%';
-
-  return `${Math.max(0, Math.min(100, value))}%`;
-}
 
 export function deltaClass(delta: number | null | undefined): string {
   if ((delta ?? 0) < -0.05) return 'bar-delta down';

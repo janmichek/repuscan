@@ -2,7 +2,7 @@ import type { Column } from '../../lib/explorer/data/chartData';
 
 export const PAD = { top: 10, right: 8, bottom: 22, left: 30 };
 const GAP = 2;
-const MAX_BAR = 24;
+const MAX_BAR = 16;
 
 type Part = { key: string; x: number; y: number; h: number; top: boolean };
 
@@ -20,7 +20,7 @@ export function ticksFor(max: number): number[] {
 
 export function buildBars(columns: Column[], width: number, plotH: number, yTop: number) {
   const slot = (width - PAD.left - PAD.right) / Math.max(1, columns.length);
-  const barW = Math.max(2, Math.min(MAX_BAR, slot - GAP));
+  const barW = Math.max(2, Math.min(MAX_BAR, slot - GAP - 4));
 
   const bars = columns.map((column, index) => {
     const x = PAD.left + index * slot + (slot - barW) / 2;

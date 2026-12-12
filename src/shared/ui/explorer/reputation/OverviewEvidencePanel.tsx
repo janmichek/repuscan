@@ -39,7 +39,6 @@ function coverageOf(stats: FeedbackStats) {
 }
 
 export function OverviewEvidencePanel({ report, stats }: Props) {
-  const ladderTotal = report.ladder.reduce((sum, rung) => sum + rung.rows, 0);
   const coverage = coverageOf(stats);
 
   return (
@@ -52,37 +51,20 @@ export function OverviewEvidencePanel({ report, stats }: Props) {
           </Link>
         </small>
       </h3>
-      <p className="section-label">Evidence ladder</p>
-      {ladderTotal > 0 ? (
-        <div
-          className="stack-bar"
-          role="img"
-          aria-label={report.ladder.map((rung) => `${rung.label}: ${rung.rows}`).join(', ')}
-        >
-          {report.ladder
-            .filter((rung) => rung.rows > 0)
-            .map((rung) => (
-              <Hint
-                key={rung.id}
-                text={`${rung.label}: ${rung.rows} — ${rung.rule}`}
-                docs="evidence-ladder"
-              >
-                <span style={{ flexGrow: rung.rows, background: LADDER_COLOR[rung.id] }} />
+      <div className="evidence-ladder-head">
+        <p className="section-label">Evidence ladder</p>
+        <ul className="legend-list evidence-legend">
+          {report.ladder.map((rung) => (
+            <li key={rung.id} className={rung.rows === 0 ? 'empty' : undefined}>
+              <span className="swatch" style={{ background: LADDER_COLOR[rung.id] }} />
+              <Hint text={rung.rule} docs="evidence-ladder">
+                <span className="tip">{rung.label}</span>
               </Hint>
-            ))}
-        </div>
-      ) : null}
-      <ul className="legend-list evidence-legend">
-        {report.ladder.map((rung) => (
-          <li key={rung.id} className={rung.rows === 0 ? 'empty' : undefined}>
-            <span className="swatch" style={{ background: LADDER_COLOR[rung.id] }} />
-            <Hint text={rung.rule} docs="evidence-ladder">
-              <span className="tip">{rung.label}</span>
-            </Hint>
-            <b>{rung.rows}</b>
-          </li>
-        ))}
-      </ul>
+              <b>{rung.rows}</b>
+            </li>
+          ))}
+        </ul>
+      </div>
       <p className="section-label">Field coverage</p>
       <ul className="meters coverage-meters">
         {coverage.map((entry) => (

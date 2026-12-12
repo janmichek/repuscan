@@ -25,7 +25,12 @@ export function AgentIdentityCell({ agent, name }: Props) {
         />
         <div className="agent-name">
           <span className="agent-title">{name}</span>
-          {agent.description ? <small>{agent.description}</small> : null}
+          <small>
+            <span className="mobile-feedback">
+              {agent.feedbackCount} feedback{agent.description ? ' · ' : ''}
+            </span>
+            {agent.description}
+          </small>
         </div>
       </div>
     </td>

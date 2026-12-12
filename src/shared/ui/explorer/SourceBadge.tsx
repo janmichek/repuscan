@@ -19,7 +19,7 @@ export function SourceBadge({ resolved }: Props) {
   if (resolved.source.kind === 'subgraph') {
     return (
       <Hint text="Agents are read from the chain's subgraph" plain>
-        <span className="badge ok" tabIndex={0}>
+        <span className="badge ok source-badge" tabIndex={0}>
           subgraph
           {lag ? ` · ${lag} behind` : ''}
         </span>
@@ -29,7 +29,7 @@ export function SourceBadge({ resolved }: Props) {
 
   return (
     <Hint text={resolved.note ?? 'Agents are read directly from the registry contracts'} plain>
-      <span className={`badge${resolved.note ? ' warn' : ''}`} tabIndex={0}>
+      <span className={`badge source-badge${resolved.note ? ' warn' : ''}`} tabIndex={0}>
         rpc
         {resolved.note ? ' · no subgraph' : ''}
       </span>

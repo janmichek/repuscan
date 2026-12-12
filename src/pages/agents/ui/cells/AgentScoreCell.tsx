@@ -49,7 +49,9 @@ export function AgentScoreCell({ agent, live }: Props) {
         <span className="score-cell-inner">
           <span className="score-main">
             <span className="score-label">{formatScore(Math.round(score * 10) / 10)}</span>
-            <span className="chip score-confidence">{agent.confidence}</span>
+            <span className={`chip score-confidence confidence-${agent.confidence}`}>
+              {agent.confidence}
+            </span>
           </span>
           <span className="score-track" aria-hidden="true">
             <span className="score-fill" style={{ width: `${score}%` }} />

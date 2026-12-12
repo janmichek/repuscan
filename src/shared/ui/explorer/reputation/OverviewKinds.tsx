@@ -8,7 +8,7 @@ export function OverviewKinds({ rep }: { rep: ReputationReport }) {
   const kinds = rep.byKind.filter((entry) => entry.rows > 0);
 
   return (
-    <section className="panel">
+    <section className="panel kinds-panel">
       <h3>
         What the values mean
         <small className="muted">

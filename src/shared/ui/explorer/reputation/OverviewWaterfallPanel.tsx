@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import type { ReputationReport } from '../../../lib/explorer/data/reputation/report';
 import { formatNumber, formatSigned } from '../../../lib/explorer';
 import { Hint } from '../Hint';
-import { barWidth, deltaClass, STEP_DOCS } from './waterfallMeta';
+import { deltaClass, STEP_DOCS } from './waterfallMeta';
 
 export function OverviewWaterfallPanel({ rep }: { rep: ReputationReport }) {
   return (
@@ -18,7 +18,6 @@ export function OverviewWaterfallPanel({ rep }: { rep: ReputationReport }) {
       <ol className="bars waterfall score-bars">
         <li className="bar-head" aria-hidden="true">
           <span>Step</span>
-          <span />
           <span className="bar-value">Score</span>
           <span className="bar-delta">Δ</span>
           <span className="bar-note">Rows</span>
@@ -28,9 +27,6 @@ export function OverviewWaterfallPanel({ rep }: { rep: ReputationReport }) {
             <Hint text={step.rule} docs={STEP_DOCS.get(step.id) ?? 'metrics'}>
               <span className="bar-label tip">{step.label}</span>
             </Hint>
-            <span className="bar-track" aria-hidden="true">
-              <span style={{ width: barWidth(step.average) }} />
-            </span>
             <span className="bar-value">{formatNumber(step.average)}</span>
             <span className={deltaClass(step.delta)}>
               {step.id === 'all' ? '' : formatSigned(step.delta)}

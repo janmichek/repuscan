@@ -1,4 +1,4 @@
-import { ChainName, SelectMenu, Skeleton } from '../../../shared/ui';
+import { SelectMenu, Skeleton } from '../../../shared/ui';
 
 function agentCountLabel(
   unindexed: boolean,
@@ -57,11 +57,20 @@ export function AgentsToolbar({
 
   return (
     <div className="agents-toolbar">
-      <p className="agents-meta">
-        <span className="agents-meta-scope">
-          {envLabel} ·{' '}
-          {network ? <ChainName chainId={network.id} name={network.name} /> : 'All networks'}
+      <div className="agents-meta">
+        <span className="sr-only">
+          {envLabel} · {network?.name ?? 'All networks'}
         </span>
+        <span className="agents-meta-scope">Chain: {envLabel}</span>
+        <span className="agents-meta-label">· Registry:</span>
+        <SelectMenu
+          compact
+          label="Network"
+          placeholder="All networks"
+          value={networkValue}
+          options={options}
+          onChange={onNetworkChange}
+        />
         {countLabel}
         {network && readingLive && !unindexed ? (
           <span className="agents-count">Live read · indexing</span>
@@ -71,16 +80,6 @@ export function AgentsToolbar({
             {indexedCount} of {networks.length} indexed
           </span>
         ) : null}
-      </p>
-      <div className="agent-tools">
-        <SelectMenu
-          compact
-          label="Network"
-          placeholder="All networks"
-          value={networkValue}
-          options={options}
-          onChange={onNetworkChange}
-        />
       </div>
     </div>
   );

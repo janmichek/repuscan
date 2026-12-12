@@ -1,4 +1,6 @@
+import type { ReactNode } from 'react';
 import { Hint } from './Hint';
+import { ScoreRing } from './ScoreRing';
 import { TileHint } from './TileHint';
 import { TileMeterView } from './TileMeterView';
 import { TileValue } from './TileValue';
@@ -14,17 +16,46 @@ function tileClass(tile: Tile): string {
   return name;
 }
 
+/** The main score tile's gauge becomes the ring; every other meter stays a bar. */
+function scoreOf(tile: Tile): number | null {
+  if (tile.tone !== 'main') return null;
+
+  if (tile.meter?.kind !== 'gauge') return null;
+
+  return tile.meter.value;
+}
+
+function mainRow(tile: Tile, ring: ReactNode) {
+  if (ring === null) return <TileValue tile={tile} />;
+
+  return (
+    <div className="tile-main-row">
+      <TileValue tile={tile} />
+      {ring}
+    </div>
+  );
+}
+
+function meterRow(tile: Tile, ring: ReactNode) {
+  if (ring !== null || !tile.meter || tile.loading) return null;
+
+  return (
+    <div className="tile-meter" aria-hidden="true">
+      <TileMeterView meter={tile.meter} />
+    </div>
+  );
+}
+
 export function TileBox({ tile }: { tile: Tile }) {
+  const score = scoreOf(tile);
+  const ring = score === null ? null : <ScoreRing value={score} />;
+
   const box = (
     <div className={tileClass(tile)} tabIndex={tile.title ? 0 : undefined}>
       <div className="tile-label">{tile.label}</div>
-      <TileValue tile={tile} />
+      {mainRow(tile, ring)}
       <TileHint tile={tile} />
-      {tile.meter && !tile.loading ? (
-        <div className="tile-meter" aria-hidden="true">
-          <TileMeterView meter={tile.meter} />
-        </div>
-      ) : null}
+      {meterRow(tile, ring)}
     </div>
   );
 

@@ -22,7 +22,8 @@ export function DocsHero() {
         ERC-8004 reputation, explained
       </p>
       <h1>
-        A read-only explorer for ERC-8004 agents and their <em>reputation</em>.
+        A read-only explorer for <span className="nowrap">ERC-8004</span> agents and their{' '}
+        <em>reputation</em>.
       </h1>
       <p className="docs-lead">
         Every agent on a supported network has an identity and a reputation registry. This app reads
