@@ -6,7 +6,7 @@ const SCAN_API = 'https://8004scan.io/api/v1/public';
 
 const FETCH_TIMEOUT_MS = 10_000;
 
-export type ScanDimension = {
+type ScanDimension = {
   id: string;
   label: string;
   /** 0–100. */
@@ -39,7 +39,7 @@ export type ScanScore = {
 };
 
 /** One service advertised in 8004scan's copy of the registration file. */
-export type ScanService = { name: string; endpoint: string; version?: string };
+type ScanService = { name: string; endpoint: string; version?: string };
 
 /** An agent as 8004scan's public API reports it, for networks this app has no chain config for. */
 export type ScanAgentDetail = {

@@ -3,9 +3,9 @@ import type { FeedbackStats } from './feedbackStats';
 import { computeScores, computeWeights } from './scores';
 import type { Feedback } from './types';
 
-export type WaterfallStepId = 'all' | 'revoked' | 'self' | 'duplicate' | 'burst' | 'pattern';
+type WaterfallStepId = 'all' | 'revoked' | 'self' | 'duplicate' | 'burst' | 'pattern';
 
-export type WaterfallStep = {
+type WaterfallStep = {
   id: WaterfallStepId;
   label: string;
   /** The rule applied at this step, in words that can be checked against the rows. */
@@ -97,11 +97,11 @@ export function scoreWaterfall(
   return steps;
 }
 
-export type StrengthTier = 'none' | 'thin' | 'moderate' | 'strong';
+type StrengthTier = 'none' | 'thin' | 'moderate' | 'strong';
 
 export type LadderId = 'bare' | 'context' | 'file';
 
-export type LadderRung = { id: LadderId; label: string; rule: string; rows: number };
+type LadderRung = { id: LadderId; label: string; rule: string; rows: number };
 
 export type TrustReport = {
   /** Mean of non-revoked rows — what `getSummary` reports. */

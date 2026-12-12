@@ -1,4 +1,4 @@
-export type AgentsSearchParams = {
+type AgentsSearchParams = {
   q?: string;
   chain?: number;
   rated?: true;

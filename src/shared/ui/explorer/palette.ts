@@ -18,7 +18,7 @@ export const COUNT_SERIES: Series[] = [
   { key: 'count', label: 'reviews', color: 'var(--cyan-400)' },
 ];
 
-export type WeightClass = 'clean' | 'discounted' | 'zero' | 'revoked';
+type WeightClass = 'clean' | 'discounted' | 'zero' | 'revoked';
 
 export function weightClass(revoked: boolean, weight: number): WeightClass {
   if (revoked) return 'revoked';

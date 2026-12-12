@@ -9,7 +9,7 @@ export type Finding = {
   text: string;
 };
 
-export type FindingInput = {
+type FindingInput = {
   feedback: readonly FeedbackInput[];
   classified: readonly Classified[];
   ratingIdx: readonly number[];

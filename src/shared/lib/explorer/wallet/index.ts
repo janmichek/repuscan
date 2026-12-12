@@ -1,7 +1,7 @@
 import { isAddress, type Address } from 'viem';
 import { z } from 'zod';
 
-export type WalletStatus = 'disconnected' | 'connecting' | 'connected';
+type WalletStatus = 'disconnected' | 'connecting' | 'connected';
 
 export type WalletState = {
   status: WalletStatus;

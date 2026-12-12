@@ -58,7 +58,7 @@ type FileRow = {
   webEndpoint?: string | null;
 };
 
-export type AgentRow = {
+type AgentRow = {
   agentId: string;
   owner?: string | null;
   agentURI?: string | null;
@@ -83,7 +83,7 @@ type FeedbackRow = {
     | null;
 };
 
-export type FeedRow = FeedbackRow & {
+type FeedRow = FeedbackRow & {
   agent?: {
     agentId: string;
     owner?: string | null;

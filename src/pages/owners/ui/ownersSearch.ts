@@ -8,7 +8,7 @@ export const ownersSearchSchema = z.object({
   pageSize: z.coerce.number().int().min(10).max(100).optional(),
 });
 
-export type OwnersSearch = z.infer<typeof ownersSearchSchema>;
+type OwnersSearch = z.infer<typeof ownersSearchSchema>;
 
 /** URL pages are one-based; React Query and the API page from zero. */
 export function ownersPage(value: number | undefined): number {

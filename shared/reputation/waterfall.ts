@@ -10,7 +10,7 @@ export type ReportStep = {
   delta: number | null;
 };
 
-export type WaterfallInputs = {
+type WaterfallInputs = {
   rawAll: number | null;
   feedbackCount: number;
   raw: number | null;

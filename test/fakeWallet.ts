@@ -9,7 +9,7 @@ type Fake = {
   reject?: boolean;
 };
 
-export type WalletStub = {
+type WalletStub = {
   calls: string[];
 };
 

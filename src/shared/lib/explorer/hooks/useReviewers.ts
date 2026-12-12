@@ -24,7 +24,7 @@ function reviewerQuery(scope: Scope, page: number, pageSize: number): ReviewerLi
   return params;
 }
 
-export type ReviewerDirectory = {
+type ReviewerDirectory = {
   items: ReviewerSummary[];
   /** Known reviewer total; absent on the live fallback. */
   total?: number | undefined;

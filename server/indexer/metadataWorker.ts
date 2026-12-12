@@ -20,11 +20,11 @@ export type MetadataStore = {
   saveMetadataError(agent: PendingMetadata, error: string, retryAt: number): Promise<void>;
 };
 
-export type Relay = (url: string) => Promise<{ status: number; body: string }>;
+type Relay = (url: string) => Promise<{ status: number; body: string }>;
 
 type FetchOptions = { relay: Relay; ipfsGateways?: readonly string[]; resolveHost?: HostResolver };
 
-export type MetadataWorkerOptions = {
+type MetadataWorkerOptions = {
   store: MetadataStore;
   /** Unix seconds. */
   now: number;

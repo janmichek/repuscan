@@ -3,7 +3,7 @@
  *   { name: 'docs', hash: `#${id}` }
  */
 
-export type GlossaryEntry = {
+type GlossaryEntry = {
   id: string;
   name: string;
   summary: string;
@@ -11,7 +11,7 @@ export type GlossaryEntry = {
   seeAlso?: string;
 };
 
-export type GlossaryGroup = {
+type GlossaryGroup = {
   id: string;
   title: string;
   intro: string;

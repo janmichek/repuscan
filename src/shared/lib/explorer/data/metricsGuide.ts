@@ -7,7 +7,7 @@
 
 import { MASS_OWNER_AGENTS, PORTFOLIO_OWNER_AGENTS } from './ownerScale';
 
-export type GuideMetric = {
+type GuideMetric = {
   /** Stable anchor id. Never rename without keeping the old one as an alias. */
   id: string;
   name: string;
@@ -21,7 +21,7 @@ export type GuideMetric = {
   caveat?: string;
 };
 
-export type GuideGroup = {
+type GuideGroup = {
   id: string;
   title: string;
   intro: string;

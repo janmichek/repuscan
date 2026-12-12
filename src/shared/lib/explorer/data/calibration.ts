@@ -10,16 +10,16 @@ export type CalibrationConfig = {
 
 export type CalibrationAgent = { id: string; feedback: Feedback[] };
 
-export type ScoreBand = 'trusted' | 'fair' | 'flagged';
+type ScoreBand = 'trusted' | 'fair' | 'flagged';
 
-export type CalibrationAgentScore = {
+type CalibrationAgentScore = {
   id: string;
   score: number | null;
   confidence: Confidence;
   band: ScoreBand;
 };
 
-export type CalibrationResult = {
+type CalibrationResult = {
   config: CalibrationConfig;
   rows: CalibrationAgentScore[];
   trusted: number;

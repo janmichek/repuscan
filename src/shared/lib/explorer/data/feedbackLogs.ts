@@ -8,11 +8,11 @@ const SCAN_CHUNKS = 8;
 /** Log/block requests in flight at once. */
 const SCAN_CONCURRENCY = 4;
 
-export type BlockWindow = { from: bigint; to: bigint };
+type BlockWindow = { from: bigint; to: bigint };
 
-export type ScanQuery = { agent?: bigint; client?: Address; cursor?: string };
+type ScanQuery = { agent?: bigint; client?: Address; cursor?: string };
 
-export type ScanResult = {
+type ScanResult = {
   items: FeedbackEvent[];
   /** Opaque; absent = nothing older. */
   cursor?: string;
@@ -62,7 +62,7 @@ export type NewFeedbackLog = {
   blockTimestamp?: bigint | null;
 };
 
-export type RevokedLog = {
+type RevokedLog = {
   args: { agentId?: bigint; clientAddress?: Address; feedbackIndex?: bigint };
 };
 
@@ -244,7 +244,7 @@ export async function scanFeedback(
   };
 }
 
-export type ResponseLog = {
+type ResponseLog = {
   args: {
     clientAddress?: Address;
     feedbackIndex?: bigint;
@@ -258,7 +258,7 @@ export type ResponseLog = {
 };
 
 /** Responses keyed by `client:index`, oldest first. */
-export type ResponseMap = Map<string, FeedbackResponse[]>;
+type ResponseMap = Map<string, FeedbackResponse[]>;
 
 function responseKey(client: string, index: number | bigint | undefined): string {
   return `${client.toLowerCase()}:${index ?? -1}`;

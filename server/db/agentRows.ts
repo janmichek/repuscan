@@ -130,7 +130,7 @@ function servicesOf(rows: DetailRow['services_json']): RegistrationService[] {
   });
 }
 
-export type DetailArgs = {
+type DetailArgs = {
   row: DetailRow;
   feedback: readonly FeedbackRow[];
   responses: Map<string, AgentDetailResponse['feedback'][number]['responses']>;
@@ -201,7 +201,7 @@ export function scatterResponses(rows: readonly object[]) {
   return byFeedback;
 }
 
-export type ScaleTables = {
+type ScaleTables = {
   record: Record<string, TagScale>;
   map: Map<string, TagScale>;
 };

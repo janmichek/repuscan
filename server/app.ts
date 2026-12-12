@@ -19,7 +19,7 @@ import { createRelayRoutes, type RelayResponse } from './routes/relay';
 import { createReputationRoutes } from './routes/reputation';
 import { createReviewerRoutes } from './routes/reviewers';
 
-export type AppOptions = {
+type AppOptions = {
   agentStore?: AgentStore;
   feedbackStore?: FeedbackStore;
   networkStore?: NetworkStore;

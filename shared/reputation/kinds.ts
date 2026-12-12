@@ -2,7 +2,7 @@ import { kindOf, tagKey } from './tags';
 import { inferScale, normalize, type TagScale } from './scales';
 import type { Kind, Scale } from './spec';
 
-export { KIND_INFO, type Kind, type Scale } from './spec';
+export { KIND_INFO, type Kind } from './spec';
 
 export { kindOf, tagKey } from './tags';
 
@@ -178,7 +178,7 @@ function classifyRow(
   };
 }
 
-export type Classification = { rows: Classified[]; tags: TagProfile[] };
+type Classification = { rows: Classified[]; tags: TagProfile[] };
 
 /**
  * Kind, scale and rating of each row. The scale is inferred per tag over all
