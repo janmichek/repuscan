@@ -2890,15 +2890,6 @@ input:focus::placeholder {
   }
 }
 
-.brand span {
-  display: inline-block;
-  transition: transform 0.3s var(--ease);
-}
-
-.brand:hover span {
-  transform: translateY(-2px) rotate(-4deg);
-}
-
 .nav {
   position: relative;
 }
@@ -4649,28 +4640,31 @@ main {
   filter: none;
 }
 
-.brand-word {
+.brand .brand-word {
   display: inline-flex;
   align-items: baseline;
   gap: 0;
-  color: #f4fbff;
-  font-weight: 700;
-}
-
-.brand-word span {
-  display: inline;
   color: transparent;
-  background: linear-gradient(100deg, var(--brand-ice), var(--brand-cyan) 55%, #60a5fa);
+  font-weight: 700;
+  background: linear-gradient(
+    100deg,
+    #fff 0%,
+    #fff 42%,
+    var(--brand-ice) 58%,
+    var(--brand-cyan) 80%,
+    #60a5fa 100%
+  );
   -webkit-background-clip: text;
   background-clip: text;
 }
 
-.brand:hover {
-  text-decoration: none;
+.brand .brand-word span {
+  display: inline;
+  color: inherit;
 }
 
-.brand:hover .brand-word span {
-  transform: none;
+.brand:hover {
+  text-decoration: none;
 }
 
 .nav {
