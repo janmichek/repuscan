@@ -15,9 +15,9 @@ const DOCS_SECTION_ANCHORS = [
   'sybil',
 ] as const;
 
-export type DocsSectionAnchor = (typeof DOCS_SECTION_ANCHORS)[number];
-export type MetricGroupAnchor = (typeof METRIC_GROUPS)[number]['id'];
-export type MetricAnchor = (typeof METRIC_GROUPS)[number]['metrics'][number]['id'];
+type DocsSectionAnchor = (typeof DOCS_SECTION_ANCHORS)[number];
+type MetricGroupAnchor = (typeof METRIC_GROUPS)[number]['id'];
+type MetricAnchor = (typeof METRIC_GROUPS)[number]['metrics'][number]['id'];
 
 /** Every id a Docs “More” link may land on. Keep the docs page in sync. */
 export type DocsAnchor = DocsSectionAnchor | MetricGroupAnchor | MetricAnchor;
