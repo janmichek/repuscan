@@ -89,7 +89,7 @@ const detail = {
   name: 'Atlas Broker',
   description: null,
   imageUrl: null,
-  owner: null,
+  owner: '0x1111111111111111111111111111111111111111',
   agentWallet: null,
   agentUri: null,
   active: null,
@@ -103,6 +103,25 @@ const detail = {
   testnet: false,
   tagScales: {},
   feedback: [],
+};
+
+const scanDetail = {
+  chain_id: 8453,
+  token_id: '1',
+  owner_address: '0x1111111111111111111111111111111111111111',
+  agent_wallet: null,
+  name: 'Scan Agent',
+  description: null,
+  image_url: null,
+  supported_protocols: [],
+  services: {},
+  supported_trust_models: [],
+  x402_supported: false,
+  total_score: 42,
+  average_score: 40,
+  total_feedbacks: 2,
+  is_active: true,
+  created_at: '2026-01-01T00:00:00Z',
 };
 
 test('ranks by score and sorts the table through the URL', async ({ page }) => {
@@ -119,6 +138,7 @@ test('ranks by score and sorts the table through the URL', async ({ page }) => {
   await expect(page.locator('.agents-table tbody tr.row-link')).toHaveCount(2);
   await expect(page.locator('.agents-table')).toContainText('Unrated');
   await expect(page.locator('.agents-table')).toContainText('91.2');
+  await expect(page.getByRole('button', { name: 'Most rated' })).toHaveCount(0);
   await expect(page.locator('th[aria-sort="descending"]')).toContainText('Score');
   await expect
     .poll(() =>
@@ -144,6 +164,37 @@ test('ranks by score and sorts the table through the URL', async ({ page }) => {
   await page.getByRole('button', { name: /Feedback/ }).click();
   await expect(page).toHaveURL(/sort=feedback/);
   await expect(page.locator('th[aria-sort="descending"]')).toContainText('Feedback');
+  await expect
+    .poll(() =>
+      requested.some(
+        (url) =>
+          url.searchParams.get('sort') === 'feedback' && url.searchParams.get('order') === 'desc'
+      )
+    )
+    .toBe(true);
+});
+
+test('sorts a stale indexed chain through the API instead of the live fallback', async ({
+  page,
+}) => {
+  const stale = network({ syncedAt: 1_700_000_000 });
+  const requested: URL[] = [];
+
+  await page.route(/\/api\/networks$/, (route) => route.fulfill({ json: [stale] }));
+  await page.route(/\/api\/agents(\?|$)/, (route) => {
+    requested.push(new URL(route.request().url()));
+
+    return route.fulfill({ json: listPage });
+  });
+
+  await page.goto('/agents/base');
+
+  await expect(page.locator('.agents-table tbody tr.row-link')).toHaveCount(2);
+  await expect(page.getByText('Live read · indexing')).toHaveCount(0);
+
+  await page.getByRole('button', { name: /Feedback/ }).click();
+
+  await expect(page).toHaveURL(/sort=feedback/);
   await expect
     .poll(() =>
       requested.some(
@@ -264,10 +315,29 @@ test('opens and closes agent details through the URL', async ({ page }) => {
   await page.getByRole('tab', { name: 'Identity' }).click();
   await expect(page.getByRole('heading', { name: 'Identity' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Registration' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /0x1111/ })).toHaveAttribute(
+    'href',
+    '/owners/base/0x1111111111111111111111111111111111111111'
+  );
 
   await page.getByRole('link', { name: 'Agents', exact: true }).click();
   await expect(page).toHaveURL(/\/agents\/base$/);
   await expect(page.locator('.agents-table tbody tr.row-link').first()).toBeVisible({
     timeout: 20_000,
   });
+});
+
+test('links the owner to its detail on the scan fallback', async ({ page }) => {
+  await page.route(/\/api\/networks$/, (route) => route.fulfill({ json: networks }));
+  await page.route('https://8004scan.io/api/v1/public/agents/8453/1', (route) =>
+    route.fulfill({ json: { success: true, data: scanDetail } })
+  );
+
+  await page.goto('/scan/8453/1');
+
+  await expect(page.getByRole('heading', { name: 'Identity' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /0x1111/ })).toHaveAttribute(
+    'href',
+    '/owners/base/0x1111111111111111111111111111111111111111'
+  );
 });

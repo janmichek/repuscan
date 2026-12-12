@@ -17,6 +17,7 @@ import type {
   Feedback,
   FeedbackEvent,
   FeedbackQuery,
+  Page,
   ReputationSummary,
 } from './types';
 
@@ -183,6 +184,24 @@ export async function getScores(
   return scores;
 }
 
+/** The list endpoint has no feedback totals; read them for the rows on screen. */
+async function withCounts(
+  agents: AgentSummary[],
+  client: PublicClient,
+  chain: ChainInfo
+): Promise<AgentSummary[]> {
+  if (agents.length === 0) return agents;
+  const scores = await getScores(
+    client,
+    chain,
+    agents.map((agent) => agent.tokenId)
+  );
+  return agents.map((agent) => {
+    const summary = scores.get(agent.tokenId);
+    return summary ? { ...agent, totalFeedback: summary.count } : agent;
+  });
+}
+
 export function createRpcSource(
   chain: ChainInfo,
   client: PublicClient = createRpcClient(chain)
@@ -191,6 +210,11 @@ export function createRpcSource(
   const reputation = { address: chain.reputation, abi: reputationAbi } as const;
   const logs =
     chain.logsRpcUrl && chain.logsRpcUrl !== chain.rpcUrl ? createLogsClient(chain) : client;
+  // Whole-registry count reads are a burst; a higher-throughput RPC keeps the live sort usable.
+  const scan =
+    chain.scanRpcUrl && chain.scanRpcUrl !== chain.rpcUrl
+      ? createRpcClient({ ...chain, rpcUrl: chain.scanRpcUrl })
+      : client;
   // The last count is kept across visits so the search restarts next to the answer.
   const countKey = `repuscan:count:${chain.chainId}`;
   let knownCount = storedCount(countKey);
@@ -340,6 +364,97 @@ export function createRpcSource(
     };
   }
 
+  // Resolved ranking of every registry token by feedback count, newest id first on ties.
+  // A live sort by feedback has to read the counts once; the page then slices this list.
+  let feedbackRank: { at: number; rows: Promise<{ tokenId: bigint; count: number }[]> } | undefined;
+  const FEEDBACK_SCAN_CHUNK = 100;
+  const FEEDBACK_SCAN_PAUSE_MS = 300;
+  const FEEDBACK_SCAN_FAST_PAUSE_MS = 100;
+  const FEEDBACK_RANK_TTL_MS = 5 * 60_000;
+
+  function sleep(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  /** Public RPCs throttle bursts; retry a chunk instead of losing the ranking. */
+  async function scoresOf(ids: bigint[]): Promise<Map<bigint, ReputationSummary>> {
+    let lastError: unknown;
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        return await getScores(scan, chain, ids);
+      } catch (error) {
+        lastError = error;
+        if (attempt < 2) await sleep(500 * (attempt + 1));
+      }
+    }
+
+    throw lastError;
+  }
+
+  function feedbackRanking(): Promise<{ tokenId: bigint; count: number }[]> {
+    if (feedbackRank && Date.now() - feedbackRank.at < FEEDBACK_RANK_TTL_MS) {
+      return feedbackRank.rows;
+    }
+
+    const rows = (async () => {
+      const count = Number(await agentCount());
+      const ranked: { tokenId: bigint; count: number }[] = [];
+      const pause = chain.scanRpcUrl ? FEEDBACK_SCAN_FAST_PAUSE_MS : FEEDBACK_SCAN_PAUSE_MS;
+
+      for (let start = 0; start < count; start += FEEDBACK_SCAN_CHUNK) {
+        const size = Math.min(FEEDBACK_SCAN_CHUNK, count - start);
+        const ids = Array.from({ length: size }, (_, index) => BigInt(start + index));
+        const scores = await scoresOf(ids);
+        scores.forEach((score, tokenId) => ranked.push({ tokenId, count: score.count }));
+        if (start + size < count) await sleep(pause);
+      }
+
+      return ranked.sort((left, right) => right.count - left.count || compareTokenIds(right, left));
+    })();
+
+    const entry = { at: Date.now(), rows };
+    feedbackRank = entry;
+    rows.catch(() => {
+      if (feedbackRank === entry) feedbackRank = undefined;
+    });
+
+    return rows;
+  }
+
+  function compareTokenIds(left: { tokenId: bigint }, right: { tokenId: bigint }): number {
+    if (left.tokenId === right.tokenId) return 0;
+
+    return left.tokenId < right.tokenId ? -1 : 1;
+  }
+
+  async function listByFeedback(
+    page: number,
+    pageSize: number,
+    order: 'asc' | 'desc' | undefined
+  ): Promise<Page<AgentSummary>> {
+    const ranked = await feedbackRanking();
+    const ordered =
+      order === 'asc'
+        ? [...ranked].sort(
+            (left, right) => left.count - right.count || compareTokenIds(right, left)
+          )
+        : ranked;
+    const start = page * pageSize;
+    const slice = ordered.slice(start, start + pageSize);
+    const agents = await Promise.all(slice.map((row) => summary(row.tokenId)));
+    const items = agents.map((agent, index) => ({
+      ...agent,
+      totalFeedback: slice[index]!.count,
+    }));
+
+    return {
+      items,
+      total: ordered.length,
+      hasMore: start + pageSize < ordered.length,
+    };
+  }
+
   return {
     kind: 'rpc',
     supportsTextSearch: false,
@@ -353,8 +468,9 @@ export function createRpcSource(
         if (sort === 'tokenId' && order === 'desc') ordered.reverse();
         const start = page * pageSize;
         const slice = ordered.slice(start, start + pageSize);
+        const items = await Promise.all(slice.map((id) => summary(id)));
         return {
-          items: await Promise.all(slice.map((id) => summary(id))),
+          items: await withCounts(items, client, chain),
           total: ordered.length,
           hasMore: start + pageSize < ordered.length,
         };
@@ -364,14 +480,22 @@ export function createRpcSource(
         const agent = await summary(BigInt(query));
         return { items: agent.owner ? [agent] : [], hasMore: false };
       }
+      if (sort === 'feedback') return listByFeedback(page, pageSize, order);
       const count = await agentCount();
-      const newest = count - 1n - BigInt(page) * BigInt(pageSize);
+      const ascending = (sort === 'tokenId' || sort === 'createdAt') && order === 'asc';
+      const start = BigInt(page) * BigInt(pageSize);
       const ids: bigint[] = [];
-      for (let id = newest; id >= 0n && ids.length < pageSize; id--) ids.push(id);
+      if (ascending) {
+        for (let id = start; id < start + BigInt(pageSize) && id < count; id++) ids.push(id);
+      } else {
+        const newest = count - 1n - start;
+        for (let id = newest; id >= 0n && ids.length < pageSize; id--) ids.push(id);
+      }
+      const items = await Promise.all(ids.map(summary));
       return {
-        items: await Promise.all(ids.map(summary)),
+        items: await withCounts(items, client, chain),
         total: Number(count),
-        hasMore: newest - BigInt(pageSize) >= 0n,
+        hasMore: start + BigInt(pageSize) < count,
       };
     },
 

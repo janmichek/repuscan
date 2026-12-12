@@ -23,6 +23,8 @@ type Props = {
   chainQuery: number | undefined;
   data?: IndexedAgentPage | undefined;
   chains: Map<number, Network>;
+  live: boolean;
+  liveRanking: boolean;
   registeredSort: 'asc' | 'desc' | null;
   scoreSort: 'asc' | 'desc' | null;
   feedbackSort: 'asc' | 'desc' | null;
@@ -36,7 +38,7 @@ export function AgentsResults(props: Props) {
   if (props.loading) {
     return (
       <TableSkeleton
-        label="Loading agents"
+        label={props.liveRanking ? 'Ranking live feedback' : 'Loading agents'}
         headers={['Agent', 'ID', 'Chain', 'Services', 'Score', 'Feedback', 'Owner', 'Registered']}
         numeric={['ID', 'Feedback', 'Registered']}
       />
@@ -63,6 +65,7 @@ export function AgentsResults(props: Props) {
         pinned={props.pinned}
         feed={props.feed}
         chains={props.chains}
+        live={props.live}
         registeredSort={props.registeredSort}
         scoreSort={props.scoreSort}
         feedbackSort={props.feedbackSort}

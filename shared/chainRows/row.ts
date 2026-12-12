@@ -23,7 +23,7 @@ const MAINNET = {
   ...MAINNET_ADDRESSES,
 } as const;
 
-/** Row: id, code, name, shortName, slug, symbol, color, explorer, RPC, startBlock, logRange, confirmations, logsRpc?, logsLogRange? */
+/** Row: id, code, name, shortName, slug, symbol, color, explorer, RPC, startBlock, logRange, confirmations, logsRpc?, logsLogRange?, scanRpc? */
 export type Row = readonly [
   number,
   string,
@@ -37,8 +37,9 @@ export type Row = readonly [
   bigint,
   bigint,
   number,
-  string?,
-  bigint?,
+  (string | undefined)?,
+  (bigint | undefined)?,
+  (string | undefined)?,
 ];
 
 export function chainFromRow(row: Row, testnet: boolean): ChainRecord {
@@ -57,6 +58,7 @@ export function chainFromRow(row: Row, testnet: boolean): ChainRecord {
     confirmations,
     logsRpcUrl,
     logsLogRange,
+    scanRpcUrl,
   ] = row;
 
   const chain: ChainRecord = {
@@ -78,6 +80,8 @@ export function chainFromRow(row: Row, testnet: boolean): ChainRecord {
   if (logsRpcUrl) chain.defaultLogsRpcUrl = logsRpcUrl;
 
   if (logsLogRange) chain.logsLogRange = logsLogRange;
+
+  if (scanRpcUrl) chain.defaultScanRpcUrl = scanRpcUrl;
 
   return chain;
 }

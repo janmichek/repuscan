@@ -54,7 +54,6 @@ export function DocsExamples() {
   return (
     <section id="examples" className="docs-section">
       <DocsSectionHead
-        id="examples"
         title="Worked examples"
         intro="Three synthetic agents, scored with the same functions the page uses. The point is to see where the filtered score separates from the raw average."
       />

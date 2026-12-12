@@ -5,7 +5,6 @@ export function DocsCalibration() {
   return (
     <section id="calibration" className="docs-section">
       <DocsSectionHead
-        id="calibration"
         title="Calibration"
         intro="A score is only useful if its ranking survives a reasonable change of parameters. The calibration script runs the same agents under seven settings and reports how many land in each tier, plus Spearman's rank correlation against the defaults."
       />

@@ -28,5 +28,11 @@ export function TileBox({ tile }: { tile: Tile }) {
     </div>
   );
 
-  return tile.title ? <Hint text={tile.title}>{box}</Hint> : box;
+  if (!tile.title) return box;
+
+  return (
+    <Hint text={tile.title} docs={tile.docs}>
+      {box}
+    </Hint>
+  );
 }

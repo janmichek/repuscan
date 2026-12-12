@@ -58,13 +58,18 @@ function transferMutation(args: TransferArgs, common: Common): Mutation {
   };
 }
 
+/** PostgreSQL text cannot store NUL; registries occasionally emit it inside strings. */
+function cleanText(value: string): string {
+  return value.replaceAll('\u0000', '');
+}
+
 function registeredMutation(args: RegisteredArgs, common: Common): Mutation {
   return {
     ...common,
     kind: 'registered',
     tokenId: args.agentId,
     owner: args.owner.toLowerCase(),
-    agentUri: args.agentURI,
+    agentUri: cleanText(args.agentURI),
   };
 }
 
@@ -92,24 +97,26 @@ function dispatchMutation(decoded: DecodedEvent, common: Common): Mutation | nul
         ...common,
         kind: 'uri-updated',
         tokenId: decoded.args.agentId,
-        agentUri: decoded.args.newURI,
+        agentUri: cleanText(decoded.args.newURI),
       };
-    case 'MetadataSet':
+    case 'MetadataSet': {
+      const key = cleanText(decoded.args.metadataKey);
+
       return {
         ...common,
         kind: 'metadata-set',
         tokenId: decoded.args.agentId,
-        key: decoded.args.metadataKey,
+        key,
         valueHex: decoded.args.metadataValue,
-        wallet:
-          decoded.args.metadataKey === AGENT_WALLET_KEY
-            ? decodeWalletMetadata(decoded.args.metadataValue)
-            : null,
+        wallet: key === AGENT_WALLET_KEY ? decodeWalletMetadata(decoded.args.metadataValue) : null,
       };
+    }
+
     case 'NewFeedback': {
       // uint8 permits absurd exponents; a value with >18 decimals is read at 18.
       const decimals = Math.min(decoded.args.valueDecimals, 18);
       const scaled = Number(decoded.args.value) / 10 ** decimals;
+      const tag1 = cleanText(decoded.args.tag1);
 
       return {
         ...common,
@@ -120,11 +127,11 @@ function dispatchMutation(decoded: DecodedEvent, common: Common): Mutation | nul
         valueRaw: decoded.args.value.toString(),
         valueDecimals: decimals,
         valueScaled: scaled,
-        tag1: decoded.args.tag1,
-        tag2: decoded.args.tag2,
-        tagKey: tagKey(decoded.args.tag1),
-        endpoint: decoded.args.endpoint,
-        feedbackUri: decoded.args.feedbackURI,
+        tag1,
+        tag2: cleanText(decoded.args.tag2),
+        tagKey: tagKey(tag1),
+        endpoint: cleanText(decoded.args.endpoint),
+        feedbackUri: cleanText(decoded.args.feedbackURI),
         feedbackHash: decoded.args.feedbackHash,
       };
     }
@@ -145,7 +152,7 @@ function dispatchMutation(decoded: DecodedEvent, common: Common): Mutation | nul
         client: decoded.args.clientAddress.toLowerCase(),
         feedbackIndex: decoded.args.feedbackIndex,
         responder: decoded.args.responder.toLowerCase(),
-        responseUri: decoded.args.responseURI,
+        responseUri: cleanText(decoded.args.responseURI),
         responseHash: decoded.args.responseHash,
       };
     case 'Approval':

@@ -25,10 +25,10 @@ type GuideGroup = {
   id: string;
   title: string;
   intro: string;
-  metrics: GuideMetric[];
+  metrics: readonly GuideMetric[];
 };
 
-export const METRIC_GROUPS: GuideGroup[] = [
+export const METRIC_GROUPS = [
   {
     id: 'reading',
     title: 'Reading feedback',
@@ -458,4 +458,4 @@ export const METRIC_GROUPS: GuideGroup[] = [
       },
     ],
   },
-];
+] as const satisfies readonly GuideGroup[];

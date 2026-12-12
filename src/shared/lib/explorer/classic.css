@@ -622,15 +622,31 @@ tr.revoked td {
 }
 
 .page-header-icon {
+  position: relative;
   display: grid;
   flex: none;
   place-items: center;
   width: 40px;
   height: 40px;
-  border: 1px solid var(--line);
+  overflow: hidden;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--accent) 7%, var(--panel));
-  color: var(--accent);
+  background: #062a44;
+  color: var(--cyan-300);
+  box-shadow: inset 0 0 0 1px rgb(34 211 238 / 16%);
+}
+
+.page-header-icon-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.page-header-icon-glyph {
+  position: relative;
+  display: grid;
+  place-items: center;
+  line-height: 0;
 }
 
 .page-header-title {
@@ -916,36 +932,65 @@ tbody tr.row-link:focus-visible {
   margin-top: 16px;
 }
 
-/* Agent detail */
-
-.crumbs {
-  margin: 0 0 16px;
-}
-
-.agent-head {
+/* Detail header: entity title, its identifier underneath, then chips and
+   actions. The rule under it separates the entity from its tabs/content. */
+.entity-head {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 4px;
+  align-items: flex-start;
+  gap: 18px;
+  margin: 4px 0 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
 }
 
-.agent-head + .tabs .tabbar {
-  margin-top: 14px;
+.entity-head-mark {
+  flex: none;
+}
+
+.entity-head-body {
+  min-width: 0;
+}
+
+.entity-head h1 {
+  font-size: clamp(24px, 3vw, 30px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.entity-head-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.entity-head-extra {
+  margin-top: 12px;
+}
+
+.entity-head + .tabs .tabbar {
+  margin-top: 0;
   gap: 4px;
 }
 
-.agent-head + .tabs .tab {
+.entity-head + .tabs .tab {
   gap: 8px;
   padding: 12px 16px;
   font-size: 0.98rem;
 }
 
-.agent-head + .tabs .tab-icon {
+.entity-head + .tabs .tab-icon {
   width: 16px;
   height: 16px;
 }
 
-.agent-head + .tabs .tab-count {
+.entity-head + .tabs .tab-count {
   font-size: 0.92em;
 }
 
@@ -956,6 +1001,10 @@ tbody tr.row-link:focus-visible {
   gap: 4px 8px;
   margin: 6px 0 0;
   color: var(--muted);
+}
+
+.entity-head .meta {
+  margin-top: 10px;
 }
 
 .description {
@@ -1714,6 +1763,7 @@ pre {
 
 /* Content directly under the tiles needs air, or the table border sits on the tile edge. */
 .tiles + .table-wrap,
+.tiles + .table-zone,
 .tiles + .metric-list,
 .tiles + .state,
 .tiles + .pager,
@@ -1992,15 +2042,6 @@ pre {
   cursor: default;
 }
 
-.sort {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.sort .select-trigger {
-  margin-left: 6px;
-}
-
 /* Score bars (waterfall, coverage, 8004scan dimensions) */
 
 .bars {
@@ -2142,6 +2183,165 @@ pre {
   grid-template-columns: 1fr 1fr;
   gap: 12px;
   margin: 12px 0;
+}
+
+.chart-grid > .score-panel {
+  margin: 0;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.score-panel h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.section-label {
+  margin: 14px 0 6px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.score-panel .section-label:first-of-type {
+  margin-top: 0;
+}
+
+.score-bars > li {
+  grid-template-columns: minmax(130px, 210px) minmax(48px, 1fr) 46px 46px 50px;
+  gap: 2px 10px;
+  padding: 7px 0;
+  border-bottom-color: color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+.score-bars > li:last-child {
+  border-bottom: 0;
+}
+
+.score-bars > li.bar-head {
+  margin-bottom: 2px;
+  padding: 0 0 6px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.score-bars > li.bar-head:hover {
+  background: none;
+}
+
+.score-bars .bar-value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-bars .bar-delta {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.score-bars .bar-note {
+  font-size: 11px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.score-bars .bar-track {
+  height: 7px;
+}
+
+.score-bars .bar-track > span {
+  background: linear-gradient(90deg, var(--cyan-600), var(--accent));
+}
+
+.score-bars > li.idle .bar-track > span {
+  background: var(--muted);
+}
+
+.evidence-panel .stack-bar {
+  height: 10px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--line) 60%, transparent);
+}
+
+.evidence-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.evidence-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 22%, transparent);
+  font-size: 11.5px;
+}
+
+.evidence-legend li.empty {
+  opacity: 0.45;
+}
+
+.evidence-legend .swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.evidence-legend b {
+  font-variant-numeric: tabular-nums;
+}
+
+.coverage-meters {
+  margin-top: 0;
+}
+
+.coverage-meters li {
+  grid-template-columns: minmax(120px, 168px) minmax(56px, 1fr) 46px 76px;
+  gap: 2px 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+.coverage-meters li:last-child {
+  border-bottom: 0;
+}
+
+.coverage-meters .bar-track {
+  height: 6px;
+}
+
+.coverage-meters .bar-value {
+  font-weight: 600;
+}
+
+.coverage-meters .bar-note {
+  font-size: 11px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.evidence-note {
+  margin: 14px 0 0;
+  padding: 8px 10px;
+  border-left: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--line) 18%, transparent);
+  font-size: 11.5px;
+  line-height: 1.45;
 }
 
 .chart {
@@ -2339,8 +2539,14 @@ button:disabled {
   }
 
   .waterfall > li,
-  .meters li {
+  .score-bars > li,
+  .meters li,
+  .coverage-meters li {
     grid-template-columns: 1fr 52px 52px;
+  }
+
+  .score-bars .bar-head {
+    display: none;
   }
 
   .waterfall .bar-track,
@@ -2351,6 +2557,10 @@ button:disabled {
 
   .bars > li {
     grid-template-columns: 1fr 52px;
+  }
+
+  .waterfall.score-bars > li {
+    grid-template-columns: minmax(0, 1fr) 52px 52px;
   }
 
   .bars > li .bar-track {
@@ -3521,7 +3731,7 @@ tr.starred td {
 
 .docs-section-intro {
   max-width: 780px;
-  margin: 0 0 20px;
+  margin: 0 0 30px;
   color: var(--docs-muted);
   font-size: 14.5px;
 }
@@ -3884,7 +4094,7 @@ tr.starred td {
 
 .docs-group-intro {
   max-width: 720px;
-  margin: 0 0 22px;
+  margin: 0 0 28px;
   color: var(--docs-muted);
 }
 
@@ -4956,6 +5166,19 @@ main {
   gap: 4px;
 }
 
+.sort-trigger[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.sort-trigger[aria-disabled='true']:hover {
+  color: inherit;
+}
+
+.sort-trigger[aria-disabled='true'] .sort-caret {
+  opacity: 0.45;
+}
+
 .sort-caret {
   display: inline-flex;
   align-items: center;
@@ -4969,6 +5192,10 @@ main {
 
 .sort-trigger:hover .sort-caret {
   opacity: 0.9;
+}
+
+.sort-trigger[aria-disabled='true']:hover .sort-caret {
+  opacity: 0.45;
 }
 
 /* Chain marks ------------------------------------------------------------- */
@@ -5269,32 +5496,6 @@ main {
   padding-top: 62px;
 }
 
-.docs-section-index {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 12px;
-  color: color-mix(in srgb, var(--brand-cyan) 82%, #fff);
-  font-family: var(--mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-}
-
-.docs-section-index span {
-  display: inline-grid;
-  place-items: center;
-  min-width: 25px;
-  height: 21px;
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
-  color: var(--accent);
-  font-size: 9.5px;
-  letter-spacing: 0.04em;
-}
-
 .docs-section > h2 {
   margin: 0;
   color: #f7fcff;
@@ -5305,7 +5506,7 @@ main {
 
 .docs-section-intro {
   max-width: 780px;
-  margin: 10px 0 0;
+  margin: 10px 0 30px;
   color: var(--docs-muted);
   font-size: 15px;
   line-height: 1.68;
@@ -5601,4 +5802,289 @@ main {
   display: inline-flex;
   align-items: center;
   max-width: 100%;
+}
+
+/* ==========================================================================
+   Flat pass: surfaces carry the hierarchy, edges only where they mean state
+   ========================================================================== */
+
+:root {
+  --line: #1c2431;
+  --line-strong: #273346;
+}
+
+/* Chrome and section rules ------------------------------------------------ */
+
+.topbar,
+footer,
+.page-header,
+.entity-head,
+.docs-hero,
+.docs-footer,
+.docs-group + .docs-group {
+  border-color: transparent;
+}
+
+.topbar {
+  box-shadow: none;
+}
+
+/* Controls, pills and overlays read as fills instead of outlined boxes. --- */
+
+button,
+input,
+select {
+  border-color: transparent;
+  background: var(--surface-2);
+}
+
+button:hover,
+input:hover,
+select:hover {
+  border-color: transparent;
+}
+
+.btn,
+.btn-primary,
+.btn-ghost:hover,
+.wallet-btn,
+.star-link,
+.star-link.router-link-active,
+.star-icon-btn,
+.star-icon-btn:hover,
+.filter-toggle.on,
+.segmented button[data-state='on'],
+.select-trigger,
+.select-trigger[data-state='open'],
+.agents-hero-field,
+.agents-hero-field:focus-within,
+.pagination,
+.pagination-step,
+.pagination-page,
+.pagination-step:hover:not(:disabled),
+.pagination-page:hover:not(:disabled),
+.pagination-page.current,
+.dialog,
+.dialog-close,
+.dialog-close:hover,
+.dialog-icon,
+.dialog-error,
+.dialog-hint,
+.wallet-menu,
+.wallet-menu-head,
+.wallet-menu > .wallet-disconnect,
+.services-pop,
+.select-content,
+.hint,
+.chart-tip,
+.page-fact,
+.agents-count,
+.evidence-legend li,
+.wallet-scope,
+.wallet-scope-links a,
+.wallet-scope-links a:hover,
+.owner-chip,
+.badge,
+.chip {
+  border-color: transparent;
+}
+
+button:not(:disabled):hover {
+  background: color-mix(in srgb, var(--surface-2) 78%, #fff 7%);
+}
+
+.btn:hover,
+.badge:hover,
+.chip:hover,
+.avatar.large:hover {
+  transform: none;
+}
+
+.btn-primary {
+  box-shadow: none;
+}
+
+.agents-hero-field {
+  box-shadow: none;
+}
+
+.select-trigger[data-state='open'] {
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
+}
+
+/* Status keeps its tone as a fill, not as an outline. */
+.badge,
+.chip {
+  background: color-mix(in srgb, var(--line) 55%, transparent);
+}
+
+.badge.ok,
+.chip.ok {
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
+}
+
+.badge.warn,
+.chip.warn {
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+}
+
+.chip.accent {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.chip.bad {
+  background: color-mix(in srgb, var(--bad) 12%, transparent);
+}
+
+.owner-chip {
+  background: color-mix(in srgb, var(--owner) 12%, transparent);
+}
+
+.agents-table .score-confidence {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.page-fact.tone-warn {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--warn) 8%, var(--panel));
+}
+
+.page-fact.tone-good {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--ok) 8%, var(--panel));
+}
+
+/* Tables: no outer frame, header rule only. --------------------------------- */
+
+.table-wrap {
+  border-color: transparent;
+  background: var(--panel);
+  box-shadow: none;
+}
+
+tbody td,
+.agents-table tbody td,
+.signals tr,
+.signals td,
+.signals th,
+.tx-group li,
+.starred-list li {
+  border-bottom-color: transparent;
+}
+
+thead th,
+.agents-table thead th {
+  border-bottom-color: var(--line);
+}
+
+.agents-table thead th,
+.signals th {
+  background: transparent;
+}
+
+/* Surfaces: cards separate by tone and spacing, not strokes. ---------------- */
+
+.tile,
+.score-card,
+.score-card.main,
+.score-card.level-high,
+.score-card.level-warn,
+.score-card.level-clean,
+.chart,
+.chart-grid > .score-panel,
+.tx-detail,
+.tx-group,
+.groups .panel,
+.signals,
+dl,
+.docs-stats > div,
+.docs-steps li,
+.docs-checks li,
+.docs-chains > div,
+.docs-glossary-item,
+.docs-metric,
+.docs-limits li,
+.docs-jump a,
+.docs-group-count,
+.docs code,
+.docs-toc,
+.docs-toc ol {
+  border-color: transparent;
+}
+
+.score-card.main {
+  background: color-mix(in srgb, var(--accent) 5%, var(--panel));
+}
+
+.score-card.level-high {
+  background: color-mix(in srgb, var(--bad) 6%, var(--panel));
+}
+
+.score-card.level-warn {
+  background: color-mix(in srgb, var(--warn) 6%, var(--panel));
+}
+
+.score-card.level-clean {
+  background: color-mix(in srgb, var(--ok) 6%, var(--panel));
+}
+
+.docs-stats > div,
+.docs-steps li,
+.docs-checks li,
+.docs-chains > div,
+.docs-metric {
+  background: var(--docs-panel);
+}
+
+.docs-group-count {
+  background: color-mix(in srgb, var(--line) 55%, transparent);
+}
+
+/* Hover still answers, but without lifting the surface or drawing an edge. */
+.tile:hover,
+.score-card:hover,
+.docs-metric:hover,
+.docs-glossary-item:hover,
+.docs-steps li:hover,
+.docs-checks li:hover,
+.docs-chains > div:hover {
+  border-color: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+.tile:hover {
+  background-color: color-mix(in srgb, var(--tile-tone) 7%, var(--panel));
+}
+
+.score-card:hover {
+  background: color-mix(in srgb, var(--accent) 4%, var(--panel));
+}
+
+.tile::after,
+.score-card::after {
+  content: none;
+}
+
+.score-card.main .score-value {
+  text-shadow: none;
+}
+
+.tab[data-state='active']::after {
+  box-shadow: none;
+}
+
+.avatar,
+.avatar.large {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.wallet-chip .addr-identicon {
+  box-shadow: none;
+}
+
+.pagination {
+  box-shadow: none;
 }

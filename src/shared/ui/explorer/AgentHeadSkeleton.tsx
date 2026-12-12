@@ -4,7 +4,7 @@ export function AgentHeadSkeleton({ tabs = false }: { tabs?: boolean }) {
   return (
     <section aria-busy="true" aria-live="polite">
       <span className="sr-only">Loading agent</span>
-      <div className="agent-head">
+      <div className="entity-head">
         <Skeleton width="64px" height="64px" radius="14px" />
         <div className="skeleton-stack">
           <Skeleton width="14em" height="1.35em" />

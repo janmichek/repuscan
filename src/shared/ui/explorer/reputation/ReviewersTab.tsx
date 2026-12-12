@@ -3,7 +3,6 @@ import type { FeedbackStats } from '../../../lib/explorer/data/feedbackStats';
 import type { ReputationReport } from '../../../lib/explorer/data/reputation/report';
 import type { AgentDetail } from '../../../lib/explorer/data/types';
 import { useReviewerInsights } from '../../../lib/explorer/hooks/useReviewerInsights';
-import { ReviewerFundingNote } from './ReviewerFundingNote';
 import { ReviewersClusters } from './ReviewersClusters';
 import { ReviewersTable } from './ReviewersTable';
 import type { ReviewerRow } from './reviewerRow';
@@ -42,7 +41,6 @@ export function ReviewersTab({ agent, chain, stats, rep, self }: Props) {
 
   return (
     <>
-      <ReviewerFundingNote chain={chain} loading={loading} found={insights.size} />
       <ReviewersClusters
         clusters={clusters}
         chain={chain}

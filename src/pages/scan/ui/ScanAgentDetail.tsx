@@ -13,6 +13,8 @@ type Props = {
 };
 
 export function ScanAgentDetail({ agent, id, network, scanUrl }: Props) {
+  const scanBaseUrl = network?.testnet ? 'https://testnet.8004scan.io' : 'https://8004scan.io';
+
   return (
     <>
       <ScanAgentHead agent={agent} id={id} scanUrl={scanUrl} />
@@ -25,7 +27,7 @@ export function ScanAgentDetail({ agent, id, network, scanUrl }: Props) {
       </p>
 
       <div className="facts">
-        <ScanIdentityPanel agent={agent} />
+        <ScanIdentityPanel agent={agent} slug={network?.slug} scanBaseUrl={scanBaseUrl} />
         <ScanServicesPanel agent={agent} />
       </div>
 

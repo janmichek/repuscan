@@ -7,6 +7,7 @@ type Props = {
   numeric?: boolean | undefined;
   active?: 'asc' | 'desc' | null;
   text?: string | undefined;
+  disabled?: boolean | undefined;
   onSort: () => void;
 };
 
@@ -26,13 +27,14 @@ function caret(active: 'asc' | 'desc' | null | undefined): ReactNode {
   return <ChevronsUpDown size={13} strokeWidth={2} aria-hidden="true" />;
 }
 
-export function SortHeader({ label, numeric, active, text, onSort }: Props) {
+export function SortHeader({ label, numeric, active, text, disabled, onSort }: Props) {
   const button = (
     <button
       type="button"
       className={`sort-trigger${active ? ' active' : ''}`}
       aria-label={`Sort by ${label}`}
-      onClick={onSort}
+      aria-disabled={disabled}
+      onClick={disabled ? undefined : onSort}
     >
       {label}
       <span className="sort-caret">{caret(active)}</span>
@@ -40,8 +42,14 @@ export function SortHeader({ label, numeric, active, text, onSort }: Props) {
   );
 
   return (
-    <th className={numeric ? 'num' : undefined} aria-sort={ariaSort(active)}>
-      {text ? <Hint text={text}>{button}</Hint> : button}
+    <th className={numeric ? 'num' : undefined} aria-sort={ariaSort(disabled ? null : active)}>
+      {text ? (
+        <Hint text={text} plain>
+          {button}
+        </Hint>
+      ) : (
+        button
+      )}
     </th>
   );
 }

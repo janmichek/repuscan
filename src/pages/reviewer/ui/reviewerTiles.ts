@@ -66,6 +66,7 @@ function walletTile(wallet: ReviewerWallet | null | undefined, walletLoading: bo
     value: nonce === undefined ? '—' : `${nonce} tx`,
     hint: wallet?.kind ?? '',
     title: `Transactions sent. Under ${MIN_NONCE} is a fresh wallet.`,
+    docs: 'entities',
     tone: nonce !== undefined && nonce < MIN_NONCE ? 'warn' : undefined,
     loading: walletLoading,
   };

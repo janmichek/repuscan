@@ -70,9 +70,12 @@ export const TESTNET_ROWS = [
     'gray',
     'https://testnet.monadexplorer.com',
     'https://testnet-rpc.monad.xyz',
-    0n,
+    10675492n,
     1_000n,
     5,
+    undefined,
+    undefined,
+    'https://monad-testnet.drpc.org',
   ],
   [
     5003,

@@ -11,6 +11,7 @@ export function alternativesFor(rep: ReputationReport): Tile[] {
         ? `80% interval ${formatNumber(rep.interval[0])}–${formatNumber(rep.interval[1])}`
         : 'no rating units',
       title: '(α0·μ0 + Σ W_c·r̄_c) / (α0 + Σ W_c) — one independent wallet is one vote',
+      docs: 'filtered-score',
       tone: 'main',
       word: rep.unrated,
       meter: rep.unrated ? undefined : { kind: 'gauge', value: rep.score, band: rep.interval },
@@ -20,18 +21,21 @@ export function alternativesFor(rep: ReputationReport): Tile[] {
       value: formatNumber(rep.funnel.walletsAfterCap ? rep.concentration.neff : 0),
       hint: `${rep.funnel.wallets} wallets after cap`,
       title: '1 / HHI over wallet weights: how many equally-weighted voices the result is worth',
+      docs: 'effective-voices',
     },
     {
       label: 'Inflation gap',
       value: formatSigned(rep.inflation),
       hint: 'raw rating mean − filtered',
       title: 'Large and positive = the rules removed reviews the raw mean counts in full.',
+      docs: 'inflation',
     },
     {
       label: 'Cost to fake',
       value: rep.cost === null ? '—' : String(rep.cost),
       hint: 'fresh unlinked wallets',
       title: `Wallets at the target of ${Math.round(rep.params.fakeTarget * 100)}/100, assuming they cannot be linked. Each also costs its feedback fee and a funding path.`,
+      docs: 'cost-to-fake',
     },
   ];
 }

@@ -157,6 +157,19 @@ describe('eventDecoder', () => {
       tagKey: 'starred',
       feedbackIndex: 3n,
     });
+  });
+
+  it('strips NUL bytes from registry strings', () => {
+    const log = eventLog(
+      identityEventByName.Registered,
+      { agentId: 7n, owner: OWNER },
+      encodeAbiParameters([{ type: 'string' }], ['ipfs://cid/\u0000agent.json'])
+    );
+
+    expect(decodeErc8004Log(log, 100n)).toMatchObject({
+      kind: 'registered',
+      agentUri: 'ipfs://cid/agent.json',
+    });
 
     const revoked = decodeErc8004Log(revokedLog(), 100n);
     expect(revoked).toMatchObject({ kind: 'feedback-revoked', feedbackIndex: 3n });
@@ -503,6 +516,26 @@ describe('syncChain', () => {
     expect(result.chunks).toBeGreaterThan(0);
     expect(store.chunks.length).toBeGreaterThan(0);
     expect(store.cursor?.status).toBe('ok');
+  });
+
+  it('fetches identity and reputation logs in one request per chunk', async () => {
+    const chain = chainOf(421614);
+    const store = fakeStore();
+    const calls: { address: readonly string[]; fromBlock: bigint; toBlock: bigint }[] = [];
+
+    const rpc = fakeRpc({
+      async getLogs(args) {
+        calls.push(args);
+
+        return [{ ...transferLog(), logIndex: 5 }, transferLog()];
+      },
+    });
+
+    await syncChain({ chain, rpc, store, maxChunks: 1, sleep: async () => undefined });
+
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.address).toEqual([chain.identity, chain.reputation]);
+    expect(store.chunks[0]?.mutations.map((mutation) => mutation.logIndex)).toEqual([2, 5]);
   });
 
   it('stops after the chunk budget and leaves the cursor resumable', async () => {

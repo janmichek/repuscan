@@ -43,7 +43,6 @@ export function DocsLimits() {
   return (
     <section id="limits" className="docs-section">
       <DocsSectionHead
-        id="limits"
         title="What it cannot see"
         intro="A score is only as good as the evidence behind it. These are the gaps the page will not paper over."
       />

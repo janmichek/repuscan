@@ -10,7 +10,7 @@ export function FeedbackAuthenticityCell({ stats }: { stats: RowStats | undefine
   return (
     <td className="checks-cell">
       {scored ? (
-        <Hint text="Pattern-based authenticity weight; not the score's unit weight">
+        <Hint text="Pattern-based authenticity weight; not the score's unit weight" plain>
           <span className={`weight${stats.weight < 0.5 ? ' low' : ''}`}>
             {formatNumber(stats.weight, 2)}
           </span>
@@ -22,7 +22,7 @@ export function FeedbackAuthenticityCell({ stats }: { stats: RowStats | undefine
       )}
       {stats.flags.map((flag) =>
         flag === 'revoked' ? null : (
-          <Hint key={flag} text={FLAG_INFO[flag].rule}>
+          <Hint key={flag} text={FLAG_INFO[flag].rule} plain>
             <FlagChip flag={flag} />
           </Hint>
         )

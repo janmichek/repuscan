@@ -4,6 +4,7 @@ import {
   AgentQueryError,
   ChainIcon,
   ChainName,
+  EntityHead,
   ReputationPanel,
   Skeleton,
   StarButton,
@@ -59,21 +60,25 @@ export function AgentPage() {
 
   return (
     <>
-      <div className="agent-head">
-        <AgentAvatar
-          large
-          pending={fileLoading}
-          image={file?.image}
-          label={file?.name ?? ''}
-          seed={`${chain.chainId}:${agent.tokenId.toString()}`}
-        />
-        <div>
-          <h1>{fileLoading ? <Skeleton width="12em" height="1.2em" /> : name}</h1>
-          <p className="meta">
-            <span className="mono">
-              <ChainIcon chainId={chain.chainId} name={chain.name} size={13} /> {chain.chainId}:
-              {agent.tokenId.toString()}
-            </span>
+      <EntityHead
+        mark={
+          <AgentAvatar
+            large
+            pending={fileLoading}
+            image={file?.image}
+            label={file?.name ?? ''}
+            seed={`${chain.chainId}:${agent.tokenId.toString()}`}
+          />
+        }
+        title={fileLoading ? <Skeleton width="12em" height="1.2em" /> : name}
+        subtitle={
+          <>
+            <ChainIcon chainId={chain.chainId} name={chain.name} size={13} /> {chain.chainId}:
+            {agent.tokenId.toString()}
+          </>
+        }
+        meta={
+          <>
             {fileLoading ? (
               <>
                 <Skeleton width="4.2em" height="1.35em" radius="999px" />
@@ -101,9 +106,9 @@ export function AgentPage() {
             <a href={agentScanUrl(chain, agent.tokenId)} target="_blank" rel="noopener noreferrer">
               8004scan ↗
             </a>
-          </p>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       <ReputationPanel
         agent={agent}

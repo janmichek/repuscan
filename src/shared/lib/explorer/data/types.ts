@@ -104,7 +104,7 @@ export type ListOptions = {
   /** Only agents this address currently owns. */
   owner?: Address;
   /** Sort field; omitted keeps the source default (newest first). */
-  sort?: 'createdAt' | 'tokenId';
+  sort?: 'createdAt' | 'tokenId' | 'feedback';
   order?: 'asc' | 'desc';
 };
 

@@ -5,7 +5,6 @@ import type { AgentDetail } from '../../lib/explorer/data/types';
 import { FeedbackList } from './FeedbackList';
 import type { ListRow } from './feedbackListTypes';
 import { Segmented } from './Segmented';
-import { SelectMenu } from './SelectMenu';
 
 type Filter = 'all' | 'rating' | 'other' | 'full' | 'flagged' | 'revoked' | 'replied';
 
@@ -16,12 +15,6 @@ type Props = {
   renderReviewer?: ((address: string) => ReactNode) | undefined;
   onDetail?: ((index: number) => void) | undefined;
 };
-
-const SORTS = [
-  { value: 'newest', label: 'newest' },
-  { value: 'value', label: 'value' },
-  { value: 'weight', label: 'lowest authenticity' },
-];
 
 function isScored(row: ListRow): boolean {
   if (row.row.revoked) return false;
@@ -49,7 +42,6 @@ const FILTERS: { id: Filter; label: string; test: (row: ListRow) => boolean }[] 
 
 export function FeedbackTab({ agent, chain, stats, renderReviewer, onDetail }: Props) {
   const [filter, setFilter] = useState<Filter>('all');
-  const [sort, setSort] = useState('newest');
 
   const all = useMemo<ListRow[]>(
     () => agent.feedback.map((row, index) => ({ row, stats: stats.rows[index], index })),
@@ -70,15 +62,6 @@ export function FeedbackTab({ agent, chain, stats, renderReviewer, onDetail }: P
 
   const rows = all.filter(FILTERS.find((entry) => entry.id === filter)?.test ?? (() => true));
 
-  function sortedRows(): ListRow[] {
-    if (sort === 'value') return rows.toSorted((a, b) => b.row.value - a.row.value);
-
-    if (sort === 'weight')
-      return rows.toSorted((a, b) => (a.stats?.weight ?? 1) - (b.stats?.weight ?? 1));
-
-    return rows;
-  }
-
   return (
     <>
       <div className="toolbar">
@@ -88,23 +71,8 @@ export function FeedbackTab({ agent, chain, stats, renderReviewer, onDetail }: P
           value={filter}
           onChange={setFilter}
         />
-        <div className="sort">
-          Sort
-          <SelectMenu
-            compact
-            label="Sort feedback"
-            value={sort}
-            options={SORTS}
-            onChange={setSort}
-          />
-        </div>
       </div>
-      <FeedbackList
-        rows={sortedRows()}
-        chain={chain}
-        renderReviewer={renderReviewer}
-        onDetail={onDetail}
-      />
+      <FeedbackList rows={rows} chain={chain} renderReviewer={renderReviewer} onDetail={onDetail} />
     </>
   );
 }

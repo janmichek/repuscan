@@ -94,6 +94,7 @@ export function useReputation(
         title: rep.unrated
           ? 'No review here is a rating. Telemetry, outcomes and quantities are listed, never averaged into a score.'
           : `One vote per wallet, ratings only, neutral prior of ${rep.params.alpha0} wallets. ${rep.confidence} confidence.`,
+        docs: 'filtered-score',
         tone: rep.unrated ? 'quiet' : 'main',
         word: rep.unrated,
         meter: rep.unrated ? undefined : { kind: 'gauge', value: rep.score, band: rep.interval },
@@ -103,6 +104,7 @@ export function useReputation(
         value: rep.confidence,
         hint: `${rep.funnel.wallets} wallet${rep.funnel.wallets === 1 ? '' : 's'} · ${rep.funnel.units} unit${rep.funnel.units === 1 ? '' : 's'}`,
         title: `${formatNumber(rep.concentration.neff)} effective voices; the largest wallet holds ${formatPercent(rep.concentration.top1)} of the weight.`,
+        docs: 'confidence',
         tone: CONFIDENCE_TONE[rep.confidence],
         word: true,
         meter: { kind: 'steps', filled: CONFIDENCE_STEPS[rep.confidence], total: 3 },
@@ -114,6 +116,7 @@ export function useReputation(
           ? `${stats.signals.length} signal${stats.signals.length === 1 ? '' : 's'}`
           : 'nothing flagged',
         title: 'Worst level among the signals on the Overview tab',
+        docs: 'risk-level',
         tone: LEVEL[stats.level]?.tone,
         word: true,
         meter: { kind: 'severity', level: LEVEL[stats.level]?.severity ?? 0, max: 3 },
@@ -130,6 +133,7 @@ export function useReputation(
           .join(' · '),
         title:
           "Plain mean of non-revoked rows: the registry's getSummary on RPC networks, or the mean of the rows loaded from an indexer. It mixes ratings with telemetry and quantities, so it is a baseline, not a quality score. Untagged or unknown-tag rows are listed but cannot be classified or scored.",
+        docs: 'raw-onchain',
         meter:
           rawValue === null || rawValue === undefined
             ? undefined
@@ -146,6 +150,7 @@ export function useReputation(
               ? ''
               : 'not scored there',
         title: "8004scan's overall score, read live from its public API — see the vs 8004scan tab",
+        docs: '8004scan',
         tone: 'quiet',
         loading: scan.loading,
         meter: scanScore ? { kind: 'gauge', value: scanScore.total } : undefined,

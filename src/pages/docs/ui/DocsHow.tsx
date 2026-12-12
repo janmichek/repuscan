@@ -5,7 +5,6 @@ export function DocsHow() {
   return (
     <section id="how" className="docs-section">
       <DocsSectionHead
-        id="how"
         title="How it works"
         intro="Three passes turn raw registry rows into a number you can defend: collect, classify, then show every step."
       />

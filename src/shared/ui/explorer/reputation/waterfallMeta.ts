@@ -1,6 +1,7 @@
 import type { LadderId } from '../../../lib/explorer/data/trustReport';
+import type { DocsAnchor } from '../../../lib/explorer/data/docsAnchors';
 
-export const STEP_DOCS = new Map<string, string>([
+export const STEP_DOCS = new Map<string, DocsAnchor>([
   ['all', 'raw-onchain'],
   ['revoked', 'revoked'],
   ['ratings', 'rating-only'],

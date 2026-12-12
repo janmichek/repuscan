@@ -10,7 +10,3 @@ export const DOCS_SECTIONS = [
   { id: 'limits', number: '09', label: 'Limits' },
   { id: 'sources', number: '10', label: 'Sources' },
 ] as const;
-
-export function docsNumber(id: string): string {
-  return DOCS_SECTIONS.find((section) => section.id === id)?.number ?? '—';
-}

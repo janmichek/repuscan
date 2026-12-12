@@ -1,4 +1,4 @@
-import { AgentAvatar, StarButton } from '../../../shared/ui';
+import { AgentAvatar, EntityHead, StarButton } from '../../../shared/ui';
 import type { ScanAgentDetail } from '../../../shared/lib/explorer';
 
 type Props = {
@@ -11,19 +11,19 @@ export function ScanAgentHead({ agent, id, scanUrl }: Props) {
   const name = agent.name ?? `Agent #${id}`;
 
   return (
-    <div className="agent-head">
-      <AgentAvatar
-        large
-        image={agent.imageUrl}
-        label={name}
-        seed={`${agent.chainId}:${agent.tokenId}`}
-      />
-      <div>
-        <h1>{name}</h1>
-        <p className="meta">
-          <span className="mono">
-            {agent.chainId}:{agent.tokenId}
-          </span>
+    <EntityHead
+      mark={
+        <AgentAvatar
+          large
+          image={agent.imageUrl}
+          label={name}
+          seed={`${agent.chainId}:${agent.tokenId}`}
+        />
+      }
+      title={name}
+      subtitle={`${agent.chainId}:${agent.tokenId}`}
+      meta={
+        <>
           {agent.active === true ? <span className="chip ok">active</span> : null}
           {agent.active === false ? <span className="chip">inactive</span> : null}
           {agent.x402 ? <span className="chip accent">x402</span> : null}
@@ -42,8 +42,8 @@ export function ScanAgentHead({ agent, id, scanUrl }: Props) {
           <a href={scanUrl} target="_blank" rel="noopener noreferrer">
             View on 8004scan ↗
           </a>
-        </p>
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 }

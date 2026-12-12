@@ -12,6 +12,8 @@
     "db:migrate": "bun server/db/migrate.ts",
     "indexer": "bun server/indexer/run.ts",
     "indexer:once": "bun server/indexer/run.ts --once",
+    "indexer:tip": "INDEXER_CHAINS=1,8453,137,42161,10,56,84532,11155111 INDEXER_PRIMARY_CHAINS=1,8453,137,42161,10,56,84532,11155111 INDEXER_CHAIN_CONCURRENCY=8 INDEXER_MAX_CHUNKS=100 bun server/indexer/run.ts",
+    "indexer:backfill": "INDEXER_CHAINS=42,100,143,196,360,1088,1776,1868,2345,4217,4326,4663,5000,5003,5042,9745,10088,10143,42220,43114,45056,59144,80002,167000,421614,534352,1187947933 INDEXER_SKIP_DERIVED=1 INDEXER_CHAIN_CONCURRENCY=12 INDEXER_MAX_CHUNKS=1000 bun server/indexer/run.ts",
     "verify:erc8004": "bun scripts/verify-erc8004-events.ts",
     "build": "vite build --config config/vite.config.ts",
     "vercel:build": "bun run build && bun scripts/build-vercel.ts",

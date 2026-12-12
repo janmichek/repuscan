@@ -4,7 +4,6 @@ export function DocsApi() {
   return (
     <section id="api" className="docs-section">
       <DocsSectionHead
-        id="api"
         title="API and published formula"
         intro="The score is not a private ranking. The formula, parameters and every input are published, and the same report the page renders is available as JSON."
       />

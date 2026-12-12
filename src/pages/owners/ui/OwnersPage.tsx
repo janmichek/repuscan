@@ -13,20 +13,13 @@ export function OwnersPage() {
     <>
       <PageHeader
         title="Owners"
-        description="Who holds the newest registered agents, one row per address."
+        description="Every indexed agent, one row per owner address."
         icon={Wallet}
         facts={window.facts}
         note={window.note}
         loading={window.loading && !window.owners}
         actions={<NetworkPicker routeName="owners" slug={slug} />}
       />
-
-      {window.failed.length > 0 && window.owners ? (
-        <p className="notice">
-          Could not load agents on {window.failed.map((failure) => failure.chain.name).join(', ')};
-          those networks are left out.
-        </p>
-      ) : null}
 
       <OwnersResults
         owners={window.owners}
@@ -35,7 +28,6 @@ export function OwnersPage() {
         headers={window.headers}
         slug={slug}
         showNetworks={window.scope.all}
-        indexed={window.indexed}
         page={window.page}
         pageSize={window.pageSize}
         total={window.total}

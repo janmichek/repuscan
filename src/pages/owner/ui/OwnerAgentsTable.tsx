@@ -37,7 +37,7 @@ export function OwnerAgentsTable({
               onSort={() => onSort('id')}
             />
             <th>Services</th>
-            <Hint text="Count and average of all feedback values, any tag">
+            <Hint text="Count and average of all feedback values, any tag" plain>
               <th className="num">Feedback</th>
             </Hint>
             {canSortCreated ? (

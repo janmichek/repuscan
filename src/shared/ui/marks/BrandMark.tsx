@@ -7,13 +7,13 @@ type Props = {
 };
 
 /**
- * The repuscan seal: a lowercase r drawn as a reputation signal inside a dark
- * tile, with a cyan-to-blue ring. One mark reused in the header and the hero.
+ * The repuscan seal: a trust shield carrying a live reputation pulse, inside a
+ * dark tile with a cyan-to-blue ring. Header and hero.
  */
 export function BrandMark({ size = 28, decorative }: Props) {
   const id = useId().replace(/:/g, '');
   const ring = `ring-${id}`;
-  const stroke = `stroke-${id}`;
+  const badge = `badge-${id}`;
 
   return (
     <svg
@@ -31,22 +31,29 @@ export function BrandMark({ size = 28, decorative }: Props) {
           <stop offset="0.55" stopColor="#22d3ee" />
           <stop offset="1" stopColor="#3b82f6" />
         </linearGradient>
-        <linearGradient id={stroke} x1="10" y1="9" x2="21" y2="22" gradientUnits="userSpaceOnUse">
+        <linearGradient id={badge} x1="8" y1="7" x2="24" y2="25" gradientUnits="userSpaceOnUse">
           <stop stopColor="#a5f3fc" />
-          <stop offset="1" stopColor="#38bdf8" />
+          <stop offset="1" stopColor="#3b82f6" />
         </linearGradient>
       </defs>
       <rect x="1.5" y="1.5" width="29" height="29" rx="9" fill={`url(#${ring})`} />
       <rect x="4" y="4" width="24" height="24" rx="6.5" fill="#061522" />
       <path
-        d="M10 21.5V12.4c0-1.9 1.55-3.4 3.4-3.4h4.2c1.85 0 3.4 1.55 3.4 3.4 0 1.6-1.15 2.95-2.7 3.3l3.3 5.8"
+        d="M16 7.2 23.6 10.1v5.8c0 4.7-3.1 7.9-7.6 9.5-4.5-1.6-7.6-4.8-7.6-9.5v-5.8Z"
+        fill="#22d3ee"
+        fillOpacity="0.07"
+        stroke={`url(#${badge})`}
+        strokeLinejoin="round"
+        strokeWidth="1.9"
+      />
+      <path
+        d="M11.7 16.2h2.8l1.7-3.7 2.1 7.4 1.5-3.7h2.5"
         fill="none"
-        stroke={`url(#${stroke})`}
+        stroke="#67e8f9"
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth="2.4"
+        strokeWidth="1.9"
       />
-      <circle cx="22.1" cy="21.5" r="1.8" fill="#22d3ee" />
     </svg>
   );
 }

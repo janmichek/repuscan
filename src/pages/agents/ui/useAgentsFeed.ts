@@ -1,11 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { fetchAgents, type AgentListQuery } from '../../../shared/api';
-import {
-  isChainIndexedFresh,
-  useNetworksStatus,
-  type NetworkEnv,
-} from '../../../shared/lib/explorer';
+import { useNetworksStatus, type NetworkEnv } from '../../../shared/lib/explorer';
 import type { IndexedAgentPage } from '../../../shared/lib/explorer';
 import { liveAgentPage } from './liveAgents';
 
@@ -37,9 +33,10 @@ export function useAgentsFeed(args: {
     [chainsQuery.data]
   );
 
-  const freshCount = envChains.filter((chain) => isChainIndexedFresh(chain)).length;
   const indexedCount = envChains.filter((chain) => chain.indexed).length;
-  const selectedFresh = selectedChain ? isChainIndexedFresh(selectedChain) : freshCount > 0;
+  // The index can sort and count; a stale cursor is still better than a live
+  // list, which cannot rank agents by score or feedback.
+  const selectedIndexed = selectedChain ? selectedChain.indexed : indexedCount > 0;
 
   const agentsQuery = useQuery({
     queryKey: [
@@ -52,7 +49,7 @@ export function useAgentsFeed(args: {
       selectedChain?.chainId,
       sort,
       order,
-      selectedFresh,
+      selectedIndexed,
       indexedCount,
     ],
     queryFn: () =>
@@ -65,7 +62,7 @@ export function useAgentsFeed(args: {
         sort,
         order,
         chainId: selectedChain?.chainId,
-        fresh: selectedFresh,
+        indexed: selectedIndexed,
       }),
   });
 
@@ -89,7 +86,7 @@ type ReadInput = {
   sort: 'registered' | 'score' | 'feedback' | null;
   order: 'asc' | 'desc';
   chainId: number | undefined;
-  fresh: boolean;
+  indexed: boolean;
 };
 
 function unavailable(error: Error): boolean {
@@ -120,7 +117,7 @@ function listParams(input: ReadInput): AgentListQuery {
 }
 
 async function readPage(input: ReadInput): Promise<IndexedAgentPage & { live: boolean }> {
-  if (input.chainId !== undefined && !input.fresh) return livePage(input);
+  if (input.chainId !== undefined && !input.indexed) return livePage(input);
 
   try {
     return { ...(await fetchAgents(listParams(input))), live: false };

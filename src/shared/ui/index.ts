@@ -36,6 +36,8 @@ export { ActivityGrid } from './explorer/ActivityGrid';
 
 export { ChainName } from './explorer/ChainName';
 
+export { EntityHead } from './explorer/EntityHead';
+
 export { ChartSkeleton } from './explorer/ChartSkeleton';
 
 export { ColumnChart } from './explorer/ColumnChart';

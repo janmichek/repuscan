@@ -24,13 +24,11 @@ type Props = {
   network: { id: number; name: string } | undefined;
   total?: number | undefined;
   loading: boolean;
-  rated: boolean;
   unindexed: boolean;
   networkValue: string;
   networks: { id: number; name: string; slug: string }[];
   indexedCount: number;
   readingLive: boolean;
-  onToggleRated: () => void;
   onNetworkChange: (value: string) => void;
 };
 
@@ -39,13 +37,11 @@ export function AgentsToolbar({
   network,
   total,
   loading,
-  rated,
   unindexed,
   networkValue,
   networks,
   indexedCount,
   readingLive,
-  onToggleRated,
   onNetworkChange,
 }: Props) {
   const options = [
@@ -77,14 +73,6 @@ export function AgentsToolbar({
         ) : null}
       </p>
       <div className="agent-tools">
-        <button
-          className={`filter-toggle${rated ? ' on' : ''}`}
-          type="button"
-          aria-pressed={rated}
-          onClick={onToggleRated}
-        >
-          Most rated
-        </button>
         <SelectMenu
           compact
           label="Network"
