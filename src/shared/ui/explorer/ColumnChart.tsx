@@ -3,6 +3,7 @@ import type { Column } from '../../lib/explorer/data/chartData';
 import type { Series } from './palette';
 import { ColumnChartLegend } from './ColumnChartLegend';
 import { ColumnChartPlot } from './ColumnChartPlot';
+import { ColumnChartStrip } from './ColumnChartStrip';
 import { PAD, buildBars, ticksFor } from './columnChartMath';
 
 type Props = {
@@ -85,29 +86,7 @@ export function ColumnChart({ title, columns, series, marker, height = 150 }: Pr
       <ColumnChartLegend title={title} marker={marker} series={series} />
       {columns.length === 0 ? <p className="muted chart-empty">Nothing dated to plot.</p> : null}
       {compact ? (
-        <div className="chart-strip">
-          {columns.map((column, index) => {
-            const total = column.segments.reduce((sum, segment) => sum + segment.value, 0);
-            const barHeight = total === 0 ? 0 : Math.max(8, (total / max) * 100);
-
-            const label =
-              index === 0 ||
-              index === columns.length - 1 ||
-              index === Math.floor((columns.length - 1) / 2)
-                ? column.label
-                : undefined;
-
-            return (
-              <span key={column.label} className="chart-strip-col" title={column.title}>
-                <span
-                  className="chart-strip-bar"
-                  style={{ height: `${barHeight}%`, opacity: total === 0 ? 0.18 : 1 }}
-                />
-                {label ? <small>{label}</small> : null}
-              </span>
-            );
-          })}
-        </div>
+        <ColumnChartStrip columns={columns} max={max} colors={colors} marker={marker} />
       ) : null}
       <div ref={plot} style={{ display: columns.length === 0 || compact ? 'none' : undefined }}>
         {columns.length === 0 ? null : (

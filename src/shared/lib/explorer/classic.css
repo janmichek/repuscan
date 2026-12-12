@@ -8250,10 +8250,6 @@ tbody tr:hover .addr-identicon {
   pointer-events: none;
 }
 
-.avatar-art:not(.large) .glyph {
-  z-index: 1;
-}
-
 /* Score track under roster numbers is a track, not an underline. -------- */
 
 .agents-table .score-track {
@@ -9262,4 +9258,46 @@ tbody tr:hover .addr-identicon {
 /* Long prose on data pages keeps a reading measure. */
 .description {
   max-width: 72ch;
+}
+
+/* Compact chart strips keep the series breakdown and the marker. */
+.chart-strip {
+  position: relative;
+}
+
+.chart-strip-bar {
+  display: flex;
+  flex-direction: column-reverse;
+  overflow: hidden;
+  background: transparent;
+}
+
+.chart-strip-bar > span {
+  display: block;
+  width: 100%;
+  min-height: 1px;
+}
+
+.chart-strip-marker {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 0;
+  border-top: 1px dashed color-mix(in srgb, var(--muted) 70%, transparent);
+  pointer-events: none;
+}
+
+.chart-strip-marker small {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+@media (max-width: 1180px) {
+  .nav {
+    padding-right: 64px;
+  }
 }

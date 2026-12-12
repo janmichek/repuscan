@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
-import { DAY, MONTHS } from './activityMath';
+import { useEffect, useMemo, useState } from 'react';
+import { DAY } from './activityMath';
 import { formatDate } from '../../lib/explorer';
 import type { ActivityCell } from './activityMath';
 import { ActivityGridHead } from './ActivityGridHead';
 import { ActivityGridLegend } from './ActivityGridLegend';
 import { ActivityGridWeeks } from './ActivityGridWeeks';
+import { monthLabelsOf, visibleWeeks } from './activityWeeks';
 
 function yearWeeks(year: number, perDay: Map<number, number>): (ActivityCell | null)[][] {
   const start = Date.UTC(year, 0, 1) / 1000 / DAY;
@@ -39,38 +40,6 @@ function yearWeeks(year: number, perDay: Map<number, number>): (ActivityCell | n
   return out;
 }
 
-function monthLabelsOf(weeks: (ActivityCell | null)[][]): { col: number; text: string }[] {
-  const labels: { col: number; text: string }[] = [];
-  let lastMonth = '';
-
-  weeks.forEach((week, col) => {
-    const first = week.find((cell) => cell);
-
-    if (!first) return;
-    const month = first.date.slice(5, 7);
-
-    if (month !== lastMonth) {
-      labels.push({ col, text: MONTHS[Number(month) - 1] ?? '' });
-      lastMonth = month;
-    }
-  });
-
-  return labels;
-}
-
-/** Keep the grid on the weeks that hold data, with one quiet week on each side. */
-function visibleWeeks(weeks: (ActivityCell | null)[][]): (ActivityCell | null)[][] {
-  const first = weeks.findIndex((week) => week.some((cell) => cell && cell.count > 0));
-
-  if (first === -1) return weeks;
-
-  let last = weeks.length - 1;
-
-  while (last > first && !weeks[last]?.some((cell) => cell && cell.count > 0)) last--;
-
-  return weeks.slice(Math.max(0, first - 1), Math.min(weeks.length, last + 2));
-}
-
 export function ActivityGrid({ times, label }: { times: number[]; label?: string }) {
   const perDay = useMemo(() => {
     const map = new Map<number, number>();
@@ -87,13 +56,30 @@ export function ActivityGrid({ times, label }: { times: number[]; label?: string
     const days = [...perDay.keys()];
 
     if (days.length === 0) return [];
-    const first = new Date(Math.min(...days) * DAY * 1000).getUTCFullYear();
-    const last = new Date(Math.max(...days) * DAY * 1000).getUTCFullYear();
+    let firstDay = days[0] ?? 0;
+    let lastDay = firstDay;
+
+    for (const day of days) {
+      if (day < firstDay) firstDay = day;
+
+      if (day > lastDay) lastDay = day;
+    }
+
+    const first = new Date(firstDay * DAY * 1000).getUTCFullYear();
+    const last = new Date(lastDay * DAY * 1000).getUTCFullYear();
 
     return Array.from({ length: last - first + 1 }, (_, index) => first + index);
   }, [perDay]);
 
   const [page, setPage] = useState(() => Math.max(0, years.length - 1));
+  const [now, setNow] = useState(() => Date.now() / 1000);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now() / 1000), 60_000);
+
+    return () => window.clearInterval(timer);
+  }, []);
+
   const current = Math.min(page, Math.max(0, years.length - 1));
   const year = years[current];
   const weeks = useMemo(() => (year === undefined ? [] : yearWeeks(year, perDay)), [year, perDay]);
@@ -112,9 +98,13 @@ export function ActivityGrid({ times, label }: { times: number[]; label?: string
   }, [perDay, year]);
 
   const activeDays = weeks.flat().filter((cell) => cell && cell.count > 0).length;
-  const lastAt = times.length > 0 ? Math.max(...times) : undefined;
-  const [now] = useState(() => Date.now() / 1000);
-  const recent30 = times.filter((time) => time >= now - 30 * DAY).length;
+
+  const lastAt = times.reduce<number | undefined>(
+    (latest, time) => (time <= now && (latest === undefined || time > latest) ? time : latest),
+    undefined
+  );
+
+  const recent30 = times.filter((time) => time <= now && time >= now - 30 * DAY).length;
 
   return (
     <section className="panel activity">
