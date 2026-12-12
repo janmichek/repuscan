@@ -188,6 +188,9 @@
   {:from :shared.ui.explorer.reputation.OverviewCharts,
    :to :shared.lib.explorer.data.reputation.report,
    :kind :dependency}
+  {:from :shared.ui.explorer.PageIconMark,
+   :to :shared.ui.marks.geometry,
+   :kind :dependency}
   {:from :pages.agent.ui.useAgentDetail, :to :shared.api, :kind :dependency}
   {:from :shared.lib.explorer.data,
    :to :shared.lib.explorer.data.feedbackLogs,
@@ -272,9 +275,6 @@
   {:from :shared.ui.explorer.TileSeverity,
    :to :shared.ui.explorer.tileTypes,
    :kind :dependency}
-  {:from :shared.ui.explorer.reputation.ReviewerFundingNote,
-   :to :shared.lib.explorer,
-   :kind :dependency}
   {:from :shared.ui, :to :shared.ui.LoadingState, :kind :dependency}
   {:from :shared.ui.explorer.PanelTable, :to :react, :kind :dependency}
   {:from :shared.lib.explorer.data.txDetail,
@@ -320,6 +320,9 @@
   {:from :app.PrivyBoundary, :to :react, :kind :dependency}
   {:from :shared.ui.explorer.reputation.ReviewerWalletCell,
    :to :shared.lib.explorer.data.reviewerInsights,
+   :kind :dependency}
+  {:from :shared.ui.explorer.reputation.ReviewerElsewhereCell,
+   :to :shared.lib.explorer.data.reviewerLabelDocs,
    :kind :dependency}
   {:from :shared.lib.explorer.hooks.useOwnerAgentCount,
    :to :shared.lib.explorer.abi,
@@ -367,6 +370,9 @@
    :to :shared.lib.explorer.data.types,
    :kind :dependency}
   {:from :app.Topbar, :to :at.tanstack, :kind :dependency}
+  {:from :shared.ui.explorer.Hint,
+   :to :shared.lib.explorer.data.docsAnchors,
+   :kind :dependency}
   {:from :pages.owners.ui.OwnerRow, :to :at.tanstack, :kind :dependency}
   {:from :pages.feedbacks.ui.FeedbacksTableRow,
    :to :pages.feedbacks.ui.FeedbacksReviewerCell,
@@ -484,6 +490,9 @@
    :to :shared.lib.explorer,
    :kind :dependency}
   {:from :pages.reviewers.ui.ReviewersPage, :to :shared.lib.explorer, :kind :dependency}
+  {:from :shared.lib.explorer.data.reviewerLabelDocs,
+   :to :shared.lib.explorer.data.docsAnchors,
+   :kind :dependency}
   {:from :shared.ui, :to :shared.ui.UnknownNetworkState, :kind :dependency}
   {:from :shared.ui.explorer.reputation.CompareTab,
    :to :shared.ui.explorer.reputation.CompareDetails,
@@ -608,6 +617,9 @@
   {:from :shared.lib.explorer.data.trustReport,
    :to :shared.lib.explorer.data.scores,
    :kind :dependency}
+  {:from :shared.lib.explorer,
+   :to :shared.lib.explorer.data.reviewerLabelDocs,
+   :kind :dependency}
   {:from :pages.reviewer, :to :pages.reviewer.ui.ReviewerPage, :kind :dependency}
   {:from :shared.ui, :to :shared.ui.explorer.FeedbackTab, :kind :dependency}
   {:from :shared.ui.explorer.ActivityGrid,
@@ -631,6 +643,9 @@
   {:from :pages.owners.ui.ownersSearch, :to :zod, :kind :dependency}
   {:from :shared.ui.explorer.reputation.ReviewerScoreCell,
    :to :shared.ui.explorer.reputation.reviewerRow,
+   :kind :dependency}
+  {:from :shared.lib.explorer.data.docsAnchors,
+   :to :shared.lib.explorer.data.metricsGuide,
    :kind :dependency}
   {:from :shared.ui.explorer.reputation.ReviewersTable,
    :to :shared.lib.explorer.hooks.useSort,
@@ -920,9 +935,6 @@
   {:from :pages.owner.ui.useOwnerSearch,
    :to :pages.owner.ui.ownerSearch,
    :kind :dependency}
-  {:from :shared.ui.explorer.FeedbackTab,
-   :to :shared.ui.explorer.SelectMenu,
-   :kind :dependency}
   {:from :shared.lib.explorer, :to :shared.lib.explorer.stars, :kind :dependency}
   {:from :pages.owners.ui.useOwnersWindow, :to :shared.ui, :kind :dependency}
   {:from :pages.docs.ui.DocsLabels, :to :shared.lib.explorer, :kind :dependency}
@@ -937,6 +949,7 @@
   {:from :shared.ui.explorer.reputation.CompareSummary,
    :to :shared.lib.explorer.data.scan,
    :kind :dependency}
+  {:from :shared.ui.marks.AgentAvatar, :to :shared.ui.marks.geometry, :kind :dependency}
   {:from :pages.docs.ui.DocsMetricCard, :to :shared.ui, :kind :dependency}
   {:from :pages.reviewer.ui.ReviewerPage, :to :shared.ui, :kind :dependency}
   {:from :pages.network.ui.NetworkHead, :to :shared.ui, :kind :dependency}
@@ -1037,6 +1050,7 @@
   {:from :pages.owner.ui.useOwnerAgents,
    :to :pages.owner.ui.useOwnerList,
    :kind :dependency}
+  {:from :shared.ui.explorer.EntityHead, :to :react, :kind :dependency}
   {:from :pages.reviewers.ui.ReviewersPage,
    :to :features.network-picker,
    :kind :dependency}
@@ -1214,6 +1228,9 @@
   {:from :app.App, :to :app.routes, :kind :dependency}
   {:from :pages.owner.ui.useAgentFile, :to :react, :kind :dependency}
   {:from :pages.agent.ui.AgentIdentityTab, :to :shared.lib.explorer, :kind :dependency}
+  {:from :shared.ui.marks.AddressIdenticon,
+   :to :shared.ui.marks.geometry,
+   :kind :dependency}
   {:from :shared.lib.explorer.hooks.useScrollToHash, :to :react, :kind :dependency}
   {:from :shared.ui.StarButton, :to :shared.ui.explorer.Hint, :kind :dependency}
   {:from :pages.scan.ui.ScanServicesPanel, :to :shared.ui, :kind :dependency}
@@ -1374,9 +1391,6 @@
   {:from :shared.lib.explorer.hooks.useFeedRows,
    :to :shared.lib.explorer.data,
    :kind :dependency}
-  {:from :shared.ui.explorer.reputation.ReviewerFundingNote,
-   :to :shared.ui.explorer.ChainName,
-   :kind :dependency}
   {:from :shared.ui.explorer.reputation.CompareTab,
    :to :shared.lib.explorer,
    :kind :dependency}
@@ -1524,6 +1538,7 @@
    :to :shared.ui.explorer.FeedbackRow,
    :kind :dependency}
   {:from :pages.agents.ui.useAgentsView, :to :shared.lib.explorer, :kind :dependency}
+  {:from :shared.ui.explorer.PageIconMark, :to :react, :kind :dependency}
   {:from :shared.ui.marks.ChainIcon, :to :shared.ui.explorer.Hint, :kind :dependency}
   {:from :pages.agents.ui.AgentsResults,
    :to :pages.agents.ui.AgentList,
@@ -1618,6 +1633,9 @@
    :kind :dependency}
   {:from :shared.ui.wallet.SignInPrompt, :to :shared.lib.explorer, :kind :dependency}
   {:from :pages.agents.ui.AgentRow, :to :shared.ui, :kind :dependency}
+  {:from :shared.lib.explorer.data.feedbackStats,
+   :to :shared.lib.explorer.data.docsAnchors,
+   :kind :dependency}
   {:from :pages.reviewer.ui.ReviewerPage, :to :shared.lib.explorer, :kind :dependency}
   {:from :pages.network.ui.networkWindowTiles, :to :shared.ui, :kind :dependency}
   {:from :pages.agent.ui.useAgentDetail,
@@ -1654,9 +1672,6 @@
   {:from :shared.lib.explorer.data.rpc, :to :shared.lib.explorer.abi, :kind :dependency}
   {:from :shared.ui.explorer.reputation.ReviewersTableHead,
    :to :shared.lib.explorer.hooks.useSort,
-   :kind :dependency}
-  {:from :pages.docs.ui.DocsSectionHead,
-   :to :pages.docs.ui.docsSections,
    :kind :dependency}
   {:from :shared.lib.explorer, :to :shared.lib.explorer.data.feed, :kind :dependency}
   {:from :shared.ui.explorer.TxDetailBand,
@@ -1803,6 +1818,7 @@
   {:from :shared.lib.explorer.hooks.useReviewerInsights,
    :to :shared.lib.explorer.data.reviewerInsights,
    :kind :dependency}
+  {:from :shared.ui, :to :shared.ui.explorer.EntityHead, :kind :dependency}
   {:from :shared.ui.explorer.PageHeaderFacts,
    :to :shared.ui.explorer.Skeleton,
    :kind :dependency}
@@ -1998,6 +2014,9 @@
   {:from :shared.ui.explorer.reputation.OverviewWaterfallPanel,
    :to :shared.ui.explorer.Hint,
    :kind :dependency}
+  {:from :shared.lib.explorer.data.reputation.kinds,
+   :to :shared.lib.explorer.data.docsAnchors,
+   :kind :dependency}
   {:from :shared.lib.explorer.hooks.useReviewers,
    :to :shared.lib.explorer.data.directory,
    :kind :dependency}
@@ -2017,9 +2036,6 @@
    :to :shared.ui.explorer.reputation.ReviewerLink,
    :kind :dependency}
   {:from :pages.agents.ui.AgentsPager, :to :shared.ui, :kind :dependency}
-  {:from :shared.ui.explorer.reputation.ReviewersTab,
-   :to :shared.ui.explorer.reputation.ReviewerFundingNote,
-   :kind :dependency}
   {:from :shared.lib.explorer.hooks.useReputation,
    :to :shared.lib.explorer.data.trustReport,
    :kind :dependency}
@@ -2066,11 +2082,17 @@
    :kind :dependency}
   {:from :pages.reviewer.ui.ReviewerAgentsTable, :to :at.tanstack, :kind :dependency}
   {:from :pages.scan.ui.ScanAgentPage, :to :shared.ui, :kind :dependency}
+  {:from :shared.ui.explorer.tileTypes,
+   :to :shared.lib.explorer.data.docsAnchors,
+   :kind :dependency}
   {:from :pages.owners.ui.OwnersPage,
    :to :pages.owners.ui.OwnersResults,
    :kind :dependency}
   {:from :pages.agents.ui.AgentList, :to :pages.agents.ui.AgentRow, :kind :dependency}
   {:from :pages.agents.ui.useAgentsView, :to :at.tanstack, :kind :dependency}
+  {:from :shared.ui.explorer.PageHeaderTitle,
+   :to :shared.ui.explorer.PageIconMark,
+   :kind :dependency}
   {:from :shared.ui.explorer.reputation.ReviewersTable,
    :to :shared.ui.explorer.reputation.ReviewersTableHead,
    :kind :dependency}
@@ -2216,6 +2238,7 @@
    :to :shared.lib.explorer.abi,
    :kind :dependency}
   {:from :pages.reviewers.ui.ReviewersPage, :to :shared.ui, :kind :dependency}
+  {:from :pages.scan.ui.ScanIdentityPanel, :to :at.tanstack, :kind :dependency}
   {:from :shared.ui, :to :shared.ui.AddressEntityHead, :kind :dependency}
   {:from :pages.docs.ui.DocsPage, :to :pages.docs.ui.DocsMetrics, :kind :dependency}
   {:from :shared.ui.explorer.SeverityIcon,
@@ -2255,6 +2278,9 @@
   {:from :pages.agents.ui.useAgentsFeed, :to :at.tanstack, :kind :dependency}
   {:from :pages.agents.ui.useAgentsView,
    :to :pages.agents.ui.agentsSearch,
+   :kind :dependency}
+  {:from :shared.ui.explorer.reputation.waterfallMeta,
+   :to :shared.lib.explorer.data.docsAnchors,
    :kind :dependency}
   {:from :shared.lib.explorer.data.feedbackStats,
    :to :shared.lib.explorer.data.ownerScale,
@@ -2731,9 +2757,7 @@
   {:ns "repuscan.pages.docs.ui.docsSections",
    :name "DocsSections",
    :file "src/pages/docs/ui/docsSections.ts",
-   :ops
-   [{:name "DOCS_SECTIONS", :text "DOCS_SECTIONS"}
-    {:name "docsNumber", :text "docsNumber"}],
+   :ops [{:name "DOCS_SECTIONS", :text "DOCS_SECTIONS"}],
    :level 4,
    :lang :typescript,
    :id :pages.docs.ui.docsSections}
@@ -3562,13 +3586,16 @@
   {:ns "repuscan.shared.lib.explorer.data.directory",
    :name "Directory",
    :file "src/shared/lib/explorer/data/directory.ts",
-   :ops
-   [{:name "ownerDirectory", :text "ownerDirectory"}
-    {:name "reviewerDirectory", :text "reviewerDirectory"}
-    {:name "loadAgentWindow", :text "loadAgentWindow"}],
+   :ops [{:name "reviewerDirectory", :text "reviewerDirectory"}],
    :level 0,
    :lang :typescript,
    :id :shared.lib.explorer.data.directory}
+  {:ns "repuscan.shared.lib.explorer.data.docsAnchors",
+   :name "DocsAnchors",
+   :file "src/shared/lib/explorer/data/docsAnchors.ts",
+   :level 0,
+   :lang :typescript,
+   :id :shared.lib.explorer.data.docsAnchors}
   {:ns "repuscan.shared.lib.explorer.data.feed",
    :name "Feed",
    :file "src/shared/lib/explorer/data/feed.ts",
@@ -3694,6 +3721,7 @@
   {:ns "repuscan.shared.lib.explorer.data.reputation.kinds",
    :name "Kinds",
    :file "src/shared/lib/explorer/data/reputation/kinds.ts",
+   :ops [{:name "KIND_DOCS", :text "KIND_DOCS"}],
    :level 0,
    :lang :typescript,
    :id :shared.lib.explorer.data.reputation.kinds}
@@ -3722,6 +3750,13 @@
    :level 0,
    :lang :typescript,
    :id :shared.lib.explorer.data.reviewerInsights}
+  {:ns "repuscan.shared.lib.explorer.data.reviewerLabelDocs",
+   :name "ReviewerLabelDocs",
+   :file "src/shared/lib/explorer/data/reviewerLabelDocs.ts",
+   :ops [{:name "LABEL_DOCS", :text "LABEL_DOCS"}],
+   :level 0,
+   :lang :typescript,
+   :id :shared.lib.explorer.data.reviewerLabelDocs}
   {:ns "repuscan.shared.lib.explorer.data.reviewerProfile",
    :name "ReviewerProfile",
    :file "src/shared/lib/explorer/data/reviewerProfile.ts",
@@ -3987,14 +4022,12 @@
     {:name "ReviewerLabel", :text "ReviewerLabel"}
     {:name "ReviewerProfile", :text "ReviewerProfile"}
     {:name "ReviewerSummary", :text "ReviewerSummary"}
+    {:name "LABEL_DOCS", :text "LABEL_DOCS"}
     {:name "MIN_NONCE", :text "MIN_NONCE"}
     {:name "dailyColumns", :text "dailyColumns"}
     {:name "valueHistogram", :text "valueHistogram"}
     {:name "loadFeedWindow", :text "loadFeedWindow"}
     {:name "FeedWindow", :text "FeedWindow"}
-    {:name "loadAgentWindow", :text "loadAgentWindow"}
-    {:name "ownerDirectory", :text "ownerDirectory"}
-    {:name "OwnerEntry", :text "OwnerEntry"}
     {:name "identityAbi", :text "identityAbi"}
     {:name "errorMessage", :text "errorMessage"}
     {:name "formatDate", :text "formatDate"}
@@ -4024,8 +4057,6 @@
     {:name "WalletState", :text "WalletState"}
     {:name "useWallet", :text "useWallet"}
     {:name "useAsync", :text "useAsync"}
-    {:name "useChainLoad", :text "useChainLoad"}
-    {:name "ChainFailure", :text "ChainFailure"}
     {:name "useFeedRows", :text "useFeedRows"}
     {:name "useReviewers", :text "useReviewers"}
     {:name "useNetworksStatus", :text "useNetworksStatus"}
@@ -4308,6 +4339,13 @@
    :level 0,
    :lang :typescript,
    :id :shared.ui.explorer.Disclosure}
+  {:ns "repuscan.shared.ui.explorer.EntityHead",
+   :name "EntityHead",
+   :file "src/shared/ui/explorer/EntityHead.tsx",
+   :ops [{:name "EntityHead", :text "EntityHead"}],
+   :level 0,
+   :lang :typescript,
+   :id :shared.ui.explorer.EntityHead}
   {:ns "repuscan.shared.ui.explorer.FeedbackAuthenticityCell",
    :name "FeedbackAuthenticityCell",
    :file "src/shared/ui/explorer/FeedbackAuthenticityCell.tsx",
@@ -4469,6 +4507,13 @@
    :level 0,
    :lang :typescript,
    :id :shared.ui.explorer.PageHeaderTitle}
+  {:ns "repuscan.shared.ui.explorer.PageIconMark",
+   :name "PageIconMark",
+   :file "src/shared/ui/explorer/PageIconMark.tsx",
+   :ops [{:name "PageIconMark", :text "PageIconMark"}],
+   :level 0,
+   :lang :typescript,
+   :id :shared.ui.explorer.PageIconMark}
   {:ns "repuscan.shared.ui.explorer.Pagination",
    :name "Pagination",
    :file "src/shared/ui/explorer/Pagination.tsx",
@@ -4859,13 +4904,6 @@
    :level 0,
    :lang :typescript,
    :id :shared.ui.explorer.reputation.ReviewerFlagsCell}
-  {:ns "repuscan.shared.ui.explorer.reputation.ReviewerFundingNote",
-   :name "ReviewerFundingNote",
-   :file "src/shared/ui/explorer/reputation/ReviewerFundingNote.tsx",
-   :ops [{:name "ReviewerFundingNote", :text "ReviewerFundingNote"}],
-   :level 0,
-   :lang :typescript,
-   :id :shared.ui.explorer.reputation.ReviewerFundingNote}
   {:ns "repuscan.shared.ui.explorer.reputation.ReviewerLink",
    :name "ReviewerLink",
    :file "src/shared/ui/explorer/reputation/ReviewerLink.tsx",
@@ -5003,6 +5041,7 @@
     {:name "WalletScope", :text "WalletScope"}
     {:name "ActivityGrid", :text "ActivityGrid"}
     {:name "ChainName", :text "ChainName"}
+    {:name "EntityHead", :text "EntityHead"}
     {:name "ChartSkeleton", :text "ChartSkeleton"}
     {:name "ColumnChart", :text "ColumnChart"}
     {:name "CountUp", :text "CountUp"}
@@ -5073,6 +5112,13 @@
    :level 0,
    :lang :typescript,
    :id :shared.ui.marks.ChainIcon}
+  {:ns "repuscan.shared.ui.marks.geometry",
+   :name "Geometry",
+   :file "src/shared/ui/marks/geometry.ts",
+   :ops [{:name "arcPath", :text "arcPath"}],
+   :level 0,
+   :lang :typescript,
+   :id :shared.ui.marks.geometry}
   {:ns "repuscan.shared.ui.marks.hash",
    :name "Hash",
    :file "src/shared/ui/marks/hash.ts",
