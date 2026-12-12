@@ -1,17 +1,16 @@
 import { addressExplorerUrl, shortAddress, type ChainInfo } from '../../../shared/lib/explorer';
-import { AddressIdenticon, StarButton } from '../../../shared/ui';
+import { AddressIdenticon, EntityHead, StarButton } from '../../../shared/ui';
 
 type Props = { chain: ChainInfo; address: string };
 
 export function ReviewerHead({ chain, address }: Props) {
   return (
-    <div className="agent-head">
-      <AddressIdenticon address={address} size={64} />
-      <div>
-        <h1>{shortAddress(address)}</h1>
-        <p className="meta">
-          <span className="chip">reviewer</span>
-          <span className="mono">{address}</span>
+    <EntityHead
+      mark={<AddressIdenticon address={address} size={64} />}
+      title="Reviewer"
+      subtitle={address}
+      meta={
+        <>
           <a href={addressExplorerUrl(chain, address)} target="_blank" rel="noopener noreferrer">
             Explorer ↗
           </a>
@@ -21,8 +20,8 @@ export function ReviewerHead({ chain, address }: Props) {
             id={address}
             label={shortAddress(address)}
           />
-        </p>
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 }

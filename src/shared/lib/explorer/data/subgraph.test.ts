@@ -149,6 +149,26 @@ describe('listAgents owner filter', () => {
     };
     expect(body.variables).toMatchObject({ orderBy: 'agentId', orderDirection: 'asc' });
   });
+
+  it('orders by feedback count when asked', async () => {
+    const fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ data: { agents: [] } }),
+    });
+    vi.stubGlobal('fetch', fetch);
+    const source = createSubgraphSource({
+      chainId: 84532,
+      subgraphUrl: 'https://sg.example',
+    } as unknown as ChainInfo & {
+      subgraphUrl: string;
+    });
+    await source.listAgents({ page: 0, pageSize: 10, sort: 'feedback', order: 'desc' });
+    const body = JSON.parse((fetch.mock.calls[0]![1] as { body: string }).body) as {
+      variables: { orderBy: string; orderDirection: string };
+    };
+    expect(body.variables).toMatchObject({ orderBy: 'totalFeedback', orderDirection: 'desc' });
+  });
 });
 
 describe('mapFeedback', () => {

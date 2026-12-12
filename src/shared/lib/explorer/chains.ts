@@ -11,6 +11,8 @@ export type ChainInfo = ChainRecord & {
   subgraphUrl?: string | undefined;
   /** Higher-limit endpoint for log scans, when one allows browser calls. */
   logsRpcUrl?: string | undefined;
+  /** Higher-throughput endpoint for whole-registry feedback scans. */
+  scanRpcUrl?: string | undefined;
   /** Reputation registry creation block; the log scan never goes below it. */
   reputationFromBlock?: bigint | undefined;
   /** Etherscan-compatible API that allows browser calls; absent = reviewer funding cannot be traced. */
@@ -48,6 +50,7 @@ export const CHAINS: ChainInfo[] = CHAIN_CATALOG.map((record) => {
   const subgraphUrl = endpoint('SUBGRAPH', record.chainId, SUBGRAPHS[record.chainId]);
   const explorerApiUrl = endpoint('EXPLORER_API', record.chainId, EXPLORER_APIS[record.chainId]);
   const logsRpcUrl = endpoint('LOGS_RPC', record.chainId, record.defaultLogsRpcUrl);
+  const scanRpcUrl = endpoint('SCAN_RPC', record.chainId, record.defaultScanRpcUrl);
   const reputationFromBlock = record.startBlock > 0n ? record.startBlock : undefined;
 
   return {
@@ -58,6 +61,7 @@ export const CHAINS: ChainInfo[] = CHAIN_CATALOG.map((record) => {
     reputation: record.reputation,
     ...(subgraphUrl ? { subgraphUrl } : {}),
     ...(logsRpcUrl ? { logsRpcUrl } : {}),
+    ...(scanRpcUrl ? { scanRpcUrl } : {}),
     ...(record.logsLogRange ? { logsLogRange: record.logsLogRange } : {}),
     ...(reputationFromBlock ? { reputationFromBlock } : {}),
     ...(explorerApiUrl ? { explorerApiUrl } : {}),

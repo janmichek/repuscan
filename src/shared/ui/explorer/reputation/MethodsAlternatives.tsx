@@ -6,7 +6,7 @@ import { alternativesFor, concentrationMetrics } from './methodsData';
 export function MethodsAlternatives({ rep }: { rep: ReputationReport }) {
   return (
     <section className="panel">
-      <h3>How the score is built</h3>
+      <h3>Filtered score and concentration</h3>
       <StatTiles tiles={alternativesFor(rep)} />
       <dl className="metric-list">
         {concentrationMetrics(rep).map((metric) => (

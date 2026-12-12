@@ -37,6 +37,7 @@ function ownedTile(owned: number, chainName: string): Tile {
     label: 'Owned agents',
     value: String(owned),
     title: `Agents this address owns on ${chainName}`,
+    docs: 'entities',
     tone: 'main',
   };
 }
@@ -48,6 +49,7 @@ function feedbackTile(scored: Scored | null, pageCount: number): Tile {
     hint: scored ? `of ${pageCount} on this page` : '',
     title:
       'Agents on this page that have at least one feedback. The header count is the portfolio total; this tile is page-scoped.',
+    docs: 'reading',
     loading: scored === null,
   };
 }
@@ -81,6 +83,7 @@ function averageTile(scored: Scored | null): Tile {
     hint: averageHint(scored),
     title:
       'Simple average of the raw on-chain means for agents on this page. It mixes ratings with telemetry; open an agent for its filtered score.',
+    docs: 'raw-onchain',
     loading: scored === null,
     tone: averageTone(avg),
     meter: averageMeter(avg),

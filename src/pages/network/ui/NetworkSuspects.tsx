@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import type { ChainInfo } from '../../../shared/lib/explorer';
 import { formatNumber, shortAddress, useSort } from '../../../shared/lib/explorer';
 import type { SuspectReviewer } from '../../../shared/lib/explorer';
-import { LABEL_INFO } from '../../../shared/lib/explorer';
+import { LABEL_DOCS, LABEL_INFO } from '../../../shared/lib/explorer';
 import { AddressIdenticon, Hint, ReviewerChip, SortHeader } from '../../../shared/ui';
 
 export function NetworkSuspects({ rows, chain }: { rows: SuspectReviewer[]; chain: ChainInfo }) {
@@ -67,7 +67,7 @@ export function NetworkSuspects({ rows, chain }: { rows: SuspectReviewer[]; chai
               <td className="num">{formatNumber(row.average)}</td>
               <td>
                 {row.labels.map((label) => (
-                  <Hint key={label} text={LABEL_INFO[label].rule}>
+                  <Hint key={label} text={LABEL_INFO[label].rule} docs={LABEL_DOCS[label]}>
                     <ReviewerChip label={label} />
                   </Hint>
                 ))}

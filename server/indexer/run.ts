@@ -28,7 +28,7 @@ function rpcFor(record: ChainRecord): ChainRpc {
 
   const client = createPublicClient({
     chain: viemChainFor(record.chainId),
-    transport: http(url),
+    transport: http(url, { timeout: 10_000, retryCount: 2, retryDelay: 500 }),
   });
 
   return {
@@ -67,19 +67,31 @@ function rpcFor(record: ChainRecord): ChainRpc {
 
 const once = process.argv.includes('--once');
 const pollMs = Number(process.env['INDEXER_POLL_MS'] ?? 5_000);
+const derivedPollMs = Number(process.env['INDEXER_DERIVED_POLL_MS'] ?? 30_000);
 const chainConcurrency = Number(process.env['INDEXER_CHAIN_CONCURRENCY'] ?? 12);
 const maxChunks = Number(process.env['INDEXER_MAX_CHUNKS'] ?? 200);
 
 const skipDerived =
   process.env['INDEXER_SKIP_DERIVED'] === '1' || process.env['INDEXER_SKIP_DERIVED'] === 'true';
 
+/** Per-chain log range override for RPCs that tolerate wider scans than the catalog. */
+function withLogRangeOverride(record: ChainRecord): ChainRecord {
+  const raw = process.env[`INDEXER_LOG_RANGE_${record.chainId}`];
+
+  if (!raw) return record;
+  const logRange = BigInt(raw);
+
+  return { ...record, logRange, logsLogRange: logRange };
+}
+
 const chains = orderedChains(
   CHAIN_CATALOG,
   process.env['INDEXER_CHAINS'],
   process.env['INDEXER_PRIMARY_CHAINS']
-);
+).map(withLogRangeOverride);
 
-const db = createSql(databaseUrl, WORKER_POOL);
+const dbPool = Number(process.env['INDEXER_DB_POOL'] ?? WORKER_POOL);
+const db = createSql(databaseUrl, dbPool);
 
 await migrateFromDisk(db);
 
@@ -132,12 +144,33 @@ async function refreshDerived(): Promise<void> {
   );
 }
 
-while (lifecycle.running) {
-  if (skipDerived) await syncAll();
-  else await Promise.all([syncAll(), refreshDerived()]);
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-  if (once) break;
-  await new Promise((resolve) => setTimeout(resolve, pollMs));
+/** Chain syncing and derived refresh run independently so a slow backfill cannot starve metadata or scores. */
+async function syncLoop(): Promise<void> {
+  do {
+    await syncAll();
+
+    if (once) return;
+    await sleep(pollMs);
+  } while (lifecycle.running);
 }
+
+async function derivedLoop(): Promise<void> {
+  do {
+    try {
+      await refreshDerived();
+    } catch (error) {
+      console.error(
+        `derived refresh failed: ${error instanceof Error ? error.message : 'unknown error'}`
+      );
+    }
+
+    if (once) return;
+    await sleep(derivedPollMs);
+  } while (lifecycle.running);
+}
+
+await Promise.all(skipDerived ? [syncLoop()] : [syncLoop(), derivedLoop()]);
 
 await db.close();

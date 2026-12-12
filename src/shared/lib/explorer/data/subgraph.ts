@@ -237,7 +237,8 @@ export function createSubgraphSource(chain: ChainInfo & { subgraphUrl: string })
             ? { agentId: query }
             : { registrationFile_: { name_contains_nocase: query } }),
       };
-      const orderBy = sort === 'tokenId' ? 'agentId' : 'createdAt';
+      const orderBy =
+        sort === 'tokenId' ? 'agentId' : sort === 'feedback' ? 'totalFeedback' : 'createdAt';
       const orderDirection = order ?? 'desc';
       const data = await gql<{ agents: AgentRow[] }>(
         url,

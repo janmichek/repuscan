@@ -8,7 +8,6 @@ export function DocsRules() {
   return (
     <section id="rules" className="docs-section">
       <DocsSectionHead
-        id="rules"
         title="Rules on feedback and reviewers"
         intro="These are the rules applied to every row and every reviewer. They are stated here once; the agent page's Methods tab links back instead of repeating them."
       />

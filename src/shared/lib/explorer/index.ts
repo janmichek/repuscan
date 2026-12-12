@@ -56,13 +56,15 @@ export {
   type ReviewerSummary,
 } from './data/reviewerProfile';
 
+export { LABEL_DOCS } from './data/reviewerLabelDocs';
+
 export { MIN_NONCE } from './data/txChecks';
 
 export { dailyColumns, valueHistogram } from './data/chartData';
 
 export { loadFeedWindow, type FeedWindow } from './data/feed';
 
-export { loadAgentWindow, ownerDirectory, type OwnerEntry } from './data/directory';
+export type { OwnerEntry } from './data/directory';
 
 export { identityAbi } from './abi';
 
@@ -99,7 +101,7 @@ export { useWallet } from './wallet/useWallet';
 
 export { useAsync } from './hooks/useAsync';
 
-export { useChainLoad, type ChainFailure } from './hooks/useChainLoad';
+export type { ChainFailure } from './hooks/useChainLoad';
 
 export { useFeedRows } from './hooks/useFeedRows';
 

@@ -6,7 +6,10 @@ export function TxDetailBand({ band }: { band: EvidenceBand }) {
   const segments = bandSegments(band);
 
   return (
-    <Hint text="Checks that pass, out of all checks with a verdict. The upper end counts the unknown ones as passing: what could not be read from here may still hold.">
+    <Hint
+      text="Checks that pass, out of all checks with a verdict. The upper end counts the unknown ones as passing: what could not be read from here may still hold."
+      plain
+    >
       <div className="tx-band" tabIndex={0}>
         <span>
           <b>

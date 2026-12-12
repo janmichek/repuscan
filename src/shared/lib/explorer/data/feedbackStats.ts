@@ -4,6 +4,7 @@ import { ownerScale } from './ownerScale';
 import { classify, inferTagScales, type Kind } from './reputation/kinds';
 import { computeWeights, medianOf, type WeightReason } from './scores';
 import type { Feedback } from './types';
+import type { DocsAnchor } from './docsAnchors';
 
 const DAY = 86400;
 /** Robust z beyond this is an outlier (Iglewicz–Hoaglin). */
@@ -13,34 +14,48 @@ const MIN_FOR_SPREAD = 5;
 
 export type RowFlag = WeightReason | 'outlier' | 'out-of-range' | 'unlisted-endpoint';
 
-/** Chip label and the rule behind it, so every flag can be re-derived by hand. */
-export const FLAG_INFO: Record<RowFlag, { label: string; rule: string }> = {
-  revoked: { label: 'revoked', rule: 'Revoked by its author; counts nowhere.' },
-  self: { label: 'self', rule: 'Client is the agent owner or agent wallet; weight 0.' },
+/** Chip label, the rule behind it, and the docs paragraph that explains it. */
+export const FLAG_INFO: Record<RowFlag, { label: string; rule: string; docs: DocsAnchor }> = {
+  revoked: { label: 'revoked', rule: 'Revoked by its author; counts nowhere.', docs: 'revoked' },
+  self: {
+    label: 'self',
+    rule: 'Client is the agent owner or agent wallet; weight 0.',
+    docs: 'self-review',
+  },
   duplicate: {
     label: 'duplicate',
     rule: 'Same (value, tag1, tag2, endpoint) as a newer feedback by the same client; the older repeat weighs 0.',
+    docs: 'duplicate',
   },
   burst: {
     label: 'burst',
     rule: 'More than 2 feedback from this client within 24h; weight × exp(−(N−2)).',
+    docs: 'burst',
   },
   monotonous: {
     label: 'monotonous',
     rule: 'Client left 3+ feedback, all with the same value; weight × 0.4.',
+    docs: 'monotonous',
   },
-  hyperactive: { label: 'hyperactive', rule: 'Client left more than 5 feedback; weight × 0.7.' },
+  hyperactive: {
+    label: 'hyperactive',
+    rule: 'Client left more than 5 feedback; weight × 0.7.',
+    docs: 'hyperactive',
+  },
   outlier: {
     label: 'outlier',
     rule: `Robust z = (value − median) / (1.4826 · MAD) beyond ±${OUTLIER_Z}.`,
+    docs: 'outlier',
   },
   'out-of-range': {
     label: 'off-scale',
     rule: 'Rating outside the scale inferred for its tag; listed, never scored.',
+    docs: 'off-scale',
   },
   'unlisted-endpoint': {
     label: 'unlisted endpoint',
     rule: 'Endpoint is not one the registration file advertises.',
+    docs: 'unlisted-endpoint',
   },
 };
 

@@ -37,10 +37,10 @@ export function ReviewersTableHead({ state, toggle }: Props) {
           onSort={() => toggle('without')}
         />
         <th>Flags here</th>
-        <Hint text="Its feedback on other agents, as far as the source reaches">
+        <Hint text="Its feedback on other agents, as far as the source reaches" plain>
           <th>Elsewhere</th>
         </Hint>
-        <Hint text="Transactions sent, and who first sent it funds">
+        <Hint text="Transactions sent, and who first sent it funds" plain>
           <th>Wallet</th>
         </Hint>
       </tr>

@@ -17,7 +17,7 @@ export function FeedbackTableHead({ hasStats, hasNotes, state, toggle }: Props) 
         <SortHeader label="Value" numeric active={state('value')} onSort={() => toggle('value')} />
         <SortHeader label="Tags" active={state('tags')} onSort={() => toggle('tags')} />
         {hasNotes ? (
-          <Hint text="The text (or comment) field of the off-chain feedback file">
+          <Hint text="The text (or comment) field of the off-chain feedback file" plain>
             <th>Text</th>
           </Hint>
         ) : null}

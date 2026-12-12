@@ -66,7 +66,7 @@ async function readChain(chain: ChainInfo): Promise<AgentListSource> {
   return source;
 }
 
-/** One page from the chain's subgraph or RPC, used when the index is not fresh. */
+/** One page from the chain's subgraph or RPC, used when the index has no rows. */
 export async function liveAgentPage(
   query: LiveQuery,
   read: (chain: ChainInfo) => Promise<AgentListSource> = readChain
@@ -86,6 +86,8 @@ export async function liveAgentPage(
   if (query.q) options.search = query.q;
 
   if (query.sort === 'registered') options.sort = 'createdAt';
+
+  if (query.sort === 'feedback') options.sort = 'feedback';
 
   const page = await source.listAgents(options);
 

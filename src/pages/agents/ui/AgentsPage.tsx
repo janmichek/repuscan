@@ -36,7 +36,6 @@ export function AgentsPage() {
             : undefined
         }
         loading={feed.agentsQuery.isLoading}
-        rated={state.rated}
         unindexed={unindexed}
         networkValue={view.networkValue}
         networks={feed.envChains.map((chain) => ({
@@ -46,7 +45,6 @@ export function AgentsPage() {
         }))}
         indexedCount={feed.indexedCount}
         readingLive={feed.readingLive}
-        onToggleRated={() => state.pushQuery({ rated: !state.rated, page: 0 })}
         onNetworkChange={view.switchNetwork}
         total={feed.agentsQuery.data?.total}
       />
@@ -68,6 +66,8 @@ export function AgentsPage() {
         chainQuery={state.chainQuery}
         data={feed.agentsQuery.data}
         chains={feed.chainMap}
+        live={feed.readingLive}
+        liveRanking={!feed.selectedChain?.indexed && state.sort === 'feedback'}
         registeredSort={state.registeredSort}
         scoreSort={state.scoreSort}
         feedbackSort={state.feedbackSort}

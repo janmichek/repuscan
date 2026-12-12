@@ -17,6 +17,7 @@ import { Hint } from '../../../shared/ui';
 type Props = {
   agent: IndexedAgent;
   chains: Map<number, Network>;
+  live?: boolean | undefined;
   pinned?: boolean | undefined;
 };
 
@@ -26,7 +27,7 @@ function isNestedControl(target: EventTarget | null): boolean {
   return Boolean(target.closest('a, button, input, select, textarea, label'));
 }
 
-export function AgentRow({ agent, chains, pinned }: Props) {
+export function AgentRow({ agent, chains, live, pinned }: Props) {
   const navigate = useNavigate();
   const known = CHAINS.find((chain) => chain.chainId === agent.chainId);
   const chain = chains.get(agent.chainId);
@@ -75,7 +76,7 @@ export function AgentRow({ agent, chains, pinned }: Props) {
       <td className="num">#{agent.tokenId.toString()}</td>
       <AgentChainCell agent={agent} chain={chain} />
       <AgentServicesCell agent={agent} services={services} />
-      <AgentScoreCell agent={agent} />
+      <AgentScoreCell agent={agent} live={live} />
       <td className="num">{agent.feedbackCount}</td>
       <AgentOwnerCell agent={agent} known={known} />
       <td className="num">

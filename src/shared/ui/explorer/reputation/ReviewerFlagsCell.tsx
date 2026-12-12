@@ -7,7 +7,7 @@ export function ReviewerFlagsCell({ row }: { row: ReviewerRow }) {
   return (
     <td>
       {row.flags.map((flag) => (
-        <Hint key={flag} text={FLAG_INFO[flag].rule}>
+        <Hint key={flag} text={FLAG_INFO[flag].rule} plain>
           <FlagChip flag={flag} />
         </Hint>
       ))}

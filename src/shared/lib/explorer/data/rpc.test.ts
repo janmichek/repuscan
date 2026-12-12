@@ -295,6 +295,7 @@ describe('listAgents by owner', () => {
           return owner;
         }
         if (functionName === 'tokenURI') return '';
+        if (functionName === 'getClients') return [];
         throw new Error(`unexpected ${functionName}`);
       },
     } as unknown as PublicClient;
@@ -355,5 +356,79 @@ describe('listAgents by owner', () => {
     });
     expect(empty).toEqual({ items: [], total: 0, hasMore: false });
     expect(calls.ownerOf).toBe(0);
+  });
+});
+
+describe('listAgents feedback counts', () => {
+  const CLIENT = '0x00000000000000000000000000000000000000aa' as Address;
+  const OWNER = '0x00000000000000000000000000000000000000bb' as Address;
+  const chain = {
+    chainId: 1,
+    identity: '0x00000000000000000000000000000000000000ff',
+    reputation: '0x00000000000000000000000000000000000000ee',
+  } as unknown as ChainInfo;
+
+  function registry() {
+    const client = {
+      async readContract({
+        functionName,
+        args,
+      }: {
+        functionName: string;
+        args: readonly unknown[];
+      }) {
+        if (functionName === 'ownerOf') {
+          const id = Number(args[0]);
+          if (id < 2) return OWNER;
+          throw new ContractFunctionRevertedError({ abi: identityAbi, functionName: 'ownerOf' });
+        }
+        if (functionName === 'tokenURI') return '';
+        if (functionName === 'getClients') return Number(args[0]) === 1 ? [CLIENT] : [];
+        if (functionName === 'getSummary') return [3n, 270n, 0] as const;
+        throw new Error(`unexpected ${functionName}`);
+      },
+    } as unknown as PublicClient;
+    return client;
+  }
+
+  it('fills the count for the rows on screen', async () => {
+    const source = createRpcSource(chain, registry());
+    const page = await source.listAgents({ page: 0, pageSize: 2 });
+    expect(page.items.map((agent) => [agent.tokenId, agent.totalFeedback])).toEqual([
+      [1n, 3],
+      [0n, 0],
+    ]);
+  });
+
+  it('ranks every token by feedback count when asked', async () => {
+    const source = createRpcSource(chain, registry());
+    const page = await source.listAgents({
+      page: 0,
+      pageSize: 2,
+      sort: 'feedback',
+      order: 'desc',
+    });
+    expect(page.items.map((agent) => [agent.tokenId, agent.totalFeedback])).toEqual([
+      [1n, 3],
+      [0n, 0],
+    ]);
+    expect(page.total).toBe(2);
+
+    const asc = await source.listAgents({ page: 0, pageSize: 2, sort: 'feedback', order: 'asc' });
+    expect(asc.items.map((agent) => agent.tokenId)).toEqual([0n, 1n]);
+  });
+
+  it('sorts registration order both ways over RPC', async () => {
+    const source = createRpcSource(chain, registry());
+    const desc = await source.listAgents({
+      page: 0,
+      pageSize: 1,
+      sort: 'createdAt',
+      order: 'desc',
+    });
+    expect(desc.items.map((agent) => agent.tokenId)).toEqual([1n]);
+
+    const asc = await source.listAgents({ page: 0, pageSize: 1, sort: 'createdAt', order: 'asc' });
+    expect(asc.items.map((agent) => agent.tokenId)).toEqual([0n]);
   });
 });

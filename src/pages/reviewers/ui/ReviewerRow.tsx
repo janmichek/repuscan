@@ -1,4 +1,5 @@
 import {
+  LABEL_DOCS,
   LABEL_INFO,
   formatNumber,
   networkNames,
@@ -50,7 +51,7 @@ export function ReviewerRow({ reviewer, all, onOpen }: Props) {
       </td>
       <td>
         {reviewer.labels.map((label) => (
-          <Hint key={label} text={LABEL_INFO[label].rule}>
+          <Hint key={label} text={LABEL_INFO[label].rule} docs={LABEL_DOCS[label]}>
             <ReviewerChip label={label} />
           </Hint>
         ))}

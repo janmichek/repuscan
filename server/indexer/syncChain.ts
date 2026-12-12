@@ -51,12 +51,13 @@ async function fetchLogs(
   fromBlock: bigint,
   toBlock: bigint
 ): Promise<RawLog[]> {
-  const [identity, reputation] = await Promise.all([
-    rpc.getLogs({ address: [chain.identity], fromBlock, toBlock }),
-    rpc.getLogs({ address: [chain.reputation], fromBlock, toBlock }),
-  ]);
+  const logs = await rpc.getLogs({
+    address: [chain.identity, chain.reputation],
+    fromBlock,
+    toBlock,
+  });
 
-  return [...identity, ...reputation].toSorted(logOrder);
+  return logs.toSorted(logOrder);
 }
 
 type ChunkOutcome = { state: ChunkState; next: bigint; hash: string | null };
@@ -71,11 +72,15 @@ async function syncChunk(args: {
 }): Promise<ChunkOutcome> {
   const { options, from, to, head, state, cache } = args;
   const { chain, rpc, store } = options;
-  const logs = await fetchLogs(rpc, chain, from, to);
-  const mutations = await decodeLogs(logs, rpc, cache);
-  const lastBlock = await cachedBlock(rpc, cache, to);
+
+  const [logs, lastBlock] = await Promise.all([
+    fetchLogs(rpc, chain, from, to),
+    cachedBlock(rpc, cache, to),
+  ]);
 
   if (!lastBlock) throw new Error(`block ${to.toString()} unavailable`);
+
+  const mutations = await decodeLogs(logs, rpc, cache);
 
   await store.applyChunk({
     chainId: chain.chainId,

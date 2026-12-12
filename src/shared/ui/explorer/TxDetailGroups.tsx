@@ -10,7 +10,7 @@ export function TxDetailGroups({ groups }: { groups: CheckGroup[] }) {
           <h5>{group.title}</h5>
           <ul>
             {group.checks.map((check) => (
-              <Hint key={check.id} text={check.rule}>
+              <Hint key={check.id} text={check.rule} plain>
                 <li>
                   <span className={`tx-status status-${check.status}`}>
                     {STATUS_LABEL[check.status]}

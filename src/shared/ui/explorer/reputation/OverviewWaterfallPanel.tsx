@@ -6,7 +6,7 @@ import { barWidth, deltaClass, STEP_DOCS } from './waterfallMeta';
 
 export function OverviewWaterfallPanel({ rep }: { rep: ReputationReport }) {
   return (
-    <section className="panel">
+    <section className="panel score-panel">
       <h3>
         How the score is built
         <small className="muted">
@@ -15,10 +15,17 @@ export function OverviewWaterfallPanel({ rep }: { rep: ReputationReport }) {
           </Link>
         </small>
       </h3>
-      <ol className="bars waterfall">
+      <ol className="bars waterfall score-bars">
+        <li className="bar-head" aria-hidden="true">
+          <span>Step</span>
+          <span />
+          <span className="bar-value">Score</span>
+          <span className="bar-delta">Δ</span>
+          <span className="bar-note">Rows</span>
+        </li>
         {rep.waterfall.map((step) => (
           <li key={step.id} className={step.id !== 'all' && step.rows === 0 ? 'idle' : undefined}>
-            <Hint text={step.rule} docs={STEP_DOCS.get(step.id)}>
+            <Hint text={step.rule} docs={STEP_DOCS.get(step.id) ?? 'metrics'}>
               <span className="bar-label tip">{step.label}</span>
             </Hint>
             <span className="bar-track" aria-hidden="true">

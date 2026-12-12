@@ -24,6 +24,8 @@ export type ChainRecord = {
   defaultRpcUrl: string;
   /** Higher-limit endpoint for server log scans, when one allows it. */
   defaultLogsRpcUrl?: string;
+  /** Higher-throughput endpoint for whole-registry read scans; logs still use `defaultRpcUrl`. */
+  defaultScanRpcUrl?: string;
   /** Max `eth_getLogs` block range of the default RPC. */
   logRange: bigint;
   /** Its max range; defaults to `logRange`. */

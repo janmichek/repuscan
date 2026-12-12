@@ -1,5 +1,6 @@
 import { formatNumber } from '../../../lib/explorer';
 import { LABEL_INFO } from '../../../lib/explorer/data/reviewerProfile';
+import { LABEL_DOCS } from '../../../lib/explorer/data/reviewerLabelDocs';
 import type { ReviewerInsight } from '../../../lib/explorer/data/reviewerInsights';
 import { Hint } from '../Hint';
 import { ReviewerChip } from '../ReviewerChip';
@@ -22,7 +23,7 @@ export function ReviewerElsewhereCell({ insight, lookupPending }: Props) {
           {insight.truncated ? '+' : ''}
         </span>
         {profile.labels.map((label) => (
-          <Hint key={label} text={LABEL_INFO[label].rule}>
+          <Hint key={label} text={LABEL_INFO[label].rule} docs={LABEL_DOCS[label]}>
             <ReviewerChip label={label} />
           </Hint>
         ))}
@@ -33,7 +34,7 @@ export function ReviewerElsewhereCell({ insight, lookupPending }: Props) {
   if (insight) {
     return (
       <td>
-        <Hint text={insight.errors.join('\n')}>
+        <Hint text={insight.errors.join('\n')} plain>
           <span className="muted">unavailable</span>
         </Hint>
       </td>

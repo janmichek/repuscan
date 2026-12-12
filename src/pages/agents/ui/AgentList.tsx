@@ -7,6 +7,7 @@ type Props = {
   pinned: IndexedAgent[];
   feed: IndexedAgent[];
   chains: Map<number, Network>;
+  live: boolean;
   registeredSort: 'asc' | 'desc' | null;
   scoreSort: 'asc' | 'desc' | null;
   feedbackSort: 'asc' | 'desc' | null;
@@ -17,6 +18,7 @@ export function AgentList({
   pinned,
   feed,
   chains,
+  live,
   registeredSort,
   scoreSort,
   feedbackSort,
@@ -44,8 +46,13 @@ export function AgentList({
             <SortHeader
               label="Score"
               numeric
-              active={scoreSort}
-              text="rep-1.0 score. Open the agent for the full report."
+              active={live ? null : scoreSort}
+              text={
+                live
+                  ? 'rep-1.0 is computed by the index. This chain is read live until its backlog catches up.'
+                  : 'rep-1.0 score. Open the agent for the full report.'
+              }
+              disabled={live}
               onSort={() => onSort('score')}
             />
             <SortHeader
@@ -70,6 +77,7 @@ export function AgentList({
               key={`pin:${agent.chainId}:${agent.tokenId.toString()}`}
               agent={agent}
               chains={chains}
+              live={live}
               pinned
             />
           ))}
@@ -78,6 +86,7 @@ export function AgentList({
               key={`${agent.chainId}:${agent.tokenId.toString()}`}
               agent={agent}
               chains={chains}
+              live={live}
             />
           ))}
         </tbody>

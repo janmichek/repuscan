@@ -52,6 +52,7 @@ export function networkWindowTiles(stats: NetworkStats | undefined): Tile[] {
       hint: 'of scored ratings at 99%+',
       tone: (stats.perfectShare ?? 0) > 0.7 ? 'warn' : undefined,
       title: 'A network where most feedback is 100 cannot tell good agents from great ones',
+      docs: 'perfect-share',
       meter:
         stats.perfectShare === null
           ? undefined

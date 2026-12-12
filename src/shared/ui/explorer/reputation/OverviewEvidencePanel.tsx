@@ -15,25 +15,25 @@ function coverageOf(stats: FeedbackStats) {
       label: 'Dated',
       n: stats.coverage.dated,
       rule: 'Burst, surge and trend checks need a date.',
-      docs: 'coverage',
+      docs: 'coverage' as const,
     },
     {
       label: 'Transaction known',
       n: stats.coverage.withTx,
       rule: 'Lets the Tx detail check who sent and paid for the feedback.',
-      docs: 'coverage',
+      docs: 'coverage' as const,
     },
     {
       label: 'Feedback file',
       n: stats.coverage.withUri,
       rule: 'Comment, task or payment proof behind the feedback.',
-      docs: 'evidence-ladder',
+      docs: 'evidence-ladder' as const,
     },
     {
       label: 'Endpoint named',
       n: stats.coverage.withEndpoint,
       rule: 'Says which service was rated.',
-      docs: 'coverage',
+      docs: 'coverage' as const,
     },
   ].map((entry) => ({ ...entry, share: entry.n / total }));
 }
@@ -43,7 +43,7 @@ export function OverviewEvidencePanel({ report, stats }: Props) {
   const coverage = coverageOf(stats);
 
   return (
-    <section className="panel">
+    <section className="panel score-panel evidence-panel">
       <h3>
         Evidence behind the feedback
         <small className="muted">
@@ -52,6 +52,7 @@ export function OverviewEvidencePanel({ report, stats }: Props) {
           </Link>
         </small>
       </h3>
+      <p className="section-label">Evidence ladder</p>
       {ladderTotal > 0 ? (
         <div
           className="stack-bar"
@@ -71,9 +72,9 @@ export function OverviewEvidencePanel({ report, stats }: Props) {
             ))}
         </div>
       ) : null}
-      <ul className="legend-list">
+      <ul className="legend-list evidence-legend">
         {report.ladder.map((rung) => (
-          <li key={rung.id}>
+          <li key={rung.id} className={rung.rows === 0 ? 'empty' : undefined}>
             <span className="swatch" style={{ background: LADDER_COLOR[rung.id] }} />
             <Hint text={rung.rule} docs="evidence-ladder">
               <span className="tip">{rung.label}</span>
@@ -82,7 +83,8 @@ export function OverviewEvidencePanel({ report, stats }: Props) {
           </li>
         ))}
       </ul>
-      <ul className="meters">
+      <p className="section-label">Field coverage</p>
+      <ul className="meters coverage-meters">
         {coverage.map((entry) => (
           <li key={entry.label}>
             <Hint text={entry.rule} docs={entry.docs}>
@@ -98,7 +100,7 @@ export function OverviewEvidencePanel({ report, stats }: Props) {
           </li>
         ))}
       </ul>
-      <p className="muted note">
+      <p className="muted note evidence-note">
         The file rung counts a <code>feedbackURI</code>, not whether its payment proof or hash
         verifies. Those checks run per row in Tx detail.
       </p>

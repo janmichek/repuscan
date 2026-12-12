@@ -1,12 +1,7 @@
 import type { Address } from 'viem';
 import { inferTagScales, type TagScale } from './reputation/kinds';
 import { buildReviewerProfile, type ReviewerProfile } from './reviewerProfile';
-import type { AgentSummary, DataSource, FeedbackEvent } from './types';
-
-/** Agents per request when walking the registry for owners. */
-const AGENT_PAGE_SIZE = 100;
-/** A subgraph can return the whole owner window in one request; RPC reads stay small. */
-const SUBGRAPH_PAGE_SIZE = 300;
+import type { FeedbackEvent } from './types';
 
 export type OwnerEntry = {
   owner: Address;
@@ -20,45 +15,6 @@ export type OwnerEntry = {
    */
   latest: { chainId: number; tokenId: bigint };
 };
-
-/**
- * Owners of the agents in a window, most agents first. Agents may come from
- * several chains; the same owner address on two chains is one owner.
- */
-export function ownerDirectory(agents: AgentSummary[]): OwnerEntry[] {
-  const byOwner = new Map<
-    string,
-    { owner: Address; perChain: Map<number, { count: number; top: bigint }> }
-  >();
-  for (const agent of agents) {
-    if (!agent.owner) continue;
-    const key = agent.owner.toLowerCase();
-    let entry = byOwner.get(key);
-    if (!entry) {
-      entry = { owner: agent.owner, perChain: new Map() };
-      byOwner.set(key, entry);
-    }
-    const chain = entry.perChain.get(agent.chainId);
-    if (chain) {
-      chain.count++;
-      if (agent.tokenId > chain.top) chain.top = agent.tokenId;
-    } else {
-      entry.perChain.set(agent.chainId, { count: 1, top: agent.tokenId });
-    }
-  }
-  return [...byOwner.values()]
-    .map(({ owner, perChain }) => {
-      const chains = [...perChain.entries()].sort((a, b) => b[1].count - a[1].count || a[0] - b[0]);
-      const [mainChainId, main] = chains[0]!;
-      return {
-        owner,
-        agents: chains.reduce((sum, [, c]) => sum + c.count, 0),
-        chainIds: chains.map(([id]) => id),
-        latest: { chainId: mainChainId, tokenId: main.top },
-      };
-    })
-    .sort((a, b) => b.agents - a.agents);
-}
 
 /** Reviewers in a feed window, with their profile, most reviews first. */
 export function reviewerDirectory(rows: FeedbackEvent[]): ReviewerProfile[] {
@@ -90,19 +46,4 @@ export function reviewerDirectory(rows: FeedbackEvent[]): ReviewerProfile[] {
   return [...byClient.values()]
     .map((group) => buildReviewerProfile(group[0]!.client, group, { scalesByAgent }))
     .sort((a, b) => b.rows - a.rows);
-}
-
-/** Newest agents, read page by page until `minRows` are in or the source runs out. */
-export async function loadAgentWindow(
-  source: DataSource,
-  { minRows = 300, maxSteps = 6 }: { minRows?: number; maxSteps?: number } = {}
-): Promise<AgentSummary[]> {
-  const pageSize = source.kind === 'subgraph' ? SUBGRAPH_PAGE_SIZE : AGENT_PAGE_SIZE;
-  const items: AgentSummary[] = [];
-  for (let page = 0; page < maxSteps; page++) {
-    const result = await source.listAgents({ page, pageSize });
-    items.push(...result.items);
-    if (!result.hasMore || items.length >= minRows) break;
-  }
-  return items;
 }

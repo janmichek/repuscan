@@ -43,12 +43,6 @@ export function OverviewKinds({ rep }: { rep: ReputationReport }) {
           </Link>
         </p>
       ) : null}
-      {rep.counts.unknown > 0 ? (
-        <p className="muted note">
-          {rep.counts.unknown} row{rep.counts.unknown === 1 ? ' has' : 's have'} no tag or an
-          unknown tag, so {rep.counts.unknown === 1 ? 'it is' : 'they are'} listed but not scored.
-        </p>
-      ) : null}
     </section>
   );
 }

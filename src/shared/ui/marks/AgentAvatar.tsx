@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { hashText, pickColor } from './hash';
+import { arcPath } from './geometry';
+import { hashText, nextHash, pickColor } from './hash';
 import { toDisplayUrl } from '../../lib/explorer/data/metadata';
 
 const CELLS = [
@@ -13,6 +14,14 @@ const CELLS = [
   '#12295f',
 ] as const;
 
+const BG_PALETTE = ['#0a1d45', '#0b2440', '#102a5c', '#0a3550'] as const;
+
+const SHADE = '#050d24';
+
+const ACCENTS = ['#7dd3fc', '#5eead4', '#a5b4fc'] as const;
+
+const SPECKLES = ['#e0f2fe', '#a5f3fc', '#c7d2fe', '#7dd3fc'] as const;
+
 type Props = {
   image?: string | undefined;
   label: string;
@@ -23,8 +32,23 @@ type Props = {
 
 type Cell = { key: number; x: number; y: number; fill: string };
 
-function matrixCells(seed: string): Cell[] {
+type Speckle = { key: number; x: number; y: number; r: number; fill: string };
+
+type AvatarArt = {
+  bg: string;
+  shadePath: string;
+  cells: Cell[];
+  accent: string;
+  orbit: { radius: number; start: number; sweep: number };
+  speckles: Speckle[];
+};
+
+function buildArt(seed: string): AvatarArt {
   let state = hashText(`${seed}#matrix`) || 1;
+  const bgPick = pickColor(BG_PALETTE, state);
+
+  state = bgPick.state;
+
   const paletteSize = 2 + (state % 2);
   const palette: string[] = [];
 
@@ -35,7 +59,7 @@ function matrixCells(seed: string): Cell[] {
     state = picked.state;
   }
 
-  const out: Cell[] = [];
+  const cells: Cell[] = [];
 
   for (let row = 0; row < 5; row++) {
     for (let col = 0; col < 3; col++) {
@@ -46,16 +70,108 @@ function matrixCells(seed: string): Cell[] {
       const xs = col === 2 ? [col] : [col, 4 - col];
 
       for (const x of xs)
-        out.push({ key: row * 5 + x, x: x * 10, y: row * 10, fill: picked.color });
+        cells.push({
+          key: row * 5 + x,
+          x: x * 10 + 0.7,
+          y: row * 10 + 0.7,
+          fill: picked.color,
+        });
     }
   }
 
-  return out;
+  state = nextHash(state);
+
+  const accent = ACCENTS[state % ACCENTS.length] ?? ACCENTS[0];
+
+  state = nextHash(state);
+
+  const orbit = {
+    radius: 20 + (state % 4),
+    start: state % 360,
+    sweep: 80 + (nextHash(state) % 170),
+  };
+
+  const speckles: Speckle[] = [];
+
+  for (let i = 0; i < 7; i++) {
+    const picked = pickColor(SPECKLES, state);
+
+    state = picked.state;
+
+    speckles.push({
+      key: i,
+      x: 5 + (state % 40),
+      y: 5 + (nextHash(state) % 40),
+      r: 0.6 + (state % 9) / 10,
+      fill: picked.color,
+    });
+
+    state = nextHash(state);
+  }
+
+  return {
+    bg: bgPick.color,
+    shadePath: state % 2 === 0 ? 'M0 50 L50 0 L50 50 Z' : 'M0 0 L50 0 L0 50 Z',
+    cells,
+    accent,
+    orbit,
+    speckles,
+  };
+}
+
+type PatternProps = {
+  art: AvatarArt;
+};
+
+function renderAvatarPattern({ art }: PatternProps) {
+  return (
+    <svg className="pattern" viewBox="0 0 50 50" aria-hidden="true">
+      <rect width="50" height="50" fill={art.bg} />
+      <path d={art.shadePath} fill={SHADE} />
+      {art.cells.map((cell) => (
+        <rect
+          key={cell.key}
+          x={cell.x}
+          y={cell.y}
+          width={8.6}
+          height={8.6}
+          rx={1.6}
+          fill={cell.fill}
+        />
+      ))}
+      <path
+        d={arcPath({
+          cx: 25,
+          cy: 25,
+          radius: art.orbit.radius,
+          start: art.orbit.start,
+          sweep: art.orbit.sweep,
+        })}
+        fill="none"
+        stroke={art.accent}
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+      {art.speckles.map((speckle) => (
+        <circle key={speckle.key} cx={speckle.x} cy={speckle.y} r={speckle.r} fill={speckle.fill} />
+      ))}
+      <rect
+        x="1.2"
+        y="1.2"
+        width="47.6"
+        height="47.6"
+        rx="9"
+        fill="none"
+        stroke={art.accent}
+        strokeWidth="1"
+      />
+    </svg>
+  );
 }
 
 export function AgentAvatar({ image, label, pending, seed, large }: Props) {
   const [failedSrc, setFailedSrc] = useState<string | undefined>(undefined);
-  const cells = useMemo(() => matrixCells(seed ?? label), [seed, label]);
+  const art = useMemo(() => buildArt(seed ?? label), [seed, label]);
   const src = toDisplayUrl(image);
   const showImage = Boolean(src) && src !== failedSrc;
 
@@ -81,11 +197,7 @@ export function AgentAvatar({ image, label, pending, seed, large }: Props) {
         />
       ) : (
         <>
-          <svg className="pattern" viewBox="0 0 50 50" aria-hidden="true">
-            {cells.map((cell) => (
-              <rect key={cell.key} x={cell.x} y={cell.y} width={10} height={10} fill={cell.fill} />
-            ))}
-          </svg>
+          {renderAvatarPattern({ art })}
           <span className="glyph">{label.trim().charAt(0).toUpperCase() || '#'}</span>
         </>
       )}

@@ -10,7 +10,6 @@ type Props = {
   headers: string[];
   slug: string;
   showNetworks: boolean;
-  indexed: boolean;
   page: number;
   pageSize: number;
   total: number | undefined;
@@ -18,12 +17,8 @@ type Props = {
   onRetry: () => void;
 };
 
-function emptyMessage(indexed: boolean, page: number): string {
-  if (!indexed) return 'No owners found in the newest agents.';
-
-  if (page > 0) return 'No owners on this page.';
-
-  return 'No owners found in the indexed agents.';
+function emptyMessage(page: number): string {
+  return page > 0 ? 'No owners on this page.' : 'No owners found in the indexed agents.';
 }
 
 export function OwnersResults({
@@ -33,7 +28,6 @@ export function OwnersResults({
   headers,
   slug,
   showNetworks,
-  indexed,
   page,
   pageSize,
   total,
@@ -43,7 +37,7 @@ export function OwnersResults({
   if (error) {
     return (
       <p className="notice">
-        Could not load agents: {error}{' '}
+        Could not load owners: {error}{' '}
         <button type="button" onClick={onRetry}>
           Retry
         </button>
@@ -62,7 +56,7 @@ export function OwnersResults({
   }
 
   const pager =
-    indexed && total !== undefined ? (
+    total !== undefined ? (
       <OwnersPager
         slug={slug}
         page={page}
@@ -76,7 +70,7 @@ export function OwnersResults({
   if (owners.length === 0) {
     return (
       <div className="table-zone">
-        <p className="state muted">{emptyMessage(indexed, page)}</p>
+        <p className="state muted">{emptyMessage(page)}</p>
         {pager}
       </div>
     );
