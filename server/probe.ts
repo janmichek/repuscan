@@ -1,4 +1,5 @@
-import { blockedUrl } from './urlGuard';
+import { blockedResolvedUrl, systemResolver, type HostResolver } from './dnsGuard';
+import { createTtlCache } from './cache';
 import type { ProbeResult } from '../shared/schemas';
 
 export type { ProbeResult };
@@ -8,7 +9,10 @@ const MAX_HOPS = 3;
 const MAX_URL_LENGTH = 2_048;
 const CACHE_TTL_MS = 5 * 60_000;
 
-const cache = new Map<string, { at: number; result: ProbeResult }>();
+/** Bounded so an attacker cannot mint one entry per unique URL. */
+const MAX_CACHE_ENTRIES = 500;
+
+const cache = createTtlCache<ProbeResult>(CACHE_TTL_MS, MAX_CACHE_ENTRIES, Date.now);
 
 function failure(error: ProbeResult['error'], finalUrl: string, checkedAt: number): ProbeResult {
   return {
@@ -86,7 +90,10 @@ async function readHop(current: URL, checkedAt: number): Promise<Hop> {
  * so a large or streaming service cannot tie up the worker. Redirects are
  * followed manually so every hop is checked by the same URL guard.
  */
-export async function probeUrl(raw: string): Promise<ProbeResult> {
+export async function probeUrl(
+  raw: string,
+  resolve: HostResolver = systemResolver
+): Promise<ProbeResult> {
   const checkedAt = Date.now();
   let current: URL;
 
@@ -98,19 +105,23 @@ export async function probeUrl(raw: string): Promise<ProbeResult> {
 
   if (current.href.length > MAX_URL_LENGTH) return failure('url-too-long', current.href, checkedAt);
 
-  const cached = cache.get(current.href);
+  const original = current.href;
+  const cached = cache.get(original);
 
-  if (cached && checkedAt - cached.at < CACHE_TTL_MS) return cached.result;
+  if (cached !== undefined) return cached;
 
   for (let hop = 0; hop < MAX_HOPS; hop++) {
-    if (blockedUrl(current, ['http:', 'https:'])) {
+    // Resolve every hop, not just the first: a redirect must not reach an
+    // internal address, and a public name may point into the private range.
+    if (await blockedResolvedUrl(current, resolve, ['http:', 'https:'])) {
       return failure('blocked-url', current.href, checkedAt);
     }
 
     const step = await readHop(current, checkedAt);
 
     if ('result' in step) {
-      cache.set(current.href, { at: checkedAt, result: step.result });
+      // Only cache successful terminal answers; failures stay uncached.
+      if (step.result.ok) cache.set(original, step.result);
 
       return step.result;
     }
