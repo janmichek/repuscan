@@ -1,7 +1,8 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useRouterState } from '@tanstack/react-router';
 import { Star } from 'lucide-react';
 import { BrandMark, Hint, SourceBadge, WalletMenu } from '../shared/ui';
 import { EnvSwitch } from '../features/env-switch';
+import { TopbarNav } from './TopbarNav';
 import { HeaderNetworkSwitch } from '../features/network-picker';
 import type { NetworkEnv, ResolvedSource } from '../shared/lib/explorer';
 
@@ -12,10 +13,9 @@ type Props = {
   starCount: number;
   resolved?: ResolvedSource | undefined;
   showSource: boolean;
+  showNetwork: boolean;
   onSwitch: (value: NetworkEnv) => void;
 };
-
-const activeProps = { className: 'router-link-active' };
 
 export function Topbar({
   activeSlug,
@@ -24,8 +24,15 @@ export function Topbar({
   starCount,
   resolved,
   showSource,
+  showNetwork,
   onSwitch,
 }: Props) {
+  const section = useRouterState({
+    select: (state) => state.location.pathname.split('/')[1] ?? '',
+  });
+
+  const activeProps = { className: 'router-link-active' };
+
   return (
     <header className="topbar">
       <Link
@@ -39,28 +46,9 @@ export function Topbar({
           repu<span>scan</span>
         </span>
       </Link>
-      <nav className="nav">
-        <Link to="/agents/$slug" params={{ slug: activeSlug }} activeProps={activeProps}>
-          Agents
-        </Link>
-        <Link to="/owners/$slug" params={{ slug: listSlug }} activeProps={activeProps}>
-          Owners
-        </Link>
-        <Link to="/reviewers/$slug" params={{ slug: listSlug }} activeProps={activeProps}>
-          Reviewers
-        </Link>
-        <Link to="/feedbacks/$slug" params={{ slug: listSlug }} activeProps={activeProps}>
-          Feedbacks
-        </Link>
-        <Link to="/network/$slug" params={{ slug: activeSlug }} activeProps={activeProps}>
-          Network health
-        </Link>
-        <Link to="/docs" activeProps={activeProps}>
-          Docs
-        </Link>
-      </nav>
+      <TopbarNav section={section} activeSlug={activeSlug} listSlug={listSlug} />
       <div className="topbar-right">
-        <HeaderNetworkSwitch slug={routeSlug} activeSlug={activeSlug} />
+        {showNetwork ? <HeaderNetworkSwitch slug={routeSlug} activeSlug={activeSlug} /> : null}
         <EnvSwitch onSwitch={onSwitch} />
         {showSource ? <SourceBadge resolved={resolved} /> : null}
         <Hint text="Starred agents, owners and reviewers" plain>
