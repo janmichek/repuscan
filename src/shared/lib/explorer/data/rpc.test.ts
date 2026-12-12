@@ -418,6 +418,83 @@ describe('listAgents feedback counts', () => {
     expect(asc.items.map((agent) => agent.tokenId)).toEqual([0n, 1n]);
   });
 
+  function throttledCounts() {
+    return {
+      async readContract({
+        functionName,
+        args,
+      }: {
+        functionName: string;
+        args: readonly unknown[];
+      }) {
+        if (functionName === 'balanceOf') return 2n;
+        if (functionName === 'ownerOf') {
+          const id = Number(args[0]);
+          if (id < 2) return OWNER;
+          throw new ContractFunctionRevertedError({ abi: identityAbi, functionName: 'ownerOf' });
+        }
+        if (functionName === 'tokenURI') return '';
+        if (functionName === 'getClients') throw new Error('rate limited');
+        throw new Error(`unexpected ${functionName}`);
+      },
+    } as unknown as PublicClient;
+  }
+
+  it('keeps the default list when the count read fails', async () => {
+    const source = createRpcSource(chain, throttledCounts());
+    const page = await source.listAgents({ page: 0, pageSize: 2 });
+    expect(page.items.map((agent) => agent.tokenId)).toEqual([1n, 0n]);
+    expect(page.items.map((agent) => agent.totalFeedback)).toEqual([undefined, undefined]);
+  });
+
+  it('keeps an owner page when the count read fails', async () => {
+    const source = createRpcSource(chain, throttledCounts());
+    const page = await source.listAgents({ page: 0, pageSize: 2, owner: OWNER });
+    expect(page.items.map((agent) => agent.tokenId)).toEqual([1n, 0n]);
+    expect(page.items.map((agent) => agent.totalFeedback)).toEqual([undefined, undefined]);
+  });
+
+  function revertingToken() {
+    return {
+      async readContract({
+        functionName,
+        args,
+      }: {
+        functionName: string;
+        args: readonly unknown[];
+      }) {
+        if (functionName === 'ownerOf') {
+          const id = Number(args[0]);
+          if (id < 3) return OWNER;
+          throw new ContractFunctionRevertedError({ abi: identityAbi, functionName: 'ownerOf' });
+        }
+        if (functionName === 'tokenURI') return '';
+        if (functionName === 'getClients') {
+          if (Number(args[0]) === 1)
+            throw new ContractFunctionRevertedError({
+              abi: reputationAbi,
+              functionName: 'getClients',
+            });
+          return [];
+        }
+        throw new Error(`unexpected ${functionName}`);
+      },
+    } as unknown as PublicClient;
+  }
+
+  it('pages a feedback sort by the registry count when a token reverts', async () => {
+    const source = createRpcSource(chain, revertingToken());
+    const first = await source.listAgents({ page: 0, pageSize: 2, sort: 'feedback' });
+    expect(first.items.map((agent) => agent.tokenId)).toEqual([2n, 0n]);
+    expect(first.total).toBe(3);
+    expect(first.hasMore).toBe(true);
+
+    const last = await source.listAgents({ page: 1, pageSize: 2, sort: 'feedback' });
+    expect(last.items).toEqual([]);
+    expect(last.total).toBe(3);
+    expect(last.hasMore).toBe(false);
+  });
+
   it('sorts registration order both ways over RPC', async () => {
     const source = createRpcSource(chain, registry());
     const desc = await source.listAgents({
