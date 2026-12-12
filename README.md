@@ -48,9 +48,9 @@ never signs a transaction.
 
 ## Networks
 
-[`shared/chains.ts`](shared/chains.ts) mirrors 8004scan's EVM catalog: 29 mainnets and 6 testnets,
+[`shared/chains.ts`](shared/chains.ts) is the catalog: 8 mainnets and 4 testnets,
 each with a real chain logo in `public/chains/`, RPC endpoints and a contract-deployment start block.
-The indexer reads every EVM mainnet unless `INDEXER_CHAINS` limits it. Solana is outside the EVM
+The indexer reads every EVM network in the catalog unless `INDEXER_CHAINS` limits it. Solana is outside the EVM
 indexer and is intentionally absent from the picker.
 
 ## API
@@ -91,7 +91,8 @@ bun run verify:erc8004    # probe live topic0 hashes on Base and Sepolia
 
 Environment: `DATABASE_URL`, optional `INDEXER_CHAINS` / `INDEXER_PRIMARY_CHAINS`,
 `INDEXER_POLL_MS` (default `5000`), `INDEXER_CHAIN_CONCURRENCY` (default `12`),
-`INDEXER_MAX_CHUNKS` (default `200`), `INDEXER_SKIP_DERIVED`, and
+`INDEXER_MAX_CHUNKS` (default `200`), `INDEXER_SKIP_DERIVED`, `INDEXER_DB_POOL`
+(worker pool size, default `5`), and
 `INDEXER_RPC_URL_<chainId>` overrides. Compose runs a tip indexer plus an
 `indexer-backfill` worker with disjoint chain sets.
 
