@@ -191,11 +191,17 @@ async function withCounts(
   chain: ChainInfo
 ): Promise<AgentSummary[]> {
   if (agents.length === 0) return agents;
-  const scores = await getScores(
-    client,
-    chain,
-    agents.map((agent) => agent.tokenId)
-  );
+  let scores: Map<bigint, ReputationSummary>;
+  try {
+    scores = await getScores(
+      client,
+      chain,
+      agents.map((agent) => agent.tokenId)
+    );
+  } catch {
+    // Counts are best-effort: a throttled or failed count read must not hide the list.
+    return agents;
+  }
   return agents.map((agent) => {
     const summary = scores.get(agent.tokenId);
     return summary ? { ...agent, totalFeedback: summary.count } : agent;
@@ -366,7 +372,12 @@ export function createRpcSource(
 
   // Resolved ranking of every registry token by feedback count, newest id first on ties.
   // A live sort by feedback has to read the counts once; the page then slices this list.
-  let feedbackRank: { at: number; rows: Promise<{ tokenId: bigint; count: number }[]> } | undefined;
+  let feedbackRank:
+    | {
+        at: number;
+        result: Promise<{ rows: { tokenId: bigint; count: number }[]; total: number }>;
+      }
+    | undefined;
   const FEEDBACK_SCAN_CHUNK = 100;
   const FEEDBACK_SCAN_PAUSE_MS = 300;
   const FEEDBACK_SCAN_FAST_PAUSE_MS = 100;
@@ -392,34 +403,40 @@ export function createRpcSource(
     throw lastError;
   }
 
-  function feedbackRanking(): Promise<{ tokenId: bigint; count: number }[]> {
+  function feedbackRanking(): Promise<{
+    rows: { tokenId: bigint; count: number }[];
+    total: number;
+  }> {
     if (feedbackRank && Date.now() - feedbackRank.at < FEEDBACK_RANK_TTL_MS) {
-      return feedbackRank.rows;
+      return feedbackRank.result;
     }
 
-    const rows = (async () => {
-      const count = Number(await agentCount());
+    const result = (async () => {
+      const total = Number(await agentCount());
       const ranked: { tokenId: bigint; count: number }[] = [];
       const pause = chain.scanRpcUrl ? FEEDBACK_SCAN_FAST_PAUSE_MS : FEEDBACK_SCAN_PAUSE_MS;
 
-      for (let start = 0; start < count; start += FEEDBACK_SCAN_CHUNK) {
-        const size = Math.min(FEEDBACK_SCAN_CHUNK, count - start);
+      for (let start = 0; start < total; start += FEEDBACK_SCAN_CHUNK) {
+        const size = Math.min(FEEDBACK_SCAN_CHUNK, total - start);
         const ids = Array.from({ length: size }, (_, index) => BigInt(start + index));
         const scores = await scoresOf(ids);
         scores.forEach((score, tokenId) => ranked.push({ tokenId, count: score.count }));
-        if (start + size < count) await sleep(pause);
+        if (start + size < total) await sleep(pause);
       }
 
-      return ranked.sort((left, right) => right.count - left.count || compareTokenIds(right, left));
+      const rows = ranked.sort(
+        (left, right) => right.count - left.count || compareTokenIds(right, left)
+      );
+      return { rows, total };
     })();
 
-    const entry = { at: Date.now(), rows };
+    const entry = { at: Date.now(), result };
     feedbackRank = entry;
-    rows.catch(() => {
+    result.catch(() => {
       if (feedbackRank === entry) feedbackRank = undefined;
     });
 
-    return rows;
+    return result;
   }
 
   function compareTokenIds(left: { tokenId: bigint }, right: { tokenId: bigint }): number {
@@ -433,7 +450,7 @@ export function createRpcSource(
     pageSize: number,
     order: 'asc' | 'desc' | undefined
   ): Promise<Page<AgentSummary>> {
-    const ranked = await feedbackRanking();
+    const { rows: ranked, total } = await feedbackRanking();
     const ordered =
       order === 'asc'
         ? [...ranked].sort(
@@ -450,8 +467,9 @@ export function createRpcSource(
 
     return {
       items,
-      total: ordered.length,
-      hasMore: start + pageSize < ordered.length,
+      // The ranking drops ids whose reads reverted; paging still follows the registry.
+      total,
+      hasMore: start + pageSize < total,
     };
   }
 

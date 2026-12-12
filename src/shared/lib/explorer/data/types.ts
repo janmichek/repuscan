@@ -95,7 +95,7 @@ export type AgentDetail = AgentSummary & {
   feedbackSince?: number;
 };
 
-type Page<T> = { items: T[]; total?: number; hasMore: boolean };
+export type Page<T> = { items: T[]; total?: number; hasMore: boolean };
 
 export type ListOptions = {
   page: number;
