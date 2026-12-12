@@ -14,16 +14,30 @@ export const REVIEWER_COLUMNS: SortColumn<ReviewerSummary>[] = [
   { key: 'flags', value: (reviewer) => reviewer.labels.length, numeric: true },
 ];
 
-export function reviewerFacts(
-  reviewers: ReviewerSummary[],
-  rowCount: number,
-  total: number | undefined
-): PageFact[] {
+type FactsInput = {
+  reviewers: ReviewerSummary[];
+  rowCount: number;
+  total: number | undefined;
+  knownReviewers: number | undefined;
+  sampled: boolean;
+};
+
+export function reviewerFacts({
+  reviewers,
+  rowCount,
+  total,
+  knownReviewers,
+  sampled,
+}: FactsInput): PageFact[] {
   const flagged = reviewers.filter((reviewer) => reviewer.labels.length).length;
+  const known = sampled ? (knownReviewers ?? reviewers.length) : (total ?? reviewers.length);
 
   const facts: PageFact[] = [
-    { value: (total ?? reviewers.length).toLocaleString(), label: 'reviewers' },
-    { value: rowCount.toLocaleString(), label: 'feedback rows' },
+    { value: known.toLocaleString(), label: sampled ? 'reviewers in sample' : 'reviewers' },
+    {
+      value: rowCount.toLocaleString(),
+      label: sampled ? 'feedback rows loaded' : 'feedback rows',
+    },
   ];
 
   if (flagged)

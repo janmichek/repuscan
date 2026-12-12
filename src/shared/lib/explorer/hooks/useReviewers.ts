@@ -2,8 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import { fetchReviewers, type ReviewerListQuery } from '../../../api';
 import { reviewerDirectory } from '../data/directory';
+import { scopeIndexState } from '../data/freshness';
 import type { ReviewerSummary } from '../data/reviewerProfile';
-import { scopeIsFresh, useFeedRows } from './useFeedRows';
+import { useFeedRows } from './useFeedRows';
 import { useNetworksStatus } from './useNetworksStatus';
 import type { Scope } from './useScope';
 
@@ -30,6 +31,14 @@ type ReviewerDirectory = {
   total?: number | undefined;
   /** Feedback rows in scope. */
   reviews: number;
+  /** Reviewers in the loaded window; only set when the index cannot serve. */
+  knownReviewers?: number | undefined;
+  /** True when the rows are a bounded live window rather than the index. */
+  sampled: boolean;
+  /** True when the index served the page but is past its freshness policy. */
+  stale: boolean;
+  /** Seconds since the least recently synced indexed chain. */
+  staleSeconds: number;
   hasMore: boolean;
   loaded: boolean;
   loading: boolean;
@@ -67,6 +76,10 @@ function useLiveDirectory(
     items: pageOf(derived, page, pageSize),
     total: undefined,
     reviews: live.rows.length,
+    knownReviewers: derived.length,
+    sampled: true,
+    stale: false,
+    staleSeconds: 0,
     hasMore: start + pageSize < derived.length || hasMore,
     loaded: live.loaded,
     loading: live.loading,
@@ -82,10 +95,13 @@ function useLiveDirectory(
  */
 export function useReviewers(scope: Scope, page: number, pageSize = 25): ReviewerDirectory {
   const status = useNetworksStatus();
-  const indexed = scopeIsFresh(scope, status.data);
+  const index = scopeIndexState(
+    scope.chains.map((chain) => chain.chainId),
+    status.data
+  );
   const query = useQuery({
     queryKey: ['reviewers', 'indexed', scope.key, page, pageSize],
-    enabled: status.isFetched && indexed,
+    enabled: status.isFetched && index.available,
     queryFn: async () => {
       try {
         return await fetchReviewers(reviewerQuery(scope, page, pageSize));
@@ -94,7 +110,8 @@ export function useReviewers(scope: Scope, page: number, pageSize = 25): Reviewe
       }
     },
   });
-  const needLive = !indexed || (!query.isFetching && query.data == null);
+  const needLive =
+    status.isFetched && (!index.available || (!query.isFetching && query.data == null));
   const live = useLiveDirectory(scope, page, pageSize, needLive);
 
   if (query.data) {
@@ -102,6 +119,9 @@ export function useReviewers(scope: Scope, page: number, pageSize = 25): Reviewe
       items: query.data.items,
       total: query.data.total,
       reviews: query.data.reviews,
+      sampled: false,
+      stale: !index.fresh,
+      staleSeconds: index.staleSeconds,
       hasMore: query.data.hasMore,
       loaded: true,
       loading: query.isFetching,
@@ -113,11 +133,14 @@ export function useReviewers(scope: Scope, page: number, pageSize = 25): Reviewe
     };
   }
 
-  if (indexed && (query.isFetching || !status.isFetched)) {
+  if (index.available && (query.isFetching || !status.isFetched)) {
     return {
       items: [],
       total: undefined,
       reviews: 0,
+      sampled: false,
+      stale: false,
+      staleSeconds: 0,
       hasMore: false,
       loaded: false,
       loading: true,
