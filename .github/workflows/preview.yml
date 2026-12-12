@@ -12,7 +12,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  MAIN_URL: https://dev-template-2026.vercel.app
+  # Production alias of the Vercel project bound to this repo.
+  MAIN_URL: https://8004rep.vercel.app
 
 jobs:
   videos:
