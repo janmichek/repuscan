@@ -2162,6 +2162,9 @@
   {:from :shared.ui.explorer.reputation.ReviewerElsewhereCell,
    :to :shared.lib.explorer.data.reviewerInsights,
    :kind :dependency}
+  {:from :shared.lib.explorer.hooks.useReviewers,
+   :to :shared.lib.explorer.data.freshness,
+   :kind :dependency}
   {:from :shared.lib.explorer.hooks.useFeedRows,
    :to :shared.lib.explorer.data.types,
    :kind :dependency}
@@ -3647,7 +3650,8 @@
    :ops
    [{:name "INDEX_FRESH_SECONDS", :text "INDEX_FRESH_SECONDS"}
     {:name "INDEX_MAX_LAG_BLOCKS", :text "INDEX_MAX_LAG_BLOCKS"}
-    {:name "isChainIndexedFresh", :text "isChainIndexedFresh"}],
+    {:name "isChainIndexedFresh", :text "isChainIndexedFresh"}
+    {:name "scopeIndexState", :text "scopeIndexState"}],
    :level 0,
    :lang :typescript,
    :id :shared.lib.explorer.data.freshness}
@@ -3924,9 +3928,7 @@
   {:ns "repuscan.shared.lib.explorer.hooks.useFeedRows",
    :name "UseFeedRows",
    :file "src/shared/lib/explorer/hooks/useFeedRows.ts",
-   :ops
-   [{:name "scopeIsFresh", :text "scopeIsFresh"}
-    {:name "useFeedRows", :text "useFeedRows"}],
+   :ops [{:name "useFeedRows", :text "useFeedRows"}],
    :level 0,
    :lang :typescript,
    :id :shared.lib.explorer.hooks.useFeedRows}
