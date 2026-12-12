@@ -31,6 +31,11 @@ type ScopeIndexState = {
  * Whether a list page can read the owned index for this scope. The index can
  * still serve a browse page when a chain is stale: the page labels the age
  * instead of silently swapping in a bounded live window.
+ *
+ * Availability is deliberately `lastIndexedBlock` alone, not `indexed`: a chain
+ * whose cursor is idle or in error still holds the rows it did index, and the
+ * browse page would rather show them with an age notice than drop to live.
+ * Lag and sync status only decide `fresh`, which gates score-bearing views.
  */
 export function scopeIndexState(
   chainIds: number[],

@@ -39,6 +39,10 @@ type ReviewerDirectory = {
   stale: boolean;
   /** Seconds since the least recently synced indexed chain. */
   staleSeconds: number;
+  /** Why the index request failed while the index itself was available. */
+  indexError?: string | undefined;
+  /** Re-asks the index, so a failed request is not reported as an absent index. */
+  retryIndex: () => Promise<void>;
   hasMore: boolean;
   loaded: boolean;
   loading: boolean;
@@ -59,7 +63,7 @@ function useLiveDirectory(
   page: number,
   pageSize: number,
   enabled: boolean
-): ReviewerDirectory {
+): Omit<ReviewerDirectory, 'retryIndex'> {
   const live = useFeedRows(scope, { minRows: 250, maxSteps: 12 }, { useIndex: false, enabled });
   const derived = useMemo(() => reviewerDirectory(live.rows), [live.rows]);
   const start = page * pageSize;
@@ -102,19 +106,22 @@ export function useReviewers(scope: Scope, page: number, pageSize = 25): Reviewe
   const query = useQuery({
     queryKey: ['reviewers', 'indexed', scope.key, page, pageSize],
     enabled: status.isFetched && index.available,
-    queryFn: async () => {
-      try {
-        return await fetchReviewers(reviewerQuery(scope, page, pageSize));
-      } catch {
-        return null;
-      }
-    },
+    queryFn: () => fetchReviewers(reviewerQuery(scope, page, pageSize)),
   });
+  const refetchIndex = async () => {
+    await query.refetch();
+  };
+  const indexError = query.isError
+    ? query.error instanceof Error
+      ? query.error.message
+      : 'the request failed'
+    : undefined;
   const needLive =
-    status.isFetched && (!index.available || (!query.isFetching && query.data == null));
+    status.isFetched &&
+    (!index.available || indexError !== undefined || (!query.isFetching && query.data == null));
   const live = useLiveDirectory(scope, page, pageSize, needLive);
 
-  if (query.data) {
+  if (index.available && query.data) {
     return {
       items: query.data.items,
       total: query.data.total,
@@ -127,13 +134,12 @@ export function useReviewers(scope: Scope, page: number, pageSize = 25): Reviewe
       loading: query.isFetching,
       error: undefined,
       failed: [],
-      load: async () => {
-        await query.refetch();
-      },
+      load: refetchIndex,
+      retryIndex: refetchIndex,
     };
   }
 
-  if (index.available && (query.isFetching || !status.isFetched)) {
+  if (index.available && indexError === undefined && (query.isFetching || !status.isFetched)) {
     return {
       items: [],
       total: undefined,
@@ -146,11 +152,10 @@ export function useReviewers(scope: Scope, page: number, pageSize = 25): Reviewe
       loading: true,
       error: undefined,
       failed: [],
-      load: async () => {
-        await query.refetch();
-      },
+      load: refetchIndex,
+      retryIndex: refetchIndex,
     };
   }
 
-  return live;
+  return { ...live, indexError, retryIndex: refetchIndex };
 }

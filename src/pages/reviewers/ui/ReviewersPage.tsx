@@ -70,7 +70,9 @@ export function ReviewersPage() {
         sampled={directory.sampled}
         stale={directory.stale}
         staleSeconds={directory.staleSeconds}
+        indexError={directory.indexError}
         onRetry={() => void directory.load()}
+        onRetryIndex={() => void directory.retryIndex()}
       />
 
       {!directory.error && directory.loaded ? (
