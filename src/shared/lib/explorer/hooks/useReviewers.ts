@@ -129,6 +129,7 @@ export function useReviewers(scope: Scope, page: number, pageSize = 25): Reviewe
       sampled: false,
       stale: !index.fresh,
       staleSeconds: index.staleSeconds,
+      indexError,
       hasMore: query.data.hasMore,
       loaded: true,
       loading: query.isFetching,

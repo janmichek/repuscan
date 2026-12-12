@@ -59,8 +59,8 @@ test('pages the reviewer directory through the API', async ({ page }) => {
   await page.goto('/reviewers/base');
 
   await expect(page.getByRole('cell', { name: /0x1111/ })).toBeVisible();
-  await expect(page.getByText('60 reviewers')).toBeVisible();
-  await expect(page.getByText('900 feedback rows')).toBeVisible();
+  await expect(page.getByText(/^60 reviewers$/)).toBeVisible();
+  await expect(page.getByText(/^900 feedback rows$/)).toBeVisible();
   await expect(page.getByText('Load older feedback')).toHaveCount(0);
   await expect(page.getByRole('button', { name: '2' })).toBeVisible();
   await expect(page.getByText('1–25 of 60')).toBeVisible();
@@ -103,8 +103,8 @@ test('keeps using a stale index and labels its age', async ({ page }) => {
   await page.goto('/reviewers/base');
 
   await expect(page.getByRole('cell', { name: /0x1111/ })).toBeVisible();
-  await expect(page.getByText('37,844 reviewers')).toBeVisible();
-  await expect(page.getByText('80,410 feedback rows')).toBeVisible();
+  await expect(page.getByText(/^37,844 reviewers$/)).toBeVisible();
+  await expect(page.getByText(/^80,410 feedback rows$/)).toBeVisible();
   await expect(page.getByText(/The index last synced 1h ago/)).toBeVisible();
   expect(requests).toHaveLength(1);
 });

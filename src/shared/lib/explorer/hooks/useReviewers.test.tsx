@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { CHAINS } from '../chains';
@@ -80,5 +80,46 @@ describe('useReviewers', () => {
     expect(
       spy.mock.calls.some(([request]) => new URL(request.url).pathname === '/api/reviewers')
     ).toBe(false);
+  });
+
+  it('keeps the last index page when a refetch fails', async () => {
+    let failing = false;
+
+    stub({
+      'GET /api/networks': () => Response.json([network()]),
+      'GET /api/reviewers': () =>
+        failing
+          ? Response.json({ error: 'Reviewers are unavailable' }, { status: 503 })
+          : Response.json({
+              items: [
+                {
+                  address: '0x1111111111111111111111111111111111111111',
+                  reviews: 34_893,
+                  agents: 12,
+                  ratingAverage: 4.5,
+                  chainIds: [chain.chainId],
+                  flags: [],
+                },
+              ],
+              total: 37_844,
+              reviews: 80_410,
+              hasMore: false,
+            }),
+    });
+
+    const { result } = renderHook(() => useReviewers(scope, 0), { wrapper });
+
+    await waitFor(() => expect(result.current.total).toBe(37_844));
+
+    failing = true;
+    await act(async () => {
+      void result.current.retryIndex();
+    });
+    await waitFor(() => expect(result.current.indexError).toBeDefined());
+
+    expect(result.current.total).toBe(37_844);
+    expect(result.current.items).toHaveLength(1);
+    expect(result.current.sampled).toBe(false);
+    expect(result.current.indexError).toContain('503');
   });
 });
