@@ -25,7 +25,13 @@ export function ReviewersPage() {
   const rows = useSort(directory.items, REVIEWER_COLUMNS);
 
   const facts = directory.loaded
-    ? reviewerFacts(directory.items, directory.reviews, directory.total)
+    ? reviewerFacts({
+        reviewers: directory.items,
+        rowCount: directory.reviews,
+        total: directory.total,
+        knownReviewers: directory.knownReviewers,
+        sampled: directory.sampled,
+      })
     : [];
 
   const headers = scope.all
@@ -61,7 +67,12 @@ export function ReviewersPage() {
         loaded={directory.loaded}
         error={directory.error}
         headers={headers}
+        sampled={directory.sampled}
+        stale={directory.stale}
+        staleSeconds={directory.staleSeconds}
+        indexError={directory.indexError}
         onRetry={() => void directory.load()}
+        onRetryIndex={() => void directory.retryIndex()}
       />
 
       {!directory.error && directory.loaded ? (

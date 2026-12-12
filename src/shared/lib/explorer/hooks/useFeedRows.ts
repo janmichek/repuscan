@@ -21,7 +21,7 @@ function feedbackQuery(scope: Scope): FeedbackListQuery {
   return params;
 }
 
-export function scopeIsFresh(scope: Scope, networks: Network[] | undefined): boolean {
+function scopeIsFresh(scope: Scope, networks: Network[] | undefined): boolean {
   if (!networks || scope.chains.length === 0) return false;
 
   const count = scope.chains.filter((chain) =>
