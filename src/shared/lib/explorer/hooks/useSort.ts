@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 
-export type SortPrimitive = string | number | bigint | null | undefined;
+type SortPrimitive = string | number | bigint | null | undefined;
 export type SortDir = 'asc' | 'desc';
 
 /** One sortable column: a label key and how to read the value from a row. */

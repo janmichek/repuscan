@@ -2,7 +2,7 @@ import { catalogChainsOfEnv } from '../../shared/chains';
 import type { AgentsQuery } from '../../shared/schemas';
 import type { QueryParam } from './client';
 
-export type IdPair = { chainId: number; tokenId: string };
+type IdPair = { chainId: number; tokenId: string };
 
 /** Parses `chainId:tokenId` pairs; malformed entries are ignored. */
 export function parseIds(raw: string | undefined): IdPair[] {
@@ -17,7 +17,7 @@ export function parseIds(raw: string | undefined): IdPair[] {
   });
 }
 
-export type Where = { clauses: string[]; params: QueryParam[] };
+type Where = { clauses: string[]; params: QueryParam[] };
 
 /** `%` and `_` are wildcards in ILIKE; a literal search must escape them. */
 function escapeLike(value: string): string {

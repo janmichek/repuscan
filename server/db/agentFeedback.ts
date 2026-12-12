@@ -52,7 +52,7 @@ export function responseInputs(rows: readonly ResponseRow[]): Map<string, Feedba
 }
 
 /** The exact bytes the content hash covers: inputs, not derived scores. */
-export type HashInputArgs = {
+type HashInputArgs = {
   chainId: number;
   tokenId: string;
   feedback: readonly FeedbackInput[];

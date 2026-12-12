@@ -6,13 +6,7 @@ import {
   type TagScale,
 } from '../../shared/reputation';
 
-export type {
-  ScorableAgent,
-  ScoreFeedbackRow,
-  ScorerOptions,
-  ScorerResult,
-  ScorerStore,
-} from './scorerTypes';
+export type { ScorableAgent, ScoreFeedbackRow, ScorerStore } from './scorerTypes';
 
 import { loadFeedback } from './scorerLoad';
 import type {

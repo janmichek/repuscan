@@ -4,7 +4,7 @@ export const PAD = { top: 10, right: 8, bottom: 22, left: 30 };
 const GAP = 2;
 const MAX_BAR = 24;
 
-export type Part = { key: string; x: number; y: number; h: number; top: boolean };
+type Part = { key: string; x: number; y: number; h: number; top: boolean };
 
 export type Bar = { parts: Part[] };
 

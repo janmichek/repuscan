@@ -1,6 +1,6 @@
 import type { Feedback } from './types';
 
-export type ScoreOptions = {
+type ScoreOptions = {
   /** Prior mean for the Bayesian score. Default 0. */
   mu0?: number;
   /** Prior weight (pseudo-count) for the Bayesian score. Default 5. */
@@ -23,11 +23,11 @@ export type WeightReason =
   | 'hyperactive';
 
 /** w = dup · burst · trust for rows that are neither revoked nor self. */
-export type WeightFactors = { dup: number; burst: number; trust: number };
+type WeightFactors = { dup: number; burst: number; trust: number };
 
-export type TagScore = { tag: string; count: number; average: number };
+type TagScore = { tag: string; count: number; average: number };
 
-export type ScoreSet = {
+type ScoreSet = {
   n: number;
   nValid: number;
   distinctClients: number;

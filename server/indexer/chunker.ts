@@ -65,7 +65,7 @@ export function backoffMs(attempt: number, random: () => number = Math.random): 
   return Math.round(capped * (0.5 + random() * 0.5));
 }
 
-export type RpcFailure = {
+type RpcFailure = {
   kind: 'range' | 'transient' | 'fatal';
   message: string;
   status?: number;

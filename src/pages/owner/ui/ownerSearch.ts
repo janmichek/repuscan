@@ -2,7 +2,7 @@ export type OwnerSort = 'created' | 'id';
 
 export type OwnerOrder = 'asc' | 'desc';
 
-export type OwnerSearch = {
+type OwnerSearch = {
   page?: number;
   sort?: string;
   order?: OwnerOrder;

@@ -1,6 +1,6 @@
 import type { Hex } from 'viem';
 
-export type CursorStatus = 'idle' | 'syncing' | 'ok' | 'error';
+type CursorStatus = 'idle' | 'syncing' | 'ok' | 'error';
 
 export type Cursor = {
   chainId: number;

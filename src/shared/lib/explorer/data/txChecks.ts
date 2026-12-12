@@ -41,7 +41,7 @@ export type Check = {
   rule: string;
 };
 
-export type CheckGroupId = 'tx' | 'file' | 'payment' | 'reviewer' | 'agent';
+type CheckGroupId = 'tx' | 'file' | 'payment' | 'reviewer' | 'agent';
 
 export type CheckGroup = { id: CheckGroupId; title: string; checks: Check[] };
 
@@ -91,7 +91,7 @@ export type FileFacts = {
   error?: string | undefined;
 };
 
-export type PaymentProof = {
+type PaymentProof = {
   fromAddress?: string;
   toAddress?: string;
   chainId?: number;

@@ -86,7 +86,7 @@ export type ReviewerStats = {
 
 export type RiskLevel = 'high' | 'warn' | 'info';
 
-export type RiskSignal = { level: RiskLevel; code: string; text: string };
+type RiskSignal = { level: RiskLevel; code: string; text: string };
 
 export type FeedbackStats = {
   /** Parallel to the input rows. */
@@ -100,7 +100,7 @@ export type FeedbackStats = {
   coverage: { total: number; dated: number; withTx: number; withUri: number; withEndpoint: number };
 };
 
-export type StatsContext = {
+type StatsContext = {
   owner?: Address | null;
   agentWallet?: Address | null;
   /** Endpoints the registration file advertises; undefined = file not known. */

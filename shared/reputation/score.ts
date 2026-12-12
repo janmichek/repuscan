@@ -22,7 +22,7 @@ export const DEFAULT_SCORE_PARAMS = {
   target: FAKE_TARGET,
 } as const;
 
-export type FilteredScoreOptions = {
+type FilteredScoreOptions = {
   alpha0?: number;
   mu0?: number;
   target?: number;

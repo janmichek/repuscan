@@ -4,7 +4,7 @@ import type { ChainRpc, Cursor, IndexerStore } from './types';
 /** How far back a hash mismatch rewinds; deep enough for every supported L1 finality. */
 const REORG_DEPTH = 64n;
 
-export type ReorgResult = { fromBlock: bigint; hash: string | null; rewound: boolean };
+type ReorgResult = { fromBlock: bigint; hash: string | null; rewound: boolean };
 
 export function startCursor(chain: ChainRecord, stored: Cursor | null): Cursor {
   if (stored) return stored;

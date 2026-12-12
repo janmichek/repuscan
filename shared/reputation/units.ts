@@ -14,7 +14,6 @@ export {
   UNIT_WINDOW_DAYS,
   type KindCounts,
   type RatingLayer,
-  type RatingLayerOptions,
   type WalletRating,
 } from './unitsTypes';
 

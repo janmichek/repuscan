@@ -15,7 +15,7 @@ import { cachedBlock, createBlockCache, type BlockCache } from './blocks';
 import { decodeLogs } from './decodeLogs';
 import type { ChainRpc, IndexerStore, RawLog } from './types';
 
-export type SyncOptions = {
+type SyncOptions = {
   chain: ChainRecord;
   rpc: ChainRpc;
   store: IndexerStore;
@@ -28,7 +28,7 @@ export type SyncOptions = {
   log?: (message: string) => void;
 };
 
-export type SyncResult = {
+type SyncResult = {
   head: bigint;
   safeHead: bigint;
   indexedTo: bigint;

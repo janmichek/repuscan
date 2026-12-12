@@ -263,14 +263,14 @@ export function resolveFeedbackText(uri: string | null | undefined): Promise<str
 }
 
 /** One field of a registration file and whether it is usable. */
-export type RegistrationCheck = {
+type RegistrationCheck = {
   id: 'name' | 'description' | 'services' | 'version';
   label: string;
   ok: boolean;
   detail: string;
 };
 
-export type RegistrationCompleteness = {
+type RegistrationCompleteness = {
   passed: number;
   total: number;
   checks: RegistrationCheck[];

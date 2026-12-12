@@ -1,7 +1,7 @@
 import { catalogChainsOfEnv } from '../../shared/chains';
 import type { QueryParam } from './client';
 
-export type ChainScopeQuery = {
+type ChainScopeQuery = {
   env?: 'mainnet' | 'testnet' | undefined;
   chain?: number | undefined;
 };

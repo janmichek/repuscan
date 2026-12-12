@@ -1,13 +1,7 @@
 import { z } from 'zod';
 
 /** The canonical JSON data model: what a verifier can re-hash without ambiguity. */
-export type JsonValue =
-  | string
-  | number
-  | boolean
-  | null
-  | JsonValue[]
-  | { [key: string]: JsonValue };
+type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 
 const JSON_OBJECT = z.record(z.string(), z.json());
 
@@ -44,7 +38,7 @@ export async function sha256Hex(input: string): Promise<string> {
 }
 
 /** The hash block written into the downloaded inputs file. */
-export type ContentHash = {
+type ContentHash = {
   algorithm: 'sha256';
   value: string;
   /** What a verifier must hash to reproduce `value`. */

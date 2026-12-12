@@ -1,4 +1,4 @@
-export type SortHeaderColumn = {
+type SortHeaderColumn = {
   key: string;
   label: string;
   numeric?: boolean;

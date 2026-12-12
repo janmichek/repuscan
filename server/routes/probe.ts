@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import type { ProbeResult } from '../probe';
 
-export type ProbeHandler = (raw: string) => Promise<ProbeResult>;
+type ProbeHandler = (raw: string) => Promise<ProbeResult>;
 
 /** 400 only for a request that cannot be attempted; upstream outcomes are 200 with `ok: false`. */
 export function statusOf(result: ProbeResult): 200 | 400 {

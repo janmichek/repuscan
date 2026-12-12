@@ -31,9 +31,9 @@ export const registrationSchema = z
   })
   .loose();
 
-export type RegistrationJson = z.infer<typeof registrationSchema>;
+type RegistrationJson = z.infer<typeof registrationSchema>;
 
-export type RegistrationService = { name: string; endpoint: string; version?: string };
+type RegistrationService = { name: string; endpoint: string; version?: string };
 
 export type ParsedRegistration = {
   name?: string;

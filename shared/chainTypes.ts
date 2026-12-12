@@ -1,5 +1,5 @@
 /** Address literal that survives the shared ↔ server boundary. */
-export type EvmAddress = `0x${string}`;
+type EvmAddress = `0x${string}`;
 
 export type ChainColor = 'gray' | 'orange' | 'iris' | 'blue' | 'teal';
 

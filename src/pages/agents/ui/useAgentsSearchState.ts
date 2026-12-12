@@ -1,9 +1,9 @@
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { buildAgentsSearch } from './agentsSearch';
 
-export type AgentSort = 'registered' | 'score' | 'feedback';
+type AgentSort = 'registered' | 'score' | 'feedback';
 
-export type AgentOrder = 'asc' | 'desc';
+type AgentOrder = 'asc' | 'desc';
 
 const PAGE_SIZES = [10, 25, 50, 100] as const;
 

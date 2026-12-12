@@ -425,7 +425,7 @@ async function loadReviewer(
   };
 }
 
-export type TxDetailQuery = {
+type TxDetailQuery = {
   chain: ChainInfo;
   /** Contract and transaction reads on `chain`. */
   client: PublicClient;
