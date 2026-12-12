@@ -141,6 +141,9 @@
    :kind :dependency}
   {:from :shared.ui, :to :shared.ui.StarButton, :kind :dependency}
   {:from :pages.network.ui.NetworkSuspects, :to :shared.lib.explorer, :kind :dependency}
+  {:from :shared.ui.explorer.TileBox,
+   :to :shared.ui.explorer.ScoreRing,
+   :kind :dependency}
   {:from :shared.lib.explorer.data.txChecks,
    :to :shared.lib.explorer.data.feedbackStats,
    :kind :dependency}
@@ -606,6 +609,7 @@
    :kind :dependency}
   {:from :shared.ui, :to :shared.ui.explorer.OwnerScaleChip, :kind :dependency}
   {:from :app.routes, :to :shared.lib.explorer, :kind :dependency}
+  {:from :shared.ui.explorer.TileBox, :to :react, :kind :dependency}
   {:from :shared.lib.explorer.data.directory,
    :to :shared.lib.explorer.data.reputation.kinds,
    :kind :dependency}
@@ -1490,6 +1494,7 @@
   {:from :shared.ui.explorer.reputation.OverviewEvidencePanel,
    :to :shared.lib.explorer.data.feedbackStats,
    :kind :dependency}
+  {:from :pages.starred.ui.StarredPage, :to :at.tanstack, :kind :dependency}
   {:from :shared.ui.explorer.reputation.OverviewWaterfallPanel,
    :to :at.tanstack,
    :kind :dependency}
@@ -1531,6 +1536,7 @@
   {:from :shared.ui.explorer.reputation.ReviewerRowView,
    :to :shared.ui.explorer.reputation.ReviewerWalletCell,
    :kind :dependency}
+  {:from :app.TopbarNav, :to :at.tanstack, :kind :dependency}
   {:from :shared.ui.explorer.TileMeterView,
    :to :shared.ui.explorer.TileSeverity,
    :kind :dependency}
@@ -1771,6 +1777,7 @@
   {:from :pages.scan.ui.ScanAgentDetail,
    :to :pages.scan.ui.ScanAgentHead,
    :kind :dependency}
+  {:from :shared.ui.explorer.ActivityGrid, :to :shared.lib.explorer, :kind :dependency}
   {:from :pages.reviewers.ui.ReviewersTable, :to :shared.ui, :kind :dependency}
   {:from :shared.ui.explorer.FeedbackAuthenticityCell,
    :to :shared.lib.explorer.data.feedbackStats,
@@ -1987,7 +1994,6 @@
   {:from :shared.ui.explorer.ActivityGridWeeks,
    :to :shared.ui.explorer.activityMath,
    :kind :dependency}
-  {:from :pages.agents.ui.AgentsHero, :to :shared.ui, :kind :dependency}
   {:from :pages.reviewers.ui.ReviewersTable,
    :to :pages.reviewers.ui.ReviewerRow,
    :kind :dependency}
@@ -2035,6 +2041,7 @@
   {:from :shared.ui.explorer.reputation.ReputationPanel,
    :to :shared.ui.explorer.reputation.ReviewerLink,
    :kind :dependency}
+  {:from :app.Topbar, :to :app.TopbarNav, :kind :dependency}
   {:from :pages.agents.ui.AgentsPager, :to :shared.ui, :kind :dependency}
   {:from :shared.lib.explorer.hooks.useReputation,
    :to :shared.lib.explorer.data.trustReport,
@@ -2359,6 +2366,13 @@
    :level 5,
    :lang :typescript,
    :id :app.Topbar}
+  {:ns "repuscan.app.TopbarNav",
+   :name "TopbarNav",
+   :file "src/app/TopbarNav.tsx",
+   :ops [{:name "TopbarNav", :text "TopbarNav"}],
+   :level 5,
+   :lang :typescript,
+   :id :app.TopbarNav}
   {:ns "repuscan.app.layoutScope",
    :name "LayoutScope",
    :file "src/app/layoutScope.ts",
@@ -4542,6 +4556,13 @@
    :level 0,
    :lang :typescript,
    :id :shared.ui.explorer.ReviewerChip}
+  {:ns "repuscan.shared.ui.explorer.ScoreRing",
+   :name "ScoreRing",
+   :file "src/shared/ui/explorer/ScoreRing.tsx",
+   :ops [{:name "ScoreRing", :text "ScoreRing"}],
+   :level 0,
+   :lang :typescript,
+   :id :shared.ui.explorer.ScoreRing}
   {:ns "repuscan.shared.ui.explorer.Segmented",
    :name "Segmented",
    :file "src/shared/ui/explorer/Segmented.tsx",
@@ -4997,7 +5018,6 @@
    :ops
    [{:name "STEP_DOCS", :text "STEP_DOCS"}
     {:name "LADDER_COLOR", :text "LADDER_COLOR"}
-    {:name "barWidth", :text "barWidth"}
     {:name "deltaClass", :text "deltaClass"}],
    :level 0,
    :lang :typescript,
