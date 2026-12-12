@@ -2,10 +2,27 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
+import { CHAIN_CATALOG } from '../../shared/chains';
 import type { QueryParam, Sql } from './client';
 import { applyMigrations, loadMigrations, migrateFromDisk, type Migration } from './migrations';
 
 const tempDirs: string[] = [];
+
+/** Every `IN (...)` list in the prune/guard SQL: both `NOT IN` and `CHECK`. */
+const IN_LIST = /\b(?:NOT\s+)?IN\s*\(([\d,\s]+)\)/g;
+
+function chainIdsFrom(sql: string): number[][] {
+  return [...sql.matchAll(IN_LIST)].map((match) =>
+    (match[1] ?? '')
+      .split(',')
+      .map((part) => Number(part.trim()))
+      .filter((id) => Number.isInteger(id))
+  );
+}
+
+function sortedIds(ids: readonly number[]): number[] {
+  return [...ids].toSorted((left, right) => left - right);
+}
 
 afterEach(async () => {
   await Promise.all(tempDirs.map((dir) => rm(dir, { recursive: true, force: true })));
@@ -84,6 +101,35 @@ describe('loadMigrations', () => {
       '0001_first.sql',
       '0002_second.sql',
     ]);
+  });
+
+  it('prunes exactly the chains outside the catalog and guards the same set', async () => {
+    const migrations = await loadMigrations();
+
+    const prune = migrations.find(
+      (migration) => migration.version === '0004_prune_unsupported_chains.sql'
+    );
+
+    const guard = migrations.find(
+      (migration) => migration.version === '0005_guard_kept_chains.sql'
+    );
+
+    expect(prune).toBeDefined();
+    expect(guard).toBeDefined();
+
+    if (!prune || !guard) return;
+
+    const kept = sortedIds(CHAIN_CATALOG.map((chain) => chain.chainId));
+    const lists = [...chainIdsFrom(prune.sql), ...chainIdsFrom(guard.sql)];
+
+    expect(lists.length).toBeGreaterThan(0);
+
+    for (const list of lists) {
+      expect(sortedIds(list)).toEqual(kept);
+    }
+
+    expect(kept).not.toContain(42);
+    expect(migrations.indexOf(prune)).toBeLessThan(migrations.indexOf(guard));
   });
 });
 
