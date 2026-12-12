@@ -64,6 +64,7 @@
   {:from :shared.lib.explorer.data.metadata,
    :to :shared.lib.explorer.data.similarity,
    :kind :dependency}
+  {:from :shared.ui.marks.SmallGlyph, :to :shared.ui.marks.geometry, :kind :dependency}
   {:from :pages.reviewer.ui.ReviewerPage, :to :at.tanstack, :kind :dependency}
   {:from :pages.docs.ui.DocsRules, :to :pages.docs.ui.DocsSectionHead, :kind :dependency}
   {:from :pages.reviewer.ui.ReviewerOverview,
@@ -509,6 +510,9 @@
   {:from :shared.ui.explorer.OwnerScaleChip,
    :to :shared.ui.explorer.OwnerScaleBadge,
    :kind :dependency}
+  {:from :shared.ui.explorer.ColumnChartStrip,
+   :to :shared.lib.explorer.data.chartData,
+   :kind :dependency}
   {:from :shared.lib.explorer.hooks.useAsync, :to :react, :kind :dependency}
   {:from :pages.reviewer.ui.ReviewerTabs, :to :shared.lib.explorer, :kind :dependency}
   {:from :pages.feedbacks.ui.feedbackDetailFallback, :to :react, :kind :dependency}
@@ -878,6 +882,9 @@
   {:from :app.routes, :to :app.Layout, :kind :dependency}
   {:from :shared.ui.explorer.reputation.ReviewersTab,
    :to :shared.lib.explorer.hooks.useReviewerInsights,
+   :kind :dependency}
+  {:from :shared.ui.marks.AgentAvatar,
+   :to :shared.ui.marks.SmallGlyph,
    :kind :dependency}
   {:from :shared.ui, :to :shared.ui.explorer.TilesSkeleton, :kind :dependency}
   {:from :pages.agents.ui.AgentsPage, :to :shared.ui, :kind :dependency}
@@ -1258,6 +1265,9 @@
    :kind :dependency}
   {:from :pages.docs.ui.DocsCalibration,
    :to :pages.docs.ui.CalibrationTable,
+   :kind :dependency}
+  {:from :shared.ui.explorer.ColumnChart,
+   :to :shared.ui.explorer.ColumnChartStrip,
    :kind :dependency}
   {:from :pages.agents.ui.AgentRow, :to :shared.lib.explorer, :kind :dependency}
   {:from :shared.lib.explorer.hooks.usePinnedAgents,
@@ -4332,6 +4342,13 @@
    :level 0,
    :lang :typescript,
    :id :shared.ui.explorer.ColumnChartPlot}
+  {:ns "repuscan.shared.ui.explorer.ColumnChartStrip",
+   :name "ColumnChartStrip",
+   :file "src/shared/ui/explorer/ColumnChartStrip.tsx",
+   :ops [{:name "ColumnChartStrip", :text "ColumnChartStrip"}],
+   :level 0,
+   :lang :typescript,
+   :id :shared.ui.explorer.ColumnChartStrip}
   {:ns "repuscan.shared.ui.explorer.ColumnChartSvg",
    :name "ColumnChartSvg",
    :file "src/shared/ui/explorer/ColumnChartSvg.tsx",
@@ -4729,9 +4746,10 @@
    :file "src/shared/ui/explorer/activityMath.ts",
    :ops
    [{:name "DAY", :text "DAY"}
-    {:name "MONTHS", :text "MONTHS"}
     {:name "DAY_ROWS", :text "DAY_ROWS"}
-    {:name "cellTitle", :text "cellTitle"}],
+    {:name "cellTitle", :text "cellTitle"}
+    {:name "monthLabelsOf", :text "monthLabelsOf"}
+    {:name "visibleWeeks", :text "visibleWeeks"}],
    :level 0,
    :lang :typescript,
    :id :shared.ui.explorer.activityMath}
@@ -5132,6 +5150,13 @@
    :level 0,
    :lang :typescript,
    :id :shared.ui.marks.ChainIcon}
+  {:ns "repuscan.shared.ui.marks.SmallGlyph",
+   :name "SmallGlyph",
+   :file "src/shared/ui/marks/SmallGlyph.tsx",
+   :ops [{:name "SmallGlyph", :text "SmallGlyph"}],
+   :level 0,
+   :lang :typescript,
+   :id :shared.ui.marks.SmallGlyph}
   {:ns "repuscan.shared.ui.marks.geometry",
    :name "Geometry",
    :file "src/shared/ui/marks/geometry.ts",
