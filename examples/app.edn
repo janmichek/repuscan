@@ -201,6 +201,9 @@
   {:from :shared.lib.explorer.data,
    :to :shared.lib.explorer.data.feedbackLogs,
    :kind :dependency}
+  {:from :shared.ui.explorer.ActivityGrid,
+   :to :shared.ui.explorer.activityPast,
+   :kind :dependency}
   {:from :shared.ui.explorer.txDetailView,
    :to :shared.lib.explorer.data.types,
    :kind :dependency}
@@ -1274,6 +1277,7 @@
   {:from :shared.ui.explorer.ColumnChart,
    :to :shared.ui.explorer.palette,
    :kind :dependency}
+  {:from :shared.ui.explorer.activityPast, :to :react, :kind :dependency}
   {:from :shared.ui.explorer.reputation.reputationView,
    :to :shared.lib.explorer.data.reputation.report,
    :kind :dependency}
@@ -4888,6 +4892,13 @@
    :level 0,
    :lang :typescript,
    :id :shared.ui.explorer.activityMath}
+  {:ns "repuscan.shared.ui.explorer.activityPast",
+   :name "ActivityPast",
+   :file "src/shared/ui/explorer/activityPast.ts",
+   :ops [{:name "usePastTimes", :text "usePastTimes"}],
+   :level 0,
+   :lang :typescript,
+   :id :shared.ui.explorer.activityPast}
   {:ns "repuscan.shared.ui.explorer.activityWeeks",
    :name "ActivityWeeks",
    :file "src/shared/ui/explorer/activityWeeks.ts",
