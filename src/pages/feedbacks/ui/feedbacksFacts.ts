@@ -1,7 +1,7 @@
 import type { FeedbackEvent } from '../../../shared/lib/explorer';
 import { formatDate } from '../../../shared/lib/explorer';
 
-export function feedbackFacts(items: FeedbackEvent[], loaded: boolean) {
+export function feedbackFacts(items: FeedbackEvent[], loaded: boolean, sampled = false) {
   if (!loaded) return [];
 
   const agentCount = new Set(items.map((row) => `${row.chainId ?? 0}:${row.tokenId.toString()}`))
@@ -10,9 +10,12 @@ export function feedbackFacts(items: FeedbackEvent[], loaded: boolean) {
   const reviewerCount = new Set(items.map((row) => row.client.toLowerCase())).size;
 
   return [
-    { value: items.length.toLocaleString(), label: 'feedback rows' },
-    { value: agentCount.toLocaleString(), label: 'agents rated' },
-    { value: reviewerCount.toLocaleString(), label: 'reviewers' },
+    {
+      value: items.length.toLocaleString(),
+      label: sampled ? 'feedback rows loaded' : 'feedback rows',
+    },
+    { value: agentCount.toLocaleString(), label: sampled ? 'agents in sample' : 'agents rated' },
+    { value: reviewerCount.toLocaleString(), label: sampled ? 'reviewers in sample' : 'reviewers' },
   ];
 }
 

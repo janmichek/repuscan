@@ -2,10 +2,11 @@ import { useParams } from '@tanstack/react-router';
 import { MessageSquareText } from 'lucide-react';
 import { chainById, useFeedRows, useScope, useSort } from '../../../shared/lib/explorer';
 import type { FeedbackEvent } from '../../../shared/lib/explorer';
-import { PageHeader, TableSkeleton } from '../../../shared/ui';
+import { PageHeader } from '../../../shared/ui';
 import { NetworkPicker } from '../../../features/network-picker';
-import { FeedbacksTable } from './FeedbacksTable';
-import { feedbackFacts, feedbackHeaders, feedbackNote } from './feedbacksFacts';
+import { FeedbacksContent } from './FeedbacksContent';
+import { FeedbacksStatus } from './FeedbacksStatus';
+import { feedbackFacts, feedbackNote } from './feedbacksFacts';
 import { FeedbacksLoadNote } from './FeedbacksLoadNote';
 import { useFeedbackOpen } from './useFeedbackOpen';
 
@@ -22,13 +23,16 @@ export function FeedbacksPage() {
     error,
     loading,
     load,
+    stale,
+    staleSeconds,
+    sampled,
   } = useFeedRows(scope, {
     minRows: 100,
     maxSteps: 6,
   });
 
   const open = useFeedbackOpen(slug);
-  const facts = feedbackFacts(items, loaded);
+  const facts = feedbackFacts(items, loaded, sampled);
   const note = feedbackNote(since);
 
   const rows = useSort(items, [
@@ -38,38 +42,6 @@ export function FeedbacksPage() {
     { key: 'value', value: (row) => row.value, numeric: true },
     { key: 'when', value: (row) => row.createdAt, numeric: true },
   ]);
-
-  let content;
-
-  if (error) {
-    content = (
-      <p className="notice">
-        Could not load feedback: {error}{' '}
-        <button type="button" onClick={() => void load()}>
-          Retry
-        </button>
-      </p>
-    );
-  } else if (!loaded) {
-    content = (
-      <TableSkeleton
-        label="Loading feedback"
-        headers={feedbackHeaders(scope.all)}
-        numeric={['Value']}
-      />
-    );
-  } else {
-    content = (
-      <FeedbacksTable
-        rows={rows.sorted}
-        all={scope.all}
-        slug={slug}
-        sortState={rows.state}
-        toggle={rows.toggle}
-        onOpen={open}
-      />
-    );
-  }
 
   return (
     <>
@@ -82,13 +54,24 @@ export function FeedbacksPage() {
         loading={loading && !loaded}
         actions={<NetworkPicker routeName="feedbacks" slug={slug} />}
       />
-      {failed.length > 0 && loaded ? (
-        <p className="notice">
-          Could not load feedback on {failed.map((failure) => failure.chain.name).join(', ')}; those
-          networks are left out.
-        </p>
-      ) : null}
-      {content}
+      <FeedbacksStatus
+        failed={failed}
+        loaded={loaded}
+        sampled={sampled}
+        stale={stale}
+        staleSeconds={staleSeconds}
+      />
+      <FeedbacksContent
+        all={scope.all}
+        error={error}
+        load={load}
+        loaded={loaded}
+        onOpen={open}
+        rows={rows.sorted}
+        slug={slug}
+        sortState={rows.state}
+        toggle={rows.toggle}
+      />
       {loaded ? <FeedbacksLoadNote hasMore={hasMore} loading={loading} load={load} /> : null}
     </>
   );
