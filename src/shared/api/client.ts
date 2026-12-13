@@ -79,6 +79,8 @@ function toIndexedAgent(agent: Agent): IndexedAgent {
 
   if (agent.imageUrl) indexed.imageUrl = agent.imageUrl;
 
+  if (agent.agentUri) indexed.agentUri = agent.agentUri;
+
   if (agent.createdAt !== undefined) indexed.createdAt = agent.createdAt;
 
   return indexed;

@@ -4,7 +4,9 @@ import {
   formatDate,
   formatTimeline,
   useIsStarred,
+  useRegistrationFile,
   type IndexedAgent,
+  type RegistrationFile,
 } from '../../../shared/lib/explorer';
 import type { Network } from '@shared/schemas';
 import { AgentChainCell } from './cells/AgentChainCell';
@@ -27,11 +29,50 @@ function isNestedControl(target: EventTarget | null): boolean {
   return Boolean(target.closest('a, button, input, select, textarea, label'));
 }
 
+/** The URI to read when the index stored incomplete metadata, else undefined. */
+function missingMetadataUri(agent: IndexedAgent): string | undefined {
+  if (agent.name && agent.imageUrl) return undefined;
+
+  return agent.agentUri;
+}
+
+type Identity = {
+  name: string;
+  image?: string | undefined;
+  description?: string | undefined;
+};
+
+/** Indexed fields win; the registration file fills whatever the index missed. */
+function identityOf(agent: IndexedAgent, file: RegistrationFile | null | undefined): Identity {
+  const identity: Identity = {
+    name: agent.name ?? file?.name ?? `Agent #${agent.tokenId.toString()}`,
+  };
+
+  const image = agent.imageUrl ?? file?.image;
+  const description = agent.description ?? file?.description;
+
+  if (image) identity.image = image;
+
+  if (description) identity.description = description;
+
+  return identity;
+}
+
+function resolvingMetadata(
+  agent: IndexedAgent,
+  file: RegistrationFile | null | undefined
+): boolean {
+  return file === undefined && missingMetadataUri(agent) !== undefined;
+}
+
 export function AgentRow({ agent, chains, live, pinned }: Props) {
   const navigate = useNavigate();
   const known = CHAINS.find((chain) => chain.chainId === agent.chainId);
   const chain = chains.get(agent.chainId);
-  const name = agent.name || `Agent #${agent.tokenId.toString()}`;
+  // The index stores flattened metadata; when it missed any, read the
+  // registration file the same way the agent page does.
+  const file = useRegistrationFile(missingMetadataUri(agent));
+  const identity = identityOf(agent, file);
   const services = agent.protocols.map((protocol) => protocol.toUpperCase());
   const createdAt = agent.createdAt ? formatTimeline(agent.createdAt) : '—';
   const createdTitle = agent.createdAt ? formatDate(agent.createdAt) : undefined;
@@ -59,7 +100,7 @@ export function AgentRow({ agent, chains, live, pinned }: Props) {
       className={rowClass}
       role="link"
       tabIndex={0}
-      aria-label={`Open ${name}`}
+      aria-label={`Open ${identity.name}`}
       onClick={(event) => {
         if (isNestedControl(event.target)) return;
 
@@ -72,7 +113,13 @@ export function AgentRow({ agent, chains, live, pinned }: Props) {
         }
       }}
     >
-      <AgentIdentityCell agent={agent} name={name} />
+      <AgentIdentityCell
+        agent={agent}
+        name={identity.name}
+        image={identity.image}
+        description={identity.description}
+        pending={resolvingMetadata(agent, file)}
+      />
       <td className="num">#{agent.tokenId.toString()}</td>
       <AgentChainCell agent={agent} chain={chain} />
       <AgentServicesCell agent={agent} services={services} />

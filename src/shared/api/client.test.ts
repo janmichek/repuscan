@@ -24,6 +24,7 @@ const agent = {
   name: 'Atlas Broker',
   description: 'A test agent',
   imageUrl: 'https://example.com/atlas.png',
+  agentUri: 'https://example.com/atlas.json',
   owner: '0x1111111111111111111111111111111111111111',
   protocols: ['MCP'],
   x402: false,

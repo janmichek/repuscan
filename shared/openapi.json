@@ -136,6 +136,9 @@
                           "imageUrl": {
                             "type": "string"
                           },
+                          "agentUri": {
+                            "type": "string"
+                          },
                           "owner": {
                             "type": [
                               "string",

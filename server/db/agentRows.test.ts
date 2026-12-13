@@ -15,6 +15,7 @@ const listRow = {
   name: 'Atlas',
   description: 'Broker',
   image_url: 'https://img.example/a.png',
+  agent_uri: 'https://meta.example/agent.json',
   owner: '0x1111111111111111111111111111111111111111',
   protocols: ['MCP'],
   x402: false,
@@ -77,6 +78,7 @@ describe('listAgent', () => {
       createdAt: 1_736_154_840,
       testnet: false,
     });
+    expect(agent.agentUri).toBe('https://meta.example/agent.json');
   });
 
   it('keeps optional fields absent and defaults a missing score', () => {
@@ -87,6 +89,7 @@ describe('listAgent', () => {
         name: null,
         description: null,
         image_url: null,
+        agent_uri: null,
         protocols: null,
         score: null,
         ci_low: null,

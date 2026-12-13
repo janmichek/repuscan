@@ -109,6 +109,8 @@ export { useReviewers } from './hooks/useReviewers';
 
 export { useNetworksStatus } from './hooks/useNetworksStatus';
 
+export { useRegistrationFile } from './hooks/useRegistrationFile';
+
 export { isChainIndexedFresh } from './data/freshness';
 
 export { usePinnedAgents } from './hooks/usePinnedAgents';

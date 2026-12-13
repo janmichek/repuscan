@@ -327,6 +327,46 @@ test('opens and closes agent details through the URL', async ({ page }) => {
   });
 });
 
+test('shows the registration image and name the index has not stored', async ({ page }) => {
+  const registration = {
+    name: 'Hekron Bivar',
+    image: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+  };
+
+  const agentUri = `data:application/json,${encodeURIComponent(JSON.stringify(registration))}`;
+
+  const indexed = {
+    chainId: 8453,
+    tokenId: '9',
+    owner: '0x1111111111111111111111111111111111111111',
+    protocols: [],
+    x402: false,
+    score: null,
+    ciLow: null,
+    ciHigh: null,
+    confidence: 'low',
+    unrated: true,
+    rawAverage: null,
+    ratedRows: 0,
+    uniqueWallets: 0,
+    feedbackCount: 0,
+    formulaVersion: 'rep-1.0',
+    testnet: false,
+    agentUri,
+  };
+
+  await page.route(/\/api\/networks$/, (route) => route.fulfill({ json: networks }));
+  await page.route(/\/api\/agents(\?|$)/, (route) =>
+    route.fulfill({ json: { items: [indexed], total: 1, hasMore: false } })
+  );
+
+  await page.goto('/agents/base');
+
+  const row = page.locator('.agents-table tbody tr.row-link').first();
+  await expect(row.locator('.agent-title')).toHaveText('Hekron Bivar');
+  await expect(row.locator('.avatar img')).toHaveAttribute('src', /^data:image\/gif;base64,/);
+});
+
 test('links the owner to its detail on the scan fallback', async ({ page }) => {
   await page.route(/\/api\/networks$/, (route) => route.fulfill({ json: networks }));
   await page.route('https://8004scan.io/api/v1/public/agents/8453/1', (route) =>

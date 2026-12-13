@@ -16,6 +16,7 @@ const agentKeyFields = {
 
 export const listAgentRowSchema = z.object({
   ...agentKeyFields,
+  agent_uri: nullableText,
   protocols: z.array(z.string()).nullable(),
   x402: z.boolean(),
   score: nullableNumber,
@@ -99,6 +100,8 @@ function applyOptional(agent: Agent, row: ListRow): void {
   if (row.description) agent.description = row.description;
 
   if (row.image_url) agent.imageUrl = row.image_url;
+
+  if (row.agent_uri) agent.agentUri = row.agent_uri;
 
   if (row.registered_at !== null) agent.createdAt = Number(row.registered_at);
 }

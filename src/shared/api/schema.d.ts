@@ -240,6 +240,7 @@ export interface operations {
                             name?: string;
                             description?: string;
                             imageUrl?: string;
+                            agentUri?: string;
                             owner: string | null;
                             protocols: string[];
                             x402: boolean;

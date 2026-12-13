@@ -47,6 +47,8 @@ function withRegistration(indexed: IndexedAgent, agent: AgentSummary): IndexedAg
 
   if (agent.file?.image) indexed.imageUrl = agent.file.image;
 
+  if (agent.agentURI) indexed.agentUri = agent.agentURI;
+
   if (agent.createdAt !== undefined) indexed.createdAt = agent.createdAt;
 
   return indexed;
