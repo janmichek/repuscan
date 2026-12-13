@@ -14,6 +14,8 @@ import { ScanAgentPage } from '../pages/scan';
 import { StarredPage } from '../pages/starred';
 import { ALL_NETWORKS, findChainBySlug } from '../shared/lib/explorer';
 import { Layout } from './Layout';
+import { RouteError } from './RouteError';
+import { RouteNotFound } from './RouteNotFound';
 
 const ratedInput = z.union([
   z.literal('1'),
@@ -55,7 +57,11 @@ function chainGuard(slug: string, list: 'agents' | 'owners' | 'reviewers') {
   throw redirect({ to: `/${list}/$slug`, params: { slug: ALL_NETWORKS } });
 }
 
-const rootRoute = createRootRoute({ component: Layout });
+const rootRoute = createRootRoute({
+  component: Layout,
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
+});
 
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,

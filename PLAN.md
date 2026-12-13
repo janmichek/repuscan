@@ -1,14 +1,18 @@
 # Independent ERC-8004 Indexer & Published `rep-1.0` Reputation
 
+> **Status: implemented.** This is the original implementation checklist, kept for history. The
+> shipped architecture is recorded in [ADR 0006](docs/adr/0006-onchain-indexer-and-independent-reputation.md)
+> and the published formula in [`docs/reputation-spec-v1.md`](docs/reputation-spec-v1.md).
+
 ## Implementation Checklist
 
-- [ ] **Phase 1**: Move `rep-1.0` core into `shared/reputation/` (with `spec.ts`, chain-wide scales support, `oxlint` compliance, 100% unit test coverage) and re-export from `src/shared/lib/explorer/data/reputation/`
-- [ ] **Phase 2**: Add `shared/chains.ts`, `shared/erc8004Abi.ts`, PostgreSQL service in `compose.yaml`, `postgres` driver, migration runner, and `0001_initial.sql` schema; verify live ERC-8004 event topic0 hashes
-- [ ] **Phase 3**: Implement reorg-safe event indexer (`eventDecoder`, adaptive `chunker`, `reorg` handler, `syncChain`), SSRF-safe `metadataWorker`, `rep-1.0` materializer (`scorer`), and CLI worker entrypoint with unit tests
-- [ ] **Phase 4**: Replace `server/scanAgents.ts` proxy with PostgreSQL stores, update `shared/schemas.ts` and OpenAPI, add `/api/reputation/spec`, `/api/agents/:chainId/:tokenId/reputation`, and `/api/networks/:chainId/stats`, switch Vercel output to Node runtime
-- [ ] **Phase 5**: Migrate frontend (`AgentsPage`, `NetworkPage`, `Starred`/`Pinned`, `AgentPage`) to owned API + `rep-1.0` scores while keeping 8004scan strictly for the comparison tile and `CompareTab`; prune unused 8004scan fetchers
-- [ ] **Phase 6**: Publish `docs/reputation-spec-v1.md`, ADR 0006 superseding ADR 0005, update `/docs` pages and `README.md`
-- [ ] **Phase 7**: Run `bun run validate`, Postgres integration tests, Playwright E2E, and verify 8004scan is never called on primary list/network paths
+- [x] **Phase 1**: Move `rep-1.0` core into `shared/reputation/` (with `spec.ts`, chain-wide scales support, `oxlint` compliance, 100% unit test coverage) and re-export from `src/shared/lib/explorer/data/reputation/`
+- [x] **Phase 2**: Add `shared/chains.ts`, `shared/erc8004Abi.ts`, PostgreSQL service in `compose.yaml`, `postgres` driver, migration runner, and `0001_initial.sql` schema; verify live ERC-8004 event topic0 hashes
+- [x] **Phase 3**: Implement reorg-safe event indexer (`eventDecoder`, adaptive `chunker`, `reorg` handler, `syncChain`), SSRF-safe `metadataWorker`, `rep-1.0` materializer (`scorer`), and CLI worker entrypoint with unit tests
+- [x] **Phase 4**: Replace `server/scanAgents.ts` proxy with PostgreSQL stores, update `shared/schemas.ts` and OpenAPI, add `/api/reputation/spec`, `/api/agents/:chainId/:tokenId/reputation`, and `/api/networks/:chainId/stats`, switch Vercel output to Node runtime
+- [x] **Phase 5**: Migrate frontend (`AgentsPage`, `NetworkPage`, `Starred`/`Pinned`, `AgentPage`) to owned API + `rep-1.0` scores while keeping 8004scan strictly for the comparison tile and `CompareTab`; prune unused 8004scan fetchers
+- [x] **Phase 6**: Publish `docs/reputation-spec-v1.md`, ADR 0006 superseding ADR 0005, update `/docs` pages and `README.md`
+- [x] **Phase 7**: Run `bun run validate`, Postgres integration tests, Playwright E2E, and verify 8004scan is never called on primary list/network paths
 
 ---
 

@@ -1,5 +1,11 @@
 # Hybrid Indexer, Supabase & Frontend Fallback Fix Plan
 
+> **Archived — not the shipped architecture.** This document explored a Supabase-based hybrid with
+> a client-side fallback router. The project shipped the owned PostgreSQL indexer and `rep-1.0`
+> materializer instead; see [ADR 0006](../adr/0006-onchain-indexer-and-independent-reputation.md).
+> The text below is kept for history and still contains stale assumptions (for example, that the
+> project uses Supabase). Do not treat it as a description of the current system.
+
 ## Executive Summary
 
 The backend is slow and inaccurate due to concrete structural defects across the indexer loop, database mutations/queries, and frontend wiring—not because Postgres/Supabase cannot be fast. Because you are already running **Supabase**, the highest-leverage architecture is a **Hybrid model**:

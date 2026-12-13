@@ -4,7 +4,9 @@ import type { ProbeResult } from '../shared/schemas';
 
 export type { ProbeResult };
 
-const TIMEOUT_MS = 8_000;
+/** Total budget for the probe; Vercel kills the function at 10 s. */
+const PROBE_DEADLINE_MS = 5_000;
+
 const MAX_HOPS = 3;
 const MAX_URL_LENGTH = 2_048;
 const CACHE_TTL_MS = 5 * 60_000;
@@ -48,7 +50,7 @@ function redirectHop(response: Response, current: URL, checkedAt: number): Hop {
   }
 }
 
-async function readHop(current: URL, checkedAt: number): Promise<Hop> {
+async function readHop(current: URL, checkedAt: number, deadline: AbortSignal): Promise<Hop> {
   const started = Date.now();
   let response: Response;
 
@@ -56,7 +58,7 @@ async function readHop(current: URL, checkedAt: number): Promise<Hop> {
     response = await fetch(current, {
       method: 'GET',
       redirect: 'manual',
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: deadline,
       headers: { accept: '*/*' },
     });
   } catch {
@@ -88,13 +90,16 @@ async function readHop(current: URL, checkedAt: number): Promise<Hop> {
 /**
  * GET an endpoint and keep only its response headers. The body is cancelled,
  * so a large or streaming service cannot tie up the worker. Redirects are
- * followed manually so every hop is checked by the same URL guard.
+ * followed manually so every hop is checked by the same URL guard, and all
+ * hops share one deadline so the probe stays under the platform limit.
  */
 export async function probeUrl(
   raw: string,
-  resolve: HostResolver = systemResolver
+  resolve: HostResolver = systemResolver,
+  deadlineMs = PROBE_DEADLINE_MS
 ): Promise<ProbeResult> {
   const checkedAt = Date.now();
+  const deadline = AbortSignal.timeout(deadlineMs);
   let current: URL;
 
   try {
@@ -117,7 +122,7 @@ export async function probeUrl(
       return failure('blocked-url', current.href, checkedAt);
     }
 
-    const step = await readHop(current, checkedAt);
+    const step = await readHop(current, checkedAt, deadline);
 
     if ('result' in step) {
       // Only cache successful terminal answers; failures stay uncached.
