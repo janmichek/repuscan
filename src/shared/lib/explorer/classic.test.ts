@@ -27,18 +27,72 @@ function blockEnd(css: string, open: number): number {
   return css.length;
 }
 
-function declarations(body: string): Record<string, string> {
-  return Object.fromEntries(
-    body
-      .split(';')
-      .map((entry) => entry.trim())
-      .filter(Boolean)
-      .map((entry) => {
-        const [property = '', ...rest] = entry.split(':');
+function sides(values: string[]): Record<string, string> {
+  const top = values[0] ?? '0';
 
-        return [property.trim(), rest.join(':').trim()];
-      })
-  );
+  if (values.length === 1)
+    return { 'padding-top': top, 'padding-right': top, 'padding-bottom': top, 'padding-left': top };
+
+  if (values.length === 2) {
+    const right = values[1] ?? top;
+
+    return {
+      'padding-top': top,
+      'padding-right': right,
+      'padding-bottom': top,
+      'padding-left': right,
+    };
+  }
+
+  const right = values[1] ?? top;
+  const bottom = values[2] ?? top;
+
+  if (values.length === 3) {
+    return {
+      'padding-top': top,
+      'padding-right': right,
+      'padding-bottom': bottom,
+      'padding-left': right,
+    };
+  }
+
+  return {
+    'padding-top': top,
+    'padding-right': right,
+    'padding-bottom': bottom,
+    'padding-left': values[3] ?? right,
+  };
+}
+
+function declarations(body: string): Record<string, string> {
+  const style: Record<string, string> = {};
+
+  for (const entry of body.split(';')) {
+    const trimmed = entry.trim();
+
+    if (!trimmed) continue;
+
+    const [property = '', ...rest] = trimmed.split(':');
+    const name = property.trim();
+    const value = rest.join(':').trim();
+    const inline = value.split(/\s+/);
+
+    if (name === 'padding') {
+      Object.assign(style, sides(inline));
+    } else if (name === 'padding-inline') {
+      const start = inline[0] ?? '0';
+
+      Object.assign(style, { 'padding-left': start, 'padding-right': inline[1] ?? start });
+    } else if (name === 'padding-block') {
+      const start = inline[0] ?? '0';
+
+      Object.assign(style, { 'padding-top': start, 'padding-bottom': inline[1] ?? start });
+    } else {
+      style[name] = value;
+    }
+  }
+
+  return style;
 }
 
 function parseFlat(body: string, maxWidth: number | undefined, start: number): Rule[] {
@@ -148,17 +202,7 @@ function pixels(value: string | undefined): number {
 }
 
 function paddingRight(rule: Record<string, string>): number {
-  if (rule['padding-right'] !== undefined) return pixels(rule['padding-right']);
-
-  const inline = rule['padding-inline']?.split(/\s+/);
-
-  if (inline && inline.length > 0) return pixels(inline.at(-1));
-
-  const padding = rule['padding']?.split(/\s+/);
-
-  if (padding && padding.length > 0) return pixels(padding.length > 1 ? padding[1] : padding[0]);
-
-  return Number.NaN;
+  return pixels(rule['padding-right']);
 }
 
 function fadeWidth(mask: string | undefined): number {
@@ -190,6 +234,15 @@ describe('classic.css parser', () => {
     expect(effectiveFrom(parsed, 701, '.nav')['padding-right']).toBe('12px');
     expect(effectiveFrom(parsed, 700, '.nav')['padding-right']).toBe('20px');
     expect(effectiveFrom(parsed, 700, '.other')['padding-right']).toBe('12px');
+  });
+
+  test('lets a later padding-inline override an earlier padding-right', () => {
+    const parsed = parseSheet(
+      '.nav { padding-right: 64px; } @media (max-width: 700px) { .nav { padding-inline: 18px; } }',
+      0
+    );
+
+    expect(effectiveFrom(parsed, 700, '.nav')['padding-right']).toBe('18px');
   });
 });
 
