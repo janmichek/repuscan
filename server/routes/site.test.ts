@@ -1,9 +1,17 @@
 import { describe, expect, test } from 'vitest';
 import { createApp } from '../app';
+import type { AgentStore } from '../db/agentStore';
 import { SITE_FILES } from '../site/agentSurface';
 import { SITE_ORIGIN } from '../site/origin';
 
 const app = createApp();
+
+/** A store that always fails, so the 503 path does not depend on DATABASE_URL. */
+const unavailableAgents: AgentStore = {
+  listAgents: () => Promise.reject(new Error('unavailable')),
+  getAgentDetail: () => Promise.reject(new Error('unavailable')),
+  getAgentReputation: () => Promise.reject(new Error('unavailable')),
+};
 
 describe('site documents', () => {
   for (const file of SITE_FILES) {
@@ -59,7 +67,8 @@ describe('read CORS', () => {
   });
 
   test('keeps the discovery headers when a store is unavailable', async () => {
-    const response = await app.request('/api/agents');
+    const failing = createApp({ agentStore: unavailableAgents });
+    const response = await failing.request('/api/agents');
 
     expect(response.status).toBe(503);
     expect(response.headers.get('access-control-allow-origin')).toBe('*');
