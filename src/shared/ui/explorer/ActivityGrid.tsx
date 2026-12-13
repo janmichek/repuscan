@@ -6,6 +6,7 @@ import { ActivityGridHead } from './ActivityGridHead';
 import { ActivityGridLegend } from './ActivityGridLegend';
 import { ActivityGridWeeks } from './ActivityGridWeeks';
 import { visibleWeeks } from './activityWeeks';
+import { usePastTimes } from './activityPast';
 
 function yearWeeks(year: number, perDay: Map<number, number>): (ActivityCell | null)[][] {
   const start = Date.UTC(year, 0, 1) / 1000 / DAY;
@@ -70,29 +71,27 @@ function useYearScroll(year: number | undefined) {
   return ref;
 }
 
-function usePastTimes(times: number[], now: number): number[] {
-  /* Key the filter on the newest reachable row, not the clock, so a tick without
-     a newly reachable row leaves the per-day and year memos untouched. */
-  const cutoff = times.reduce<number | undefined>(
-    (latest, time) => (time <= now && (latest === undefined || time > latest) ? time : latest),
+function useDisplayedYear(years: number[]) {
+  const latestYear = years[years.length - 1];
+
+  const [selection, setSelection] = useState<{ year: number; follow: boolean } | undefined>(
     undefined
   );
 
-  return useMemo(
-    () => (cutoff === undefined ? [] : times.filter((time) => time <= cutoff)),
-    [times, cutoff]
-  );
-}
+  const selected =
+    selection !== undefined && years.includes(selection.year) ? selection : undefined;
 
-function useFollowLatestYear(years: number[], setPage: (page: number) => void): void {
-  const latestYear = years[years.length - 1];
-  const followedYear = useRef(latestYear);
+  const year = selected === undefined || selected.follow ? latestYear : selected.year;
 
-  useEffect(() => {
-    if (latestYear !== undefined && latestYear !== followedYear.current) setPage(years.length - 1);
+  return {
+    year,
+    index: year === undefined ? 0 : Math.max(0, years.indexOf(year)),
+    select: (index: number) => {
+      const picked = years[index];
 
-    followedYear.current = latestYear;
-  }, [latestYear, years.length, setPage]);
+      if (picked !== undefined) setSelection({ year: picked, follow: index === years.length - 1 });
+    },
+  };
 }
 
 export function ActivityGrid({ times, label }: { times: number[]; label?: string }) {
@@ -129,10 +128,7 @@ export function ActivityGrid({ times, label }: { times: number[]; label?: string
     return Array.from({ length: last - first + 1 }, (_, index) => first + index);
   }, [perDay]);
 
-  const [page, setPage] = useState(() => Math.max(0, years.length - 1));
-  useFollowLatestYear(years, setPage);
-  const current = Math.min(page, Math.max(0, years.length - 1));
-  const year = years[current];
+  const { year, index: current, select } = useDisplayedYear(years);
   const weeks = useMemo(() => (year === undefined ? [] : yearWeeks(year, perDay)), [year, perDay]);
   const visible = useMemo(() => visibleWeeks(weeks), [weeks]);
   const labels = useMemo(() => monthLabelsOf(visible), [visible]);
@@ -167,7 +163,7 @@ export function ActivityGrid({ times, label }: { times: number[]; label?: string
         total={total}
         label={label ?? 'Activity'}
         activeDays={activeDays}
-        onChange={setPage}
+        onChange={select}
       />
       {years.length > 0 ? (
         <>
