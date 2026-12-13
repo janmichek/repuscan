@@ -4,7 +4,7 @@ import { createAgentStore } from './agentStore';
 import { createSql } from './client';
 import { createFeedbackStore } from './feedbackStore';
 import { createIndexerStore } from './indexerStore';
-import { migrateFromDisk } from './migrations';
+import { loadMigrations, migrateFromDisk } from './migrations';
 import { createNetworkStore } from './networkStore';
 import { createOwnerStore } from './ownerStore';
 import { createScorerStore } from './scorerStore';
@@ -138,5 +138,83 @@ integration('PostgreSQL integration', () => {
 
     expect(networks).toHaveLength(CHAIN_CATALOG.length);
     expect(stats?.chainId).toBe(8453);
+  });
+
+  it('unwraps valid double-encoded JSON and skips a row it cannot parse', async () => {
+    if (!db) return;
+
+    const migration = (await loadMigrations()).find(
+      (entry) => entry.version === '0006_unwrap_double_encoded_json.sql'
+    );
+
+    expect(migration).toBeDefined();
+
+    if (!migration) return;
+
+    const BAD = 900001;
+    const GOOD = 900002;
+    const services = [{ name: 'search', endpoint: 'https://example.test' }];
+
+    try {
+      await db.query(
+        `INSERT INTO agents (chain_id, token_id, registered_block, services_json, raw_metadata)
+         VALUES (8453, $1, 1, to_jsonb($2::text), to_jsonb($3::text)),
+                (8453, $4, 1, to_jsonb($5::text), to_jsonb($6::text))
+         ON CONFLICT (chain_id, token_id)
+         DO UPDATE SET services_json = EXCLUDED.services_json, raw_metadata = EXCLUDED.raw_metadata`,
+        [
+          BAD,
+          'not json',
+          'still not json',
+          GOOD,
+          JSON.stringify(services),
+          JSON.stringify({ name: 'Example' }),
+        ]
+      );
+
+      await expect(db.query(migration.sql)).resolves.toBeDefined();
+
+      const rows = await db.query(
+        `SELECT token_id,
+                jsonb_typeof(services_json) AS services_type,
+                jsonb_typeof(raw_metadata) AS metadata_type,
+                CASE WHEN jsonb_typeof(services_json) = 'string'
+                     THEN services_json #>> '{}' END AS services_text,
+                CASE WHEN jsonb_typeof(raw_metadata) = 'string'
+                     THEN raw_metadata #>> '{}' END AS metadata_text,
+                services_json -> 0 ->> 'endpoint' AS services_endpoint,
+                raw_metadata ->> 'name' AS metadata_name
+         FROM agents
+         WHERE chain_id = 8453 AND token_id IN ($1, $2)
+         ORDER BY token_id`,
+        [BAD, GOOD]
+      );
+
+      expect(rows).toEqual([
+        {
+          token_id: '900001',
+          services_type: 'string',
+          metadata_type: 'string',
+          services_text: 'not json',
+          metadata_text: 'still not json',
+          services_endpoint: null,
+          metadata_name: null,
+        },
+        {
+          token_id: '900002',
+          services_type: 'array',
+          metadata_type: 'object',
+          services_text: null,
+          metadata_text: null,
+          services_endpoint: 'https://example.test',
+          metadata_name: 'Example',
+        },
+      ]);
+    } finally {
+      await db.query('DELETE FROM agents WHERE chain_id = 8453 AND token_id IN ($1, $2)', [
+        BAD,
+        GOOD,
+      ]);
+    }
   });
 });
