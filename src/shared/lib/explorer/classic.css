@@ -6224,19 +6224,8 @@ p {
   font-weight: 700;
 }
 
-.brand-word span {
-  background: linear-gradient(100deg, var(--brand-ice), var(--brand-cyan) 58%, var(--brand-blue));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 .brand:hover {
   text-decoration: none;
-}
-
-.brand:hover .brand-word span {
-  transform: none;
 }
 
 /* The active route keeps the arc language: one small mint stroke on the left. */
