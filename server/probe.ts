@@ -1,4 +1,4 @@
-import { blockedResolvedUrl, systemResolver, type HostResolver } from './dnsGuard';
+import { blockedResolvedUrl, DNS_TIMEOUT_MS, systemResolver, type HostResolver } from './dnsGuard';
 import { createTtlCache } from './cache';
 import type { ProbeResult } from '../shared/schemas';
 
@@ -50,7 +50,7 @@ function redirectHop(response: Response, current: URL, checkedAt: number): Hop {
   }
 }
 
-async function readHop(current: URL, checkedAt: number, deadline: AbortSignal): Promise<Hop> {
+async function readHop(current: URL, checkedAt: number, timeoutMs: number): Promise<Hop> {
   const started = Date.now();
   let response: Response;
 
@@ -58,7 +58,7 @@ async function readHop(current: URL, checkedAt: number, deadline: AbortSignal): 
     response = await fetch(current, {
       method: 'GET',
       redirect: 'manual',
-      signal: deadline,
+      signal: AbortSignal.timeout(timeoutMs),
       headers: { accept: '*/*' },
     });
   } catch {
@@ -87,19 +87,55 @@ async function readHop(current: URL, checkedAt: number, deadline: AbortSignal): 
   return { result };
 }
 
+type ProbeStep = { done: true; result: ProbeResult } | { done: false; next: URL };
+
+/** One guarded hop; DNS and the fetch both spend from the shared deadline. */
+async function probeHop(
+  current: URL,
+  checkedAt: number,
+  deadline: number,
+  resolve: HostResolver
+): Promise<ProbeStep> {
+  const remaining = deadline - Date.now();
+
+  if (remaining <= 0)
+    return { done: true, result: failure('unreachable', current.href, checkedAt) };
+
+  // Resolve every hop, not just the first: a redirect must not reach an
+  // internal address, and a public name may point into the private range.
+  // The DNS budget comes out of the same deadline.
+  if (
+    await blockedResolvedUrl(
+      current,
+      resolve,
+      ['http:', 'https:'],
+      Math.min(DNS_TIMEOUT_MS, remaining)
+    )
+  ) {
+    return { done: true, result: failure('blocked-url', current.href, checkedAt) };
+  }
+
+  const step = await readHop(current, checkedAt, Math.max(1, deadline - Date.now()));
+
+  if ('result' in step) return { done: true, result: step.result };
+
+  return { done: false, next: step.next };
+}
+
 /**
  * GET an endpoint and keep only its response headers. The body is cancelled,
  * so a large or streaming service cannot tie up the worker. Redirects are
- * followed manually so every hop is checked by the same URL guard, and all
- * hops share one deadline so the probe stays under the platform limit.
+ * followed manually so every hop is checked by the same URL guard, and DNS
+ * lookups plus every hop share one deadline so the probe stays under the
+ * platform function limit.
  */
 export async function probeUrl(
   raw: string,
   resolve: HostResolver = systemResolver,
-  deadlineMs = PROBE_DEADLINE_MS
+  deadlineMs: number = PROBE_DEADLINE_MS
 ): Promise<ProbeResult> {
   const checkedAt = Date.now();
-  const deadline = AbortSignal.timeout(deadlineMs);
+  const deadline = Date.now() + deadlineMs;
   let current: URL;
 
   try {
@@ -116,15 +152,9 @@ export async function probeUrl(
   if (cached !== undefined) return cached;
 
   for (let hop = 0; hop < MAX_HOPS; hop++) {
-    // Resolve every hop, not just the first: a redirect must not reach an
-    // internal address, and a public name may point into the private range.
-    if (await blockedResolvedUrl(current, resolve, ['http:', 'https:'])) {
-      return failure('blocked-url', current.href, checkedAt);
-    }
+    const step = await probeHop(current, checkedAt, deadline, resolve);
 
-    const step = await readHop(current, checkedAt, deadline);
-
-    if ('result' in step) {
+    if (step.done) {
       // Only cache successful terminal answers; failures stay uncached.
       if (step.result.ok) cache.set(original, step.result);
 

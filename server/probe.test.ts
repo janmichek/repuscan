@@ -77,24 +77,6 @@ describe('probeUrl', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('stops at the total deadline across redirects', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(
-        (_input: string | URL | Request, init?: RequestInit) =>
-          new Promise((_resolve, reject) => {
-            init?.signal?.addEventListener('abort', () =>
-              reject(new DOMException('The operation was aborted', 'TimeoutError'))
-            );
-          })
-      )
-    );
-
-    await expect(probeUrl('https://probe-slow.example/health', PUBLIC, 20)).resolves.toMatchObject({
-      error: 'unreachable',
-    });
-  });
-
   it('reports an unreachable host and a bad URL', async () => {
     vi.stubGlobal(
       'fetch',
@@ -129,6 +111,34 @@ describe('probeUrl', () => {
     await expect(probe('https://probe-bad-redirect.example/start')).resolves.toMatchObject({
       error: 'bad-redirect',
     });
+  });
+
+  it('stops at the total deadline across DNS and redirects', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        (_input: string | URL | Request, init?: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            init?.signal?.addEventListener('abort', () =>
+              reject(new DOMException('The operation was aborted', 'TimeoutError'))
+            );
+          })
+      )
+    );
+
+    await expect(probeUrl('https://probe-slow.example/health', PUBLIC, 20)).resolves.toMatchObject({
+      error: 'unreachable',
+    });
+  });
+
+  it('fails without fetching when the deadline is already spent', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(probeUrl('https://probe-spent.example/health', PUBLIC, 0)).resolves.toMatchObject({
+      error: 'unreachable',
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('stops after the redirect budget', async () => {
