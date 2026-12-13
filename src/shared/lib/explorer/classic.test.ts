@@ -3,6 +3,31 @@ import { describe, expect, test } from 'vitest';
 
 const css = readFileSync('src/shared/lib/explorer/classic.css', 'utf8');
 
+type MediaBlock = { width: number; body: string };
+
+function mediaBlocks(): MediaBlock[] {
+  const blocks: MediaBlock[] = [];
+  const open = /@media \(max-width: (\d+)px\) \{/g;
+  let match: RegExpExecArray | null;
+
+  while ((match = open.exec(css))) {
+    const width = Number(match[1]);
+    const start = open.lastIndex;
+    let depth = 1;
+    let index = start;
+
+    for (; index < css.length && depth > 0; index++) {
+      if (css[index] === '{') depth++;
+      else if (css[index] === '}') depth--;
+    }
+
+    blocks.push({ width, body: css.slice(start, index - 1) });
+    open.lastIndex = index;
+  }
+
+  return blocks;
+}
+
 function declarations(body: string): Record<string, string> {
   return Object.fromEntries(
     body
@@ -17,23 +42,36 @@ function declarations(body: string): Record<string, string> {
   );
 }
 
-function rulesFor(selector: string): Record<string, string>[] {
-  return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-    .filter((match) => match[1]?.trim() === selector)
-    .map((match) => declarations(match[2] ?? ''));
+function effective(viewport: number, selector: string): Record<string, string> {
+  const merged: Record<string, string> = {};
+  const lower = viewport;
+
+  for (const block of mediaBlocks()) {
+    if (block.width < lower) continue;
+
+    for (const rule of block.body.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (rule[1]?.trim() === selector) Object.assign(merged, declarations(rule[2] ?? ''));
+    }
+  }
+
+  return merged;
 }
 
-describe('classic.css nav fade', () => {
-  test('reserves at least the full topbar overlay width at the 1180px breakpoint', () => {
-    const overlays = rulesFor('.topbar::after')
-      .map((rule) => Number.parseInt(rule['width'] ?? '', 10))
-      .filter((width) => Number.isFinite(width));
-    const paddings = rulesFor('.nav')
-      .map((rule) => Number.parseInt(rule['padding-right'] ?? '', 10))
-      .filter((width) => Number.isFinite(width));
+function fadeWidth(mask: string | undefined): number {
+  const match = /calc\(100% - (\d+)px\)/.exec(mask ?? '');
 
-    expect(overlays.length).toBeGreaterThan(0);
-    expect(paddings.length).toBeGreaterThan(0);
-    expect(Math.max(...paddings)).toBeGreaterThanOrEqual(Math.max(...overlays));
+  return Number.parseInt(match?.[1] ?? '', 10);
+}
+
+describe.each([1180, 760, 640])('classic.css nav fade at %ipx', (viewport) => {
+  test('reserves and fades the full topbar overlay at this breakpoint', () => {
+    const nav = effective(viewport, '.nav');
+    const overlay = effective(viewport, '.topbar::after');
+    const overlayWidth = Number.parseInt(overlay['width'] ?? '', 10);
+
+    expect(overlayWidth).toBe(78);
+    expect(Number.parseInt(nav['padding-right'] ?? '', 10)).toBeGreaterThanOrEqual(overlayWidth);
+    expect(fadeWidth(nav['mask-image'])).toBe(overlayWidth);
+    expect(fadeWidth(nav['-webkit-mask-image'])).toBe(overlayWidth);
   });
 });

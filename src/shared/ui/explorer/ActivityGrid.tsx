@@ -70,9 +70,34 @@ function useYearScroll(year: number | undefined) {
   return ref;
 }
 
+function usePastTimes(times: number[], now: number): number[] {
+  /* Key the filter on the newest reachable row, not the clock, so a tick without
+     a newly reachable row leaves the per-day and year memos untouched. */
+  const cutoff = times.reduce<number | undefined>(
+    (latest, time) => (time <= now && (latest === undefined || time > latest) ? time : latest),
+    undefined
+  );
+
+  return useMemo(
+    () => (cutoff === undefined ? [] : times.filter((time) => time <= cutoff)),
+    [times, cutoff]
+  );
+}
+
+function useFollowLatestYear(years: number[], setPage: (page: number) => void): void {
+  const latestYear = years[years.length - 1];
+  const followedYear = useRef(latestYear);
+
+  useEffect(() => {
+    if (latestYear !== undefined && latestYear !== followedYear.current) setPage(years.length - 1);
+
+    followedYear.current = latestYear;
+  }, [latestYear, years.length, setPage]);
+}
+
 export function ActivityGrid({ times, label }: { times: number[]; label?: string }) {
   const now = useNow();
-  const past = useMemo(() => times.filter((time) => time <= now), [times, now]);
+  const past = usePastTimes(times, now);
 
   const perDay = useMemo(() => {
     const map = new Map<number, number>();
@@ -105,6 +130,7 @@ export function ActivityGrid({ times, label }: { times: number[]; label?: string
   }, [perDay]);
 
   const [page, setPage] = useState(() => Math.max(0, years.length - 1));
+  useFollowLatestYear(years, setPage);
   const current = Math.min(page, Math.max(0, years.length - 1));
   const year = years[current];
   const weeks = useMemo(() => (year === undefined ? [] : yearWeeks(year, perDay)), [year, perDay]);

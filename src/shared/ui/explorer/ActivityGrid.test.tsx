@@ -64,6 +64,7 @@ describe('ActivityGrid future rows', () => {
     );
 
     expect(facts).toContain('Last feedback2026-06-10');
+    expect(facts).toContain('Last 30 days1');
   });
 
   test('picks up feedback when the 60s clock tick reaches it', () => {
@@ -83,5 +84,25 @@ describe('ActivityGrid future rows', () => {
       '1 feedback in 2026 · 1 active day'
     );
     expect(container.textContent).toContain('2026-06-15');
+  });
+
+  test('follows a newly reachable year when the clock tick crosses it', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(Date.UTC(2027, 11, 31, 23, 59, 30));
+
+    const past = Date.UTC(2027, 11, 30) / 1000;
+    const future = Date.UTC(2028, 0, 1, 0, 0, 10) / 1000;
+    const { container } = render(<ActivityGrid times={[past, future]} />);
+
+    expect(container.querySelector('.year')?.textContent).toBe('2027');
+
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+
+    expect(container.querySelector('.year')?.textContent).toBe('2028');
+    expect(container.querySelector('.summary')?.textContent).toBe(
+      '1 feedback in 2028 · 1 active day'
+    );
   });
 });
