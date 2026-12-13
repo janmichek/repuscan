@@ -13,6 +13,10 @@ type Story = StoryObj<typeof meta>;
 
 export const Generated: Story = {};
 
+export const Small: Story = {
+  args: { large: false },
+};
+
 export const Large: Story = {
   args: { large: true },
 };

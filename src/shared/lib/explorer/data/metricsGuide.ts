@@ -401,7 +401,7 @@ export const METRIC_GROUPS = [
         id: 'raw-onchain',
         name: 'Raw on-chain average',
         summary: 'The plain mean the registry reports, mixing every kind of feedback row.',
-        rule: 'Mean of non-revoked values, as `getSummary` returns it. Useful as a baseline; not a quality score.',
+        rule: 'Mean of non-revoked values, as `getSummary` returns it. Useful as a baseline; not a quality score. The tile hint also shows 8004scan’s 0–100 score, or that 8004scan is unreachable.',
         where: 'Raw on-chain tile; waterfall “Every review” step.',
         caveat:
           'A single 0–5 star rating and an uptime of 99 pull the same average in different directions.',

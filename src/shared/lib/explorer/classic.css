@@ -8999,6 +8999,7 @@ tbody tr:hover .addr-identicon {
 /* Topbar nav gets a real edge fade at the same width as its scroller. */
 @media (max-width: 1180px) {
   .nav {
+    padding-right: 80px;
     -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent);
     mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent);
   }
