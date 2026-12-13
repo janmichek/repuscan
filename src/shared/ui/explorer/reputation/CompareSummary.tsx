@@ -1,6 +1,8 @@
+import { formatNumber } from '../../../lib/explorer';
 import type { ScanScore } from '../../../lib/explorer/data/scan';
 import type { Feedback } from '../../../lib/explorer/data/types';
-import { formatNumber } from '../../../lib/explorer';
+import { StatTiles } from '../StatTiles';
+import type { Tile } from '../tileTypes';
 
 type Props = {
   scan: ScanScore;
@@ -10,28 +12,29 @@ type Props = {
 };
 
 export function CompareSummary({ scan, feedback, raw, trusted }: Props) {
-  return (
-    <div className="compare-head">
-      <div>
-        <div className="tile-label">8004scan overall</div>
-        <div className="compare-value">{formatNumber(scan.total)}</div>
-        <small className="muted">rates the whole listing</small>
-      </div>
-      <div>
-        <div className="tile-label">Its feedback average</div>
-        <div className="compare-value">{formatNumber(scan.feedback?.average)}</div>
-        <small className="muted">plain mean, {scan.feedback?.count ?? '?'} rows</small>
-      </div>
-      <div>
-        <div className="tile-label">Raw on-chain here</div>
-        <div className="compare-value">{formatNumber(raw)}</div>
-        <small className="muted">{feedback.length} rows read</small>
-      </div>
-      <div>
-        <div className="tile-label">Filtered here</div>
-        <div className="compare-value accent">{formatNumber(trusted)}</div>
-        <small className="muted">one vote per wallet, ratings only</small>
-      </div>
-    </div>
-  );
+  const tiles: Tile[] = [
+    {
+      label: '8004scan overall',
+      value: formatNumber(scan.total),
+      hint: 'rates the whole listing',
+    },
+    {
+      label: 'Its feedback average',
+      value: formatNumber(scan.feedback?.average),
+      hint: `plain mean, ${scan.feedback?.count ?? '?'} rows`,
+    },
+    {
+      label: 'Raw on-chain here',
+      value: formatNumber(raw),
+      hint: `${feedback.length} rows read`,
+    },
+    {
+      label: 'Filtered here',
+      value: formatNumber(trusted),
+      hint: 'one vote per wallet, ratings only',
+      tone: 'main',
+    },
+  ];
+
+  return <StatTiles tiles={tiles} />;
 }

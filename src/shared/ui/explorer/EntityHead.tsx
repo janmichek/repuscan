@@ -8,10 +8,12 @@ type Props = {
   subtitle?: ReactNode;
   /** Chips, stars and links that belong under the identifier. */
   meta?: ReactNode;
+  /** Page-level actions, aligned top-right. */
+  actions?: ReactNode;
   children?: ReactNode;
 };
 
-export function EntityHead({ mark, title, subtitle, meta, children }: Props) {
+export function EntityHead({ mark, title, subtitle, meta, actions, children }: Props) {
   return (
     <header className="entity-head">
       {mark ? <div className="entity-head-mark">{mark}</div> : null}
@@ -21,6 +23,7 @@ export function EntityHead({ mark, title, subtitle, meta, children }: Props) {
         {meta ? <div className="meta">{meta}</div> : null}
         {children ? <div className="entity-head-extra">{children}</div> : null}
       </div>
+      {actions ? <div className="entity-head-actions">{actions}</div> : null}
     </header>
   );
 }

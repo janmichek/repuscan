@@ -13,7 +13,7 @@ export function yAt(value: number, top: number, plotH: number): number {
 }
 
 export function ticksFor(max: number): number[] {
-  const top = max <= 4 ? max : Math.ceil(max / 4) * 4;
+  const top = max <= 4 ? max + 1 : Math.ceil(max / 4) * 4;
 
   return top <= 1 ? [0, top] : [0, top / 2, top];
 }
@@ -31,7 +31,7 @@ export function buildBars(columns: Column[], width: number, plotH: number, yTop:
       const y0 = yAt(base, yTop, plotH);
       base += segment.value;
       const y1 = yAt(base, yTop, plotH);
-      const h = Math.max(1, y0 - y1 - (k < visible.length - 1 ? GAP : 0));
+      const h = Math.max(2, y0 - y1 - (k < visible.length - 1 ? GAP : 0));
 
       return { key: segment.key, x, y: y0 - h, h, top: k === visible.length - 1 };
     });

@@ -33,12 +33,13 @@ export function SelectMenu({ options, label, value, placeholder, compact, onChan
       <button
         type="button"
         className={`select-trigger${compact ? ' compact' : ''}`}
-        aria-label={label}
         aria-haspopup="listbox"
         aria-expanded={open}
         data-state={open ? 'open' : 'closed'}
         onClick={() => setOpen((next) => !next)}
       >
+        {/* The trigger shows the value, so the field name joins the name, not replaces it. */}
+        <span className="sr-only">{label}: </span>
         <span className="select-value">
           {selected?.chainId !== undefined ? (
             <ChainIcon chainId={selected.chainId} name={selected.label} size={15} />

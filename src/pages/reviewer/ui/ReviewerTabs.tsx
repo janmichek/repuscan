@@ -26,26 +26,37 @@ export function ReviewerTabs({
   onLoadOlder,
 }: Props) {
   const tabs: Tab[] = [
-    { id: 'overview', label: 'Overview', icon: Gauge },
-    { id: 'agents', label: 'Agents rated', icon: Users, count: profile.perAgent.length },
-    { id: 'feedback', label: 'Latest feedback', icon: MessageSquare, count: feed.items.length },
+    {
+      id: 'overview',
+      label: 'Overview',
+      icon: Gauge,
+      panel: (
+        <ReviewerOverview
+          chain={chain}
+          profile={profile}
+          feed={feed}
+          wallet={wallet}
+          walletLoading={walletLoading}
+          loadingFeed={loadingFeed}
+          onLoadOlder={onLoadOlder}
+        />
+      ),
+    },
+    {
+      id: 'agents',
+      label: 'Agents rated',
+      icon: Users,
+      count: profile.perAgent.length,
+      panel: <ReviewerAgentsTable agents={profile.perAgent} slug={chain.slug} />,
+    },
+    {
+      id: 'feedback',
+      label: 'Latest feedback',
+      icon: MessageSquare,
+      count: feed.items.length,
+      panel: <ReviewerFeedbackTable items={feed.items} chain={chain} />,
+    },
   ];
 
-  const panels = {
-    overview: (
-      <ReviewerOverview
-        chain={chain}
-        profile={profile}
-        feed={feed}
-        wallet={wallet}
-        walletLoading={walletLoading}
-        loadingFeed={loadingFeed}
-        onLoadOlder={onLoadOlder}
-      />
-    ),
-    agents: <ReviewerAgentsTable agents={profile.perAgent} slug={chain.slug} />,
-    feedback: <ReviewerFeedbackTable items={feed.items} chain={chain} />,
-  };
-
-  return <TabBar tabs={tabs} label="Reviewer views" panels={panels} />;
+  return <TabBar tabs={tabs} label="Reviewer views" />;
 }

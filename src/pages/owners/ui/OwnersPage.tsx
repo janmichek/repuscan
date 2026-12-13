@@ -1,7 +1,6 @@
 import { useParams } from '@tanstack/react-router';
 import { Wallet } from 'lucide-react';
 import { PageHeader } from '../../../shared/ui';
-import { NetworkPicker } from '../../../features/network-picker';
 import { OwnersResults } from './OwnersResults';
 import { useOwnersWindow } from './useOwnersWindow';
 
@@ -17,7 +16,6 @@ export function OwnersPage() {
         facts={window.facts}
         note={window.note}
         loading={window.loading && !window.owners}
-        actions={<NetworkPicker routeName="owners" slug={slug} />}
       />
 
       <OwnersResults

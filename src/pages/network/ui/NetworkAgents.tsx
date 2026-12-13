@@ -1,31 +1,40 @@
 import { Link } from '@tanstack/react-router';
+import { Users } from 'lucide-react';
 import type { ChainInfo } from '../../../shared/lib/explorer';
-import { formatNumber, useSort } from '../../../shared/lib/explorer';
+import { formatNumber } from '../../../shared/lib/explorer';
 import type { AgentActivity } from '../../../shared/lib/explorer';
-import { SortHeaderRow } from '../../../shared/ui';
+import {
+  EmptyState,
+  SortHeaderRow,
+  useTable,
+  type TableColumn,
+  TableWrap,
+} from '../../../shared/ui';
+
+const AGENT_COLUMNS: TableColumn<AgentActivity>[] = [
+  { key: 'agent', label: 'Agent', value: (row) => row.agentName ?? `Agent #${row.tokenId}` },
+  { key: 'reviews', label: 'Feedback', numeric: true, value: (row) => row.rows },
+  { key: 'reviewers', label: 'Reviewers', numeric: true, value: (row) => row.reviewers },
+  { key: 'average', label: 'Avg rating', numeric: true, value: (row) => row.average },
+];
 
 export function NetworkAgents({ rows, chain }: { rows: AgentActivity[]; chain: ChainInfo }) {
-  const { sorted, state, toggle } = useSort(rows, [
-    { key: 'agent', value: (row) => row.agentName ?? `Agent #${row.tokenId}` },
-    { key: 'reviews', value: (row) => row.rows, numeric: true },
-    { key: 'reviewers', value: (row) => row.reviewers, numeric: true },
-    { key: 'average', value: (row) => row.average, numeric: true },
-  ]);
+  const { sorted, state, toggle, columns } = useTable(rows, AGENT_COLUMNS);
+
+  if (rows.length === 0)
+    return (
+      <EmptyState
+        icon={Users}
+        title="No agent activity"
+        hint="No agent in this window has feedback yet."
+      />
+    );
 
   return (
-    <div className="table-wrap">
+    <TableWrap>
       <table>
         <thead>
-          <SortHeaderRow
-            columns={[
-              { key: 'agent', label: 'Agent' },
-              { key: 'reviews', label: 'Feedback', numeric: true },
-              { key: 'reviewers', label: 'Reviewers', numeric: true },
-              { key: 'average', label: 'Avg rating', numeric: true },
-            ]}
-            state={state}
-            toggle={toggle}
-          />
+          <SortHeaderRow columns={columns} state={state} toggle={toggle} />
         </thead>
         <tbody>
           {sorted.map((row) => (
@@ -49,6 +58,6 @@ export function NetworkAgents({ rows, chain }: { rows: AgentActivity[]; chain: C
           ))}
         </tbody>
       </table>
-    </div>
+    </TableWrap>
   );
 }

@@ -1,11 +1,6 @@
-import { chainById, formatScore } from '../../../shared/lib/explorer';
+import { chainById, formatScore, isNestedControl } from '../../../shared/lib/explorer';
 import type { FeedbackEvent } from '../../../shared/lib/explorer';
-import {
-  ChainName,
-  FeedbackTagsCell,
-  FeedbackTextCell,
-  FeedbackWhenCell,
-} from '../../../shared/ui';
+import { ChainName, FeedbackNote, FeedbackTagsCell, FeedbackWhenCell } from '../../../shared/ui';
 import { FeedbacksAgentCell } from './FeedbacksAgentCell';
 import { FeedbacksReviewerCell } from './FeedbacksReviewerCell';
 
@@ -27,6 +22,8 @@ export function FeedbacksTableRow({ row, slug, all, onOpen }: Props) {
       aria-label={`Open ${row.agentName ?? `Agent #${row.tokenId}`}`}
       onClick={(event) => onOpen(row, event)}
       onKeyDown={(event) => {
+        if (isNestedControl(event.target)) return;
+
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
           onOpen(row);
@@ -44,7 +41,9 @@ export function FeedbacksTableRow({ row, slug, all, onOpen }: Props) {
         <b>{formatScore(row.value)}</b>
       </td>
       <FeedbackTagsCell row={row} />
-      <FeedbackTextCell row={row} />
+      <td className="text-cell">
+        <FeedbackNote uri={row.feedbackURI} />
+      </td>
       <FeedbackWhenCell createdAt={row.createdAt} />
     </tr>
   );

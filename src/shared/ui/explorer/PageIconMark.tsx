@@ -56,7 +56,7 @@ export function PageIconMark({ icon: Icon }: Props) {
         />
       </svg>
       <span className="page-header-icon-glyph">
-        <Icon size={20} strokeWidth={2} />
+        <Icon size={32} strokeWidth={2} />
       </span>
     </span>
   );

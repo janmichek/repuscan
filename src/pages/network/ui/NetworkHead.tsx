@@ -1,9 +1,8 @@
 import { addressExplorerUrl } from '../../../shared/lib/explorer';
 import type { ChainInfo } from '../../../shared/lib/explorer';
 import { ChainIcon, EntityHead } from '../../../shared/ui';
-import { NetworkPicker } from '../../../features/network-picker';
 
-export function NetworkHead({ chain, slug }: { chain: ChainInfo; slug: string }) {
+export function NetworkHead({ chain }: { chain: ChainInfo }) {
   return (
     <EntityHead
       mark={<ChainIcon chainId={chain.chainId} name={chain.name} size={64} />}
@@ -21,10 +20,6 @@ export function NetworkHead({ chain, slug }: { chain: ChainInfo; slug: string })
           </a>
         </>
       }
-    >
-      <div className="scope-pick">
-        <NetworkPicker routeName="network" slug={slug} allowAll={false} />
-      </div>
-    </EntityHead>
+    />
   );
 }

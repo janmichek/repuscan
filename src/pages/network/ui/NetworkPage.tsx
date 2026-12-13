@@ -13,7 +13,7 @@ export function NetworkPage() {
 
   return (
     <>
-      <NetworkHead chain={feed.chain} slug={slug} />
+      <NetworkHead chain={feed.chain} />
       <NetworkBody
         chain={feed.chain}
         error={feed.error}

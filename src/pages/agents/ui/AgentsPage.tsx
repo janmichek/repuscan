@@ -23,7 +23,6 @@ export function AgentsPage() {
   return (
     <>
       <AgentsHero
-        chainCount={feed.envChains.length}
         initialQuery={state.q}
         onSearch={(query) => state.pushQuery({ q: query, page: 0 })}
       />

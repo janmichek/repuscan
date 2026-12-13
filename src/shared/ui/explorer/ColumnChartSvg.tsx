@@ -13,6 +13,7 @@ type Props = {
   hover: number | undefined;
   onHover: (index: number | undefined) => void;
   markerX: number | undefined;
+  label: string;
 };
 
 export function ColumnChartSvg({
@@ -28,9 +29,10 @@ export function ColumnChartSvg({
   hover,
   onHover,
   markerX,
+  label,
 }: Props) {
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} height={height} role="img">
+    <svg viewBox={`0 0 ${width} ${height}`} height={height} role="img" aria-label={label}>
       <g className="grid">
         {ticks.map((tick) => (
           <line

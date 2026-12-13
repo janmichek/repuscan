@@ -1,9 +1,17 @@
 import { Link } from '@tanstack/react-router';
+import { ShieldCheck } from 'lucide-react';
 import type { ChainInfo } from '../../../shared/lib/explorer';
 import { formatNumber, shortAddress, useSort } from '../../../shared/lib/explorer';
 import type { SuspectReviewer } from '../../../shared/lib/explorer';
 import { LABEL_DOCS, LABEL_INFO } from '../../../shared/lib/explorer';
-import { AddressIdenticon, Hint, ReviewerChip, SortHeader } from '../../../shared/ui';
+import {
+  AddressIdenticon,
+  EmptyState,
+  Hint,
+  ReviewerChip,
+  SortHeader,
+  TableWrap,
+} from '../../../shared/ui';
 
 export function NetworkSuspects({ rows, chain }: { rows: SuspectReviewer[]; chain: ChainInfo }) {
   const { sorted, state, toggle } = useSort(rows, [
@@ -14,10 +22,16 @@ export function NetworkSuspects({ rows, chain }: { rows: SuspectReviewer[]; chai
   ]);
 
   if (rows.length === 0)
-    return <p className="muted">No reviewer in this window trips a reviewer rule.</p>;
+    return (
+      <EmptyState
+        icon={ShieldCheck}
+        title="No suspect reviewers"
+        hint="No reviewer in this window trips a reviewer rule."
+      />
+    );
 
   return (
-    <div className="table-wrap">
+    <TableWrap>
       <table>
         <thead>
           <tr>
@@ -76,6 +90,6 @@ export function NetworkSuspects({ rows, chain }: { rows: SuspectReviewer[]; chai
           ))}
         </tbody>
       </table>
-    </div>
+    </TableWrap>
   );
 }

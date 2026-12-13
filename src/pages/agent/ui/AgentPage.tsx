@@ -1,9 +1,12 @@
+import { Link } from '@tanstack/react-router';
+import { SearchX } from 'lucide-react';
 import {
   AgentAvatar,
   AgentHeadSkeleton,
   AgentQueryError,
   ChainIcon,
   ChainName,
+  EmptyState,
   EntityHead,
   ReputationPanel,
   Skeleton,
@@ -30,12 +33,22 @@ export function AgentPage() {
 
   if (agent === null) {
     return (
-      <section className="state">
-        <h1>Agent #{id} not found</h1>
-        <p className="muted">
-          No such token in the <ChainName chainId={chain.chainId} name={chain.name} /> identity registry.
-        </p>
-      </section>
+      <EmptyState
+      titleLevel={1}
+        icon={SearchX}
+        title={`Agent #${id} not found`}
+        hint={
+          <>
+            No such token in the <ChainName chainId={chain.chainId} name={chain.name} /> identity
+            registry.
+          </>
+        }
+        action={
+          <Link className="btn btn-primary" to="/agents/$slug" params={{ slug: chain.slug }}>
+            Browse {chain.name} agents
+          </Link>
+        }
+      />
     );
   }
 
@@ -86,8 +99,6 @@ export function AgentPage() {
               </>
             ) : (
               <>
-                {file?.active === true ? <span className="chip ok">active</span> : null}
-                {file?.active === false ? <span className="chip">inactive</span> : null}
                 {file?.x402Support ? <span className="chip accent">x402</span> : null}
                 {(file?.supportedTrust ?? []).map((trust) => (
                   <span key={trust} className="chip">
@@ -96,18 +107,20 @@ export function AgentPage() {
                 ))}
               </>
             )}
-            <span className="meta-actions">
-              <StarButton
-                kind="agent"
-                chainId={chain.chainId}
-                id={agent.tokenId}
-                label={name}
-                {...(file?.image ? { image: file.image } : {})}
-              />
-              <a href={agentScanUrl(chain, agent.tokenId)} target="_blank" rel="noopener noreferrer">
-                8004scan<span className="ext-arrow" aria-hidden="true"> ↗</span>
-              </a>
-            </span>
+          </>
+        }
+        actions={
+          <>
+            <StarButton
+              kind="agent"
+              chainId={chain.chainId}
+              id={agent.tokenId}
+              label={name}
+              {...(file?.image ? { image: file.image } : {})}
+            />
+            <a href={agentScanUrl(chain, agent.tokenId)} target="_blank" rel="noopener noreferrer">
+              8004scan<span className="ext-arrow" aria-hidden="true"> ↗</span>
+            </a>
           </>
         }
       />

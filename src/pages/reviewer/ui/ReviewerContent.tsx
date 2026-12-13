@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react';
 import type { ChainInfo, FeedWindow, ReviewerProfile } from '../../../shared/lib/explorer';
-import { ChartSkeleton, TilesSkeleton } from '../../../shared/ui';
+import { BrandLoader } from '../../../shared/ui';
 import { ReviewerTabs } from './ReviewerTabs';
 import type { ReviewerWallet } from './useReviewerWallet';
 
@@ -26,6 +27,16 @@ export function ReviewerContent({
   onRetry,
   onLoadOlder,
 }: Props) {
+  const [slow, setSlow] = useState(false);
+
+  useEffect(() => {
+    if (profile && feed) return undefined;
+
+    const timer = window.setTimeout(() => setSlow(true), 8000);
+
+    return () => window.clearTimeout(timer);
+  }, [profile, feed]);
+
   if (feedError) {
     return (
       <p className="notice">
@@ -39,14 +50,17 @@ export function ReviewerContent({
 
   if (!profile || !feed) {
     return (
-      <div aria-busy="true" aria-live="polite">
-        <span className="sr-only">Loading its feedback</span>
-        <TilesSkeleton count={6} />
-        <div className="chart-grid">
-          <ChartSkeleton />
-          <ChartSkeleton />
-        </div>
-      </div>
+      <>
+        <BrandLoader label="Loading its feedback" />
+        {slow ? (
+          <p className="muted note">
+            This is taking longer than usual.{' '}
+            <button type="button" onClick={onRetry}>
+              Retry
+            </button>
+          </p>
+        ) : null}
+      </>
     );
   }
 

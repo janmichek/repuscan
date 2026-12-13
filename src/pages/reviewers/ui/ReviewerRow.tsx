@@ -1,12 +1,13 @@
 import {
   LABEL_DOCS,
   LABEL_INFO,
+  chainById,
   formatNumber,
   networkNames,
   shortAddress,
   type ReviewerSummary,
 } from '../../../shared/lib/explorer';
-import { AddressIdenticon, Hint, ReviewerChip } from '../../../shared/ui';
+import { AddressIdenticon, ChainName, Hint, ReviewerChip } from '../../../shared/ui';
 
 type Props = {
   reviewer: ReviewerSummary;
@@ -42,7 +43,16 @@ export function ReviewerRow({ reviewer, all, onOpen }: Props) {
       {all ? (
         <td>
           <Hint text={networkNames(reviewer.chainIds)} plain>
-            <span>{networkNames(reviewer.chainIds)}</span>
+            <span className="chain-list">
+              {reviewer.chainIds.map((chainId) => (
+                <ChainName
+                  key={chainId}
+                  chainId={chainId}
+                  name={chainById(chainId)?.shortName ?? String(chainId)}
+                  size={14}
+                />
+              ))}
+            </span>
           </Hint>
         </td>
       ) : null}

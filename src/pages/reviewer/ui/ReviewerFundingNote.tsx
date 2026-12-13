@@ -24,7 +24,11 @@ export function ReviewerFundingNote({ chain, wallet, loading }: Props) {
   } else if (wallet?.fundingError) {
     body = <span className="muted">Funding lookup failed: {wallet.fundingError}</span>;
   } else if (wallet?.funding === null) {
-    body = <span className="muted">No incoming transfer among its first transactions.</span>;
+    body = (
+      <span className="muted">
+        <b className="section-label">Funding</b> No incoming transfer among its first transactions.
+      </span>
+    );
   }
 
   return <p className="note">{body}</p>;

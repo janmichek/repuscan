@@ -1,53 +1,35 @@
 import { useNavigate } from '@tanstack/react-router';
-import {
-  formatNumber,
-  isNestedControl,
-  useSort,
-  type ReviewerProfile,
-  type SortColumn,
-} from '../../../shared/lib/explorer';
-import { SortHeaderRow } from '../../../shared/ui';
+import { formatNumber, type ReviewerProfile } from '../../../shared/lib/explorer';
+import { SortHeaderRow, useTable, type TableColumn, TableWrap } from '../../../shared/ui';
+import { openReviewerAgent } from './openReviewerAgent';
 
 type AgentShare = ReviewerProfile['perAgent'][number];
 
 type Props = { agents: AgentShare[]; slug: string };
 
-const AGENT_COLUMNS: SortColumn<AgentShare>[] = [
-  { key: 'agent', value: (agent) => agent.agentName ?? `Agent #${agent.tokenId}` },
-  { key: 'reviews', value: (agent) => agent.rows, numeric: true },
-  { key: 'average', value: (agent) => agent.ratingAverage, numeric: true },
-  { key: 'revoked', value: (agent) => agent.revoked, numeric: true },
+const AGENT_COLUMNS: TableColumn<AgentShare>[] = [
+  {
+    key: 'agent',
+    label: 'Agent',
+    value: (agent) => agent.agentName ?? `Agent #${agent.tokenId}`,
+  },
+  { key: 'reviews', label: 'Feedback', numeric: true, value: (agent) => agent.rows },
+  { key: 'average', label: 'Avg rating', numeric: true, value: (agent) => agent.ratingAverage },
+  { key: 'revoked', label: 'Revoked', numeric: true, value: (agent) => agent.revoked },
 ];
 
 export function ReviewerAgentsTable({ agents, slug }: Props) {
   const navigate = useNavigate();
-  const { sorted, state, toggle } = useSort(agents, AGENT_COLUMNS);
-
-  function open(tokenId: bigint, event?: { target: EventTarget | null }) {
-    if (event && isNestedControl(event.target)) return;
-
-    void navigate({
-      to: '/agents/$slug/$id',
-      params: { slug, id: tokenId.toString() },
-    });
-  }
+  const { sorted, state, toggle, columns } = useTable(agents, AGENT_COLUMNS);
+  const open = openReviewerAgent(navigate, slug);
 
   return (
     <section className="panel">
       <h3>Agents it rated</h3>
-      <div className="table-wrap">
+      <TableWrap>
         <table>
           <thead>
-            <SortHeaderRow
-              columns={[
-                { key: 'agent', label: 'Agent' },
-                { key: 'reviews', label: 'Feedback', numeric: true },
-                { key: 'average', label: 'Avg rating', numeric: true },
-                { key: 'revoked', label: 'Revoked', numeric: true },
-              ]}
-              state={state}
-              toggle={toggle}
-            />
+            <SortHeaderRow columns={columns} state={state} toggle={toggle} />
           </thead>
           <tbody>
             {sorted.map((agent) => (
@@ -78,7 +60,7 @@ export function ReviewerAgentsTable({ agents, slug }: Props) {
             ))}
           </tbody>
         </table>
-      </div>
+      </TableWrap>
     </section>
   );
 }

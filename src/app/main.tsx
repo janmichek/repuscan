@@ -3,6 +3,9 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import type { RootOptions } from 'react-dom/client';
 import '../shared/lib/explorer/classic.css';
+import '../shared/lib/explorer/styles/chrome.css';
+import '../shared/lib/explorer/styles/data.css';
+import '../shared/lib/explorer/styles/content.css';
 import { App } from './App';
 import { PrivyBoundary } from './PrivyBoundary';
 

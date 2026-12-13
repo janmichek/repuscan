@@ -1,5 +1,6 @@
 import type { AgentSummary, ChainInfo, ReputationSummary } from '../../../shared/lib/explorer';
-import { ChainName } from '../../../shared/ui';
+import { Bot } from 'lucide-react';
+import { ChainName, EmptyState } from '../../../shared/ui';
 import { OwnerAgentsTable } from './OwnerAgentsTable';
 import { OwnerPager } from './OwnerPager';
 import type { OwnerOrder, OwnerSort } from './ownerSearch';
@@ -24,16 +25,20 @@ export function OwnerResults(props: Props) {
   return (
     <div className="table-zone">
       {props.items.length === 0 ? (
-        <section className="state muted">
-          {props.page > 0 ? (
-            <>No more agents on this page.</>
-          ) : (
-            <>
-              This address owns no agents on{' '}
-              <ChainName chainId={props.chain.chainId} name={props.chain.name} />.
-            </>
-          )}
-        </section>
+        <EmptyState
+          icon={Bot}
+          title={props.page > 0 ? 'No more agents' : 'No agents on this chain'}
+          hint={
+            props.page > 0 ? (
+              'You reached the end of this owner’s agents.'
+            ) : (
+              <>
+                This address owns no agents on{' '}
+                <ChainName chainId={props.chain.chainId} name={props.chain.name} />.
+              </>
+            )
+          }
+        />
       ) : (
         <OwnerAgentsTable
           items={props.items}

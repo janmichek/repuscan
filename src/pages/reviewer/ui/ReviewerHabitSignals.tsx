@@ -1,5 +1,6 @@
+import { ShieldCheck } from 'lucide-react';
 import { LABEL_INFO, type ReviewerLabel } from '../../../shared/lib/explorer';
-import { ReviewerChip } from '../../../shared/ui';
+import { EmptyState, ReviewerChip } from '../../../shared/ui';
 
 export function ReviewerHabitSignals({ labels }: { labels: ReviewerLabel[] }) {
   return (
@@ -25,9 +26,12 @@ export function ReviewerHabitSignals({ labels }: { labels: ReviewerLabel[] }) {
           </tbody>
         </table>
       ) : (
-        <p className="muted">
-          No reviewer rule fired: varied values, more than one agent, no bulk days.
-        </p>
+        <EmptyState
+          compact
+          icon={ShieldCheck}
+          title="No reviewer rule fired"
+          hint="Varied values, more than one agent, no bulk days."
+        />
       )}
     </>
   );

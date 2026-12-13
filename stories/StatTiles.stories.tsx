@@ -43,6 +43,10 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+export const Band: Story = {
+  args: { band: true },
+};
+
 export const Loading: Story = {
   args: {
     tiles: TILES.map((tile) => ({ ...tile, loading: true })),

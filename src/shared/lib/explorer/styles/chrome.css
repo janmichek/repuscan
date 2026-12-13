@@ -1,0 +1,145 @@
+/* Shell, page surface and nav overrides. */
+
+.entity-head-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+@media (max-width: 760px) {
+  .entity-head {
+    flex-wrap: wrap;
+  }
+
+  .entity-head-body {
+    flex: 1 1 220px;
+  }
+
+  .entity-head-actions {
+    width: 100%;
+    justify-content: flex-end;
+    margin-top: 4px;
+  }
+}
+
+/* Every subpage sits on the same surface as Docs. ------------------------- */
+
+.page {
+  position: relative;
+  isolation: isolate;
+  min-height: calc(100dvh - 150px);
+  padding: 0 30px;
+  border-radius: 14px;
+}
+
+.page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      820px 300px at 88% -4%,
+      color-mix(in srgb, var(--accent) 12%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      640px 240px at 60% 0%,
+      color-mix(in srgb, var(--mint-stroke) 6%, transparent),
+      transparent 72%
+    ),
+    color-mix(in srgb, var(--surface-2) 46%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 36%, transparent);
+  pointer-events: none;
+}
+
+/* Docs already provides its own inner rhythm; the page is the surface now. */
+.docs {
+  padding-inline: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding-inline: 16px;
+  }
+}
+
+/* The active nav item underlines; the arc before the label is gone. ------- */
+
+.nav a {
+  padding: 7px 11px;
+}
+
+.nav a[data-active='true']::before {
+  content: none;
+  animation: none;
+}
+
+.nav a[data-active='true']::after {
+  content: '';
+  position: absolute;
+  right: 50%;
+  bottom: -1px;
+  left: 50%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  animation: underline-in 0.35s var(--ease) forwards;
+}
+
+/* Mobile chrome keeps overflow visible instead of silently clipping. -------- */
+
+@media (max-width: 760px) {
+  .nav {
+    padding-inline: 18px;
+    scroll-padding-inline: 18px;
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 36px,
+      #000 calc(100% - 24px),
+      transparent 100%
+    );
+  }
+
+  .table-wrap {
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 18px), transparent 100%);
+  }
+
+  .tabbar {
+    scrollbar-width: none;
+  }
+
+  .tabbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* A table that scrolls says so, and stops saying it at the end. ----------- */
+
+.table-scroll-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 20px;
+}
+
+.table-scroll-cue {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-2) 88%, transparent);
+  color: var(--muted);
+  font: 600 9.5px/1.2 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.table-scroll-cue.is-end {
+  visibility: hidden;
+}

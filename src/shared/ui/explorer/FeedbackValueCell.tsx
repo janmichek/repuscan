@@ -14,7 +14,7 @@ export function FeedbackValueCell({ row, stats }: { row: Feedback; stats: RowSta
       {row.revoked ? <FlagChip flag="revoked" /> : null}
       <FeedbackKindMark stats={stats} />
       {rating !== null ? (
-        <Hint text="Normalised rating used by the Filtered score" plain>
+        <Hint text="Registry value → normalised rating (0–100) used by the Filtered score" plain>
           <small className="muted">→ {formatScore(rating * 100)}</small>
         </Hint>
       ) : null}

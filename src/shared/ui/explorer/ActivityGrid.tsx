@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
-import { DAY } from './activityMath';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { DAY, monthLabelsOf } from './activityMath';
 import { formatDate } from '../../lib/explorer';
 import type { ActivityCell } from './activityMath';
 import { ActivityGridHead } from './ActivityGridHead';
 import { ActivityGridLegend } from './ActivityGridLegend';
 import { ActivityGridWeeks } from './ActivityGridWeeks';
-import { monthLabelsOf, visibleWeeks } from './activityWeeks';
+import { visibleWeeks } from './activityWeeks';
 
 function yearWeeks(year: number, perDay: Map<number, number>): (ActivityCell | null)[][] {
   const start = Date.UTC(year, 0, 1) / 1000 / DAY;
@@ -40,6 +40,36 @@ function yearWeeks(year: number, perDay: Map<number, number>): (ActivityCell | n
   return out;
 }
 
+function useNow(intervalMs = 60_000): number {
+  const [now, setNow] = useState(() => Date.now() / 1000);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now() / 1000), intervalMs);
+
+    return () => window.clearInterval(timer);
+  }, [intervalMs]);
+
+  return now;
+}
+
+function useYearScroll(year: number | undefined) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  /* Phones open the current year on the latest weeks; wider screens start in January. */
+  useEffect(() => {
+    const node = ref.current;
+
+    if (!node) return;
+
+    const latest =
+      year === new Date().getUTCFullYear() && window.matchMedia('(max-width: 560px)').matches;
+
+    node.scrollLeft = latest ? node.scrollWidth : 0;
+  }, [year]);
+
+  return ref;
+}
+
 export function ActivityGrid({ times, label }: { times: number[]; label?: string }) {
   const perDay = useMemo(() => {
     const map = new Map<number, number>();
@@ -72,19 +102,13 @@ export function ActivityGrid({ times, label }: { times: number[]; label?: string
   }, [perDay]);
 
   const [page, setPage] = useState(() => Math.max(0, years.length - 1));
-  const [now, setNow] = useState(() => Date.now() / 1000);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now() / 1000), 60_000);
-
-    return () => window.clearInterval(timer);
-  }, []);
-
+  const now = useNow();
   const current = Math.min(page, Math.max(0, years.length - 1));
   const year = years[current];
   const weeks = useMemo(() => (year === undefined ? [] : yearWeeks(year, perDay)), [year, perDay]);
   const visible = useMemo(() => visibleWeeks(weeks), [weeks]);
   const labels = useMemo(() => monthLabelsOf(visible), [visible]);
+  const gridRef = useYearScroll(year);
 
   const total = useMemo(() => {
     if (year === undefined) return 0;
@@ -120,7 +144,7 @@ export function ActivityGrid({ times, label }: { times: number[]; label?: string
       {years.length > 0 ? (
         <>
           <div className="activity-body">
-            <ActivityGridWeeks weeks={visible} year={year} labels={labels} />
+            <ActivityGridWeeks weeks={visible} year={year} labels={labels} scrollRef={gridRef} />
             <dl className="activity-facts">
               <div>
                 <dt>Last 30 days</dt>

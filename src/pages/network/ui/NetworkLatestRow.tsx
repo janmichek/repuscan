@@ -4,8 +4,8 @@ import { formatScore, shortAddress } from '../../../shared/lib/explorer';
 import {
   AddressIdenticon,
   FeedbackFileCell,
+  FeedbackNote,
   FeedbackTagsCell,
-  FeedbackTextCell,
   FeedbackWhenCell,
 } from '../../../shared/ui';
 
@@ -40,7 +40,9 @@ export function NetworkLatestRow({ row, chain }: { row: FeedbackEvent; chain: Ch
         <b>{formatScore(row.value)}</b>
       </td>
       <FeedbackTagsCell row={row} />
-      <FeedbackTextCell row={row} />
+      <td className="text-cell">
+        <FeedbackNote uri={row.feedbackURI} />
+      </td>
       <FeedbackFileCell row={row} />
       <FeedbackWhenCell createdAt={row.createdAt} />
     </tr>

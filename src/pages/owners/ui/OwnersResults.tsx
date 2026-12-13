@@ -1,5 +1,6 @@
+import { Wallet } from 'lucide-react';
 import type { OwnerEntry } from '../../../shared/lib/explorer';
-import { TableSkeleton } from '../../../shared/ui';
+import { EmptyState, TableSkeleton } from '../../../shared/ui';
 import { OwnersPager } from './OwnersPager';
 import { OwnersTable } from './OwnersTable';
 
@@ -16,10 +17,6 @@ type Props = {
   hasMore: boolean;
   onRetry: () => void;
 };
-
-function emptyMessage(page: number): string {
-  return page > 0 ? 'No owners on this page.' : 'No owners found in the indexed agents.';
-}
 
 export function OwnersResults({
   owners,
@@ -70,7 +67,15 @@ export function OwnersResults({
   if (owners.length === 0) {
     return (
       <div className="table-zone">
-        <p className="state muted">{emptyMessage(page)}</p>
+        <EmptyState
+          icon={Wallet}
+          title={page > 0 ? 'No owners on this page' : 'No owners found'}
+          hint={
+            page > 0
+              ? 'Go back a page or widen the window.'
+              : 'Owners appear once their agents are in the indexed window.'
+          }
+        />
         {pager}
       </div>
     );

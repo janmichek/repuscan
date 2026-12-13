@@ -1,7 +1,8 @@
-import { useParams } from '@tanstack/react-router';
+import { Link, useParams } from '@tanstack/react-router';
+import { SearchX } from 'lucide-react';
 import { fetchNetworks } from '../../../shared/api';
 import { fetchScanAgentDetail, useAsync } from '../../../shared/lib/explorer';
-import { AgentHeadSkeleton, AgentQueryError } from '../../../shared/ui';
+import { AgentHeadSkeleton, AgentQueryError, EmptyState } from '../../../shared/ui';
 import { ScanAgentDetail } from './ScanAgentDetail';
 
 function parseChainId(value: string): number | undefined {
@@ -39,10 +40,17 @@ export function ScanAgentPage() {
 
   if (agentQuery.data === null) {
     return (
-      <section className="state">
-        <h1>Agent #{id} not found</h1>
-        <p className="muted">8004scan has no record of this agent.</p>
-      </section>
+      <EmptyState
+        titleLevel={1}
+        icon={SearchX}
+        title={`Agent #${id} not found`}
+        hint="8004scan has no record of this agent."
+        action={
+          <Link className="btn btn-primary" to="/agents/$slug" params={{ slug: 'all' }}>
+            Open the explorer
+          </Link>
+        }
+      />
     );
   }
 

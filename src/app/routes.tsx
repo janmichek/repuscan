@@ -6,6 +6,7 @@ import { DocsPage } from '../pages/docs';
 import { FeedbackDetailPage } from '../pages/feedbacks';
 import { FeedbacksPage } from '../pages/feedbacks';
 import { NetworkPage } from '../pages/network';
+import { NotFoundPage } from '../pages/not-found';
 import { OwnerPage } from '../pages/owner';
 import { OwnersPage, ownersSearchSchema } from '../pages/owners';
 import { ReviewerPage } from '../pages/reviewer';
@@ -15,7 +16,6 @@ import { StarredPage } from '../pages/starred';
 import { ALL_NETWORKS, findChainBySlug } from '../shared/lib/explorer';
 import { Layout } from './Layout';
 import { RouteError } from './RouteError';
-import { RouteNotFound } from './RouteNotFound';
 
 const ratedInput = z.union([
   z.literal('1'),
@@ -60,7 +60,7 @@ function chainGuard(slug: string, list: 'agents' | 'owners' | 'reviewers') {
 const rootRoute = createRootRoute({
   component: Layout,
   errorComponent: RouteError,
-  notFoundComponent: RouteNotFound,
+  notFoundComponent: NotFoundPage,
 });
 
 const indexRoute = createRoute({
@@ -158,6 +158,12 @@ const starredRoute = createRoute({
   component: StarredPage,
 });
 
+const notFoundRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '*',
+  component: NotFoundPage,
+});
+
 export const router = createRouter({
   routeTree: rootRoute.addChildren([
     indexRoute,
@@ -173,6 +179,7 @@ export const router = createRouter({
     scanRoute,
     docsRoute,
     starredRoute,
+    notFoundRoute,
   ]),
 });
 

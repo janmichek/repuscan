@@ -9,7 +9,7 @@ type Props = {
 
 export function StatTiles({ tiles, band }: Props) {
   return (
-    <div className={band ? 'tiles tiles-band' : 'tiles'}>
+    <div className={band ? 'tiles tiles-band' : 'tiles'} data-count={Math.min(tiles.length, 6)}>
       {tiles.map((tile) => (
         <TileBox key={tile.label} tile={tile} />
       ))}

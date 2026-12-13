@@ -3,12 +3,11 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 
 type Props = {
-  chainCount: number;
   initialQuery: string;
   onSearch: (query: string) => void;
 };
 
-export function AgentsHero({ chainCount, initialQuery, onSearch }: Props) {
+export function AgentsHero({ initialQuery, onSearch }: Props) {
   const [input, setInput] = useState(initialQuery);
 
   function submit(event: FormEvent) {
@@ -21,8 +20,7 @@ export function AgentsHero({ chainCount, initialQuery, onSearch }: Props) {
       <p className="agents-hero-kicker">ERC-8004 · independent reputation index</p>
       <h1>Explore 8004 reputations</h1>
       <p className="agents-hero-sub">
-        Evaluate reputation, browse feedbacks and investigate for trustless agents
-        {chainCount > 0 ? ` across ${chainCount} chains` : ''}.
+        Evaluate reputation, browse feedbacks and investigate for trustless agents.
       </p>
       <form className="agents-hero-search" role="search" onSubmit={submit}>
         <label className="agents-hero-field">

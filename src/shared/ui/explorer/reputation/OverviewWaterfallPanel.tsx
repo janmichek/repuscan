@@ -1,40 +1,61 @@
 import { Link } from '@tanstack/react-router';
 import type { ReputationReport } from '../../../lib/explorer/data/reputation/report';
 import { formatNumber, formatSigned } from '../../../lib/explorer';
-import { Hint } from '../Hint';
-import { deltaClass, STEP_DOCS } from './waterfallMeta';
+import { deltaClass } from './waterfallMeta';
+import { ScoreStepRow } from './ScoreStepRow';
+
+type Steps = ReputationReport['waterfall'];
+
+function netOf(steps: Steps): number | null {
+  const first = steps[0];
+  const last = steps[steps.length - 1];
+
+  if (first?.average == null || last?.average == null) return null;
+
+  return last.average - first.average;
+}
 
 export function OverviewWaterfallPanel({ rep }: { rep: ReputationReport }) {
+  const steps = rep.waterfall;
+  const first = steps[0];
+  const last = steps[steps.length - 1];
+  const net = netOf(steps);
+  const maxDelta = Math.max(0.01, ...steps.map((step) => Math.abs(step.delta ?? 0)));
+
   return (
-    <section className="panel score-panel">
-      <h3>
-        How the score is built
-        <small className="muted">
-          <Link to="/docs" hash="score">
-            how it works
-          </Link>
-        </small>
-      </h3>
-      <ol className="bars waterfall score-bars">
-        <li className="bar-head" aria-hidden="true">
-          <span>Step</span>
-          <span className="bar-value">Score</span>
-          <span className="bar-delta">Δ</span>
-          <span className="bar-note">Rows</span>
-        </li>
-        {rep.waterfall.map((step) => (
-          <li key={step.id} className={step.id !== 'all' && step.rows === 0 ? 'idle' : undefined}>
-            <Hint text={step.rule} docs={STEP_DOCS.get(step.id) ?? 'metrics'}>
-              <span className="bar-label tip">{step.label}</span>
-            </Hint>
-            <span className="bar-value">{formatNumber(step.average)}</span>
-            <span className={deltaClass(step.delta)}>
-              {step.id === 'all' ? '' : formatSigned(step.delta)}
+    <section className="panel score-panel score-build">
+      <header className="score-build-head">
+        <h3>
+          How the score is built
+          <small className="muted">
+            <Link to="/docs" hash="score">
+              how it works
+            </Link>
+          </small>
+        </h3>
+        <div className="score-build-summary">
+          <div className="score-build-score">
+            <span className="score-build-start">{formatNumber(first?.average)}</span>
+            <span className="score-build-arrow" aria-hidden="true">
+              →
             </span>
-            <span className="bar-note muted">
-              {step.rows} row{step.rows === 1 ? '' : 's'}
-            </span>
-          </li>
+            <strong className="score-build-final">{formatNumber(last?.average)}</strong>
+            <span className={`${deltaClass(net)} score-build-net`}>{formatSigned(net)}</span>
+          </div>
+          <span className="score-build-rows">
+            {first?.rows ?? '—'} → {last?.rows ?? '—'} rows
+          </span>
+        </div>
+      </header>
+      <ol className="score-steps">
+        {steps.map((step, index) => (
+          <ScoreStepRow
+            key={step.id}
+            step={step}
+            index={index}
+            maxDelta={maxDelta}
+            final={index === steps.length - 1}
+          />
         ))}
       </ol>
     </section>

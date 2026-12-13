@@ -1,10 +1,10 @@
 import type { FeedbackEvent } from '../../../shared/lib/explorer';
-import { TableSkeleton } from '../../../shared/ui';
+import { TableSkeleton, columnLabels, numericLabels, type TableColumn } from '../../../shared/ui';
 import { FeedbacksTable } from './FeedbacksTable';
-import { feedbackHeaders } from './feedbacksFacts';
 
 type Props = {
   all: boolean;
+  columns: TableColumn<FeedbackEvent>[];
   error: string | undefined;
   load: () => Promise<void>;
   loaded: boolean;
@@ -17,6 +17,7 @@ type Props = {
 
 export function FeedbacksContent({
   all,
+  columns,
   error,
   load,
   loaded,
@@ -39,13 +40,18 @@ export function FeedbacksContent({
 
   if (!loaded) {
     return (
-      <TableSkeleton label="Loading feedback" headers={feedbackHeaders(all)} numeric={['Value']} />
+      <TableSkeleton
+        label="Loading feedback"
+        headers={columnLabels(columns)}
+        numeric={numericLabels(columns)}
+      />
     );
   }
 
   return (
     <FeedbacksTable
       rows={rows}
+      columns={columns}
       all={all}
       slug={slug}
       sortState={sortState}

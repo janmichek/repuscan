@@ -3,17 +3,29 @@ import { useMemo } from 'react';
 import { fetchFeedbacks, type FeedbackListQuery } from '../../../api';
 import { sourceFor } from '../data';
 import { loadFeedWindow, type FeedWindow } from '../data/feed';
-import { isChainIndexedFresh, scopeIndexState } from '../data/freshness';
-import type { FeedbackEvent } from '../data/types';
-import type { Network } from '@shared/schemas';
+import { scopeIndexState } from '../data/freshness';
+import type { FeedbackEvent, FeedbackQuery } from '../data/types';
 import { useChainLoad } from './useChainLoad';
 import { useNetworksStatus } from './useNetworksStatus';
 import type { Scope } from './useScope';
 
 const INDEX_PAGE_SIZE = 100;
 
-function feedbackQuery(scope: Scope, page: number): FeedbackListQuery {
-  const params: FeedbackListQuery = { pageSize: INDEX_PAGE_SIZE, page };
+type WindowOptions = {
+  useIndex?: boolean;
+  enabled?: boolean;
+  /** Extra filters for a live source, such as one reviewer. */
+  query?: Omit<FeedbackQuery, 'cursor'>;
+  /** Extra filters for the index API, such as one reviewer. */
+  indexQuery?: Omit<FeedbackListQuery, 'cursor'>;
+};
+
+function feedbackQuery(
+  scope: Scope,
+  extra: Omit<FeedbackListQuery, 'cursor'>,
+  page: number
+): FeedbackListQuery {
+  const params: FeedbackListQuery = { pageSize: INDEX_PAGE_SIZE, page, ...extra };
   const first = scope.chains[0];
 
   if (first) params.env = first.testnet ? 'testnet' : 'mainnet';
@@ -23,14 +35,22 @@ function feedbackQuery(scope: Scope, page: number): FeedbackListQuery {
   return params;
 }
 
-function scopeIsFresh(scope: Scope, networks: Network[] | undefined): boolean {
-  if (!networks || scope.chains.length === 0) return false;
+/** A page-sized live window in the shared feed-window shape. */
+export function feedWindowOf(window: {
+  rows: FeedbackEvent[];
+  hasMore: boolean;
+  since?: number | undefined;
+  loaded: boolean;
+}): FeedWindow | undefined {
+  if (!window.loaded) return undefined;
 
-  const count = scope.chains.filter((chain) =>
-    isChainIndexedFresh(networks.find((network) => network.chainId === chain.chainId))
-  ).length;
+  const feed: FeedWindow = { items: window.rows };
 
-  return scope.all ? count > 0 : count === scope.chains.length;
+  if (window.hasMore) feed.cursor = 'more';
+
+  if (window.since !== undefined) feed.since = window.since;
+
+  return feed;
 }
 
 /**
@@ -41,7 +61,7 @@ function scopeIsFresh(scope: Scope, networks: Network[] | undefined): boolean {
 export function useFeedRows(
   scope: Scope,
   window: { minRows: number; maxSteps?: number },
-  { useIndex = true, enabled = true }: { useIndex?: boolean; enabled?: boolean } = {}
+  { useIndex = true, enabled = true, query = {}, indexQuery = {} }: WindowOptions = {}
 ) {
   const status = useNetworksStatus();
   const index = useIndex
@@ -52,12 +72,12 @@ export function useFeedRows(
     : { available: false, fresh: false, staleSeconds: 0 };
   const canReadIndex = useIndex && index.available;
   const indexed = useInfiniteQuery({
-    queryKey: ['feedbacks', 'indexed', scope.key],
+    queryKey: ['feedbacks', 'indexed', scope.key, indexQuery],
     enabled: enabled && status.isFetched && canReadIndex,
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => {
       try {
-        return await fetchFeedbacks(feedbackQuery(scope, pageParam));
+        return await fetchFeedbacks(feedbackQuery(scope, indexQuery, pageParam));
       } catch {
         return null;
       }
@@ -80,7 +100,7 @@ export function useFeedRows(
 
       if (previous) options.from = previous;
 
-      return loadFeedWindow(source, {}, options);
+      return loadFeedWindow(source, query, options);
     },
     liveEnabled,
     'feed'
@@ -115,6 +135,7 @@ export function useFeedRows(
       loading: indexed.isFetching,
       error: undefined,
       failed: [],
+      indexed: true,
       load: async (extend = false) => {
         if (extend && indexed.hasNextPage) await indexed.fetchNextPage();
         else await indexed.refetch();
@@ -135,11 +156,21 @@ export function useFeedRows(
       loading: true,
       error: undefined,
       failed: [],
+      indexed: false,
       load: async () => {
         await indexed.refetch();
       },
     };
   }
 
-  return { ...chainLoad, rows, hasMore, since, stale: false, staleSeconds: 0, sampled: useIndex };
+  return {
+    ...chainLoad,
+    rows,
+    hasMore,
+    since,
+    stale: false,
+    staleSeconds: 0,
+    sampled: useIndex,
+    indexed: false,
+  };
 }

@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
+import { SearchX } from 'lucide-react';
 import type { ChainInfo } from '../../../shared/lib/explorer';
 import type { AgentDetail } from '../../../shared/lib/explorer';
 import type { useFeedbackDetail } from '../../../shared/lib/explorer';
-import { ChainName, Skeleton } from '../../../shared/ui';
+import { ChainName, EmptyState, Skeleton } from '../../../shared/ui';
 
 type Query = ReturnType<typeof useFeedbackDetail>['agentQuery'];
 
@@ -34,13 +35,17 @@ function loadingState(): ReactNode {
 
 function missingAgent(chain: ChainInfo, id: string): ReactNode {
   return (
-    <section className="state">
-      <h1>Agent #{id} not found</h1>
-      <p className="muted">
-        No such token in the <ChainName chainId={chain.chainId} name={chain.name} /> identity
-        registry.
-      </p>
-    </section>
+    <EmptyState
+      titleLevel={1}
+      icon={SearchX}
+      title={`Agent #${id} not found`}
+      hint={
+        <>
+          No such token in the <ChainName chainId={chain.chainId} name={chain.name} /> identity
+          registry.
+        </>
+      }
+    />
   );
 }
 

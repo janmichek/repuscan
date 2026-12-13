@@ -107,6 +107,8 @@ export function AgentRow({ agent, chains, live, pinned }: Props) {
         open();
       }}
       onKeyDown={(event) => {
+        if (isNestedControl(event.target)) return;
+
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
           open();

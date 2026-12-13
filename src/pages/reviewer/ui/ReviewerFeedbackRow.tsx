@@ -1,8 +1,8 @@
 import { formatScore, type ChainInfo, type FeedbackEvent } from '../../../shared/lib/explorer';
 import {
   FeedbackFileCell,
+  FeedbackNote,
   FeedbackTagsCell,
-  FeedbackTextCell,
   FeedbackWhenCell,
 } from '../../../shared/ui';
 
@@ -38,7 +38,9 @@ export function ReviewerFeedbackRow({ row, chain, onOpen }: Props) {
         ) : null}
       </td>
       <FeedbackTagsCell row={row} />
-      <FeedbackTextCell row={row} />
+      <td className="text-cell">
+        <FeedbackNote uri={row.feedbackURI} />
+      </td>
       <FeedbackFileCell row={row} />
       <FeedbackWhenCell createdAt={row.createdAt} chain={chain} txHash={row.txHash} />
     </tr>

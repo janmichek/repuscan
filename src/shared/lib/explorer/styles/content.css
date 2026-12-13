@@ -1,0 +1,140 @@
+/* Docs notes, feedback text and empty states. */
+
+/* Feedback text keeps its quote and gains a copy control. ----------------- */
+
+.feedback-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.note-copy {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  opacity: 0.8;
+  cursor: pointer;
+}
+
+.note-copy:hover,
+.note-copy:focus-visible {
+  background: color-mix(in srgb, var(--line) 55%, transparent);
+  color: var(--text);
+  opacity: 1;
+}
+
+.note-copy.copied {
+  color: var(--ok);
+}
+
+/* Docs notes read as cyan asides, not warnings. ---------------------------- */
+
+.docs-note {
+  border-left: 2px solid color-mix(in srgb, var(--accent) 62%, transparent);
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+/* Empty states: one quiet seal, a title, and a supporting line. ----------- */
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 42px 20px 46px;
+  text-align: center;
+}
+
+.empty-state-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 5px;
+  border-radius: 14px;
+  background:
+    radial-gradient(
+      30px 22px at 50% 0%,
+      color-mix(in srgb, var(--mint) 20%, transparent),
+      transparent 76%
+    ),
+    color-mix(in srgb, var(--surface-2) 72%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--mint) 24%, transparent),
+    0 10px 30px -22px color-mix(in srgb, var(--mint) 70%, transparent);
+  color: var(--mint);
+}
+
+.empty-state-title {
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.empty-state-hint {
+  max-width: 54ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.empty-state-action {
+  margin-top: 8px;
+}
+
+.empty-state.compact {
+  gap: 3px;
+  padding: 24px 14px 26px;
+}
+
+.empty-state.compact .empty-state-mark {
+  width: 32px;
+  height: 32px;
+  margin-bottom: 3px;
+  border-radius: 10px;
+}
+
+.empty-state.compact .empty-state-title {
+  font-size: 13px;
+}
+
+@media (max-width: 560px) {
+  .docs-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .docs-stats dt {
+    min-height: 2.8em;
+  }
+}
+
+@media (max-width: 560px) {
+  .identity-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    align-items: start;
+  }
+
+  .service-row {
+    grid-template-columns: 1fr;
+  }
+
+  .service-action {
+    grid-column: 1;
+  }
+}

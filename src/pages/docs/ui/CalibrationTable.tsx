@@ -1,3 +1,5 @@
+import { TableWrap } from '../../../shared/ui';
+
 const ROWS = [
   ['Current (α=3, 90d, 30d)', 5, 8, 1, '1.0000'],
   ['Fast decay (30d)', 4, 9, 1, '0.9868'],
@@ -10,7 +12,7 @@ const ROWS = [
 
 export function CalibrationTable() {
   return (
-    <div className="table-wrap">
+    <TableWrap>
       <table>
         <thead>
           <tr>
@@ -33,6 +35,6 @@ export function CalibrationTable() {
           ))}
         </tbody>
       </table>
-    </div>
+    </TableWrap>
   );
 }

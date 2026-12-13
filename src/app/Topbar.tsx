@@ -3,7 +3,7 @@ import { Star } from 'lucide-react';
 import { BrandMark, Hint, SourceBadge, WalletMenu } from '../shared/ui';
 import { EnvSwitch } from '../features/env-switch';
 import { TopbarNav } from './TopbarNav';
-import { HeaderNetworkSwitch } from '../features/network-picker';
+import { ScopeSwitch } from '../features/scope-switch';
 import type { NetworkEnv, ResolvedSource } from '../shared/lib/explorer';
 
 type Props = {
@@ -48,8 +48,11 @@ export function Topbar({
       </Link>
       <TopbarNav section={section} activeSlug={activeSlug} listSlug={listSlug} />
       <div className="topbar-right">
-        {showNetwork ? <HeaderNetworkSwitch slug={routeSlug} activeSlug={activeSlug} /> : null}
-        <EnvSwitch onSwitch={onSwitch} />
+        {showNetwork ? (
+          <ScopeSwitch slug={routeSlug} activeSlug={activeSlug} />
+        ) : (
+          <EnvSwitch onSwitch={onSwitch} />
+        )}
         {showSource ? <SourceBadge resolved={resolved} /> : null}
         <Hint text="Starred agents, owners and reviewers" plain>
           <Link

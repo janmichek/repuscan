@@ -1,6 +1,6 @@
 import type { IndexedAgent } from '../../../shared/lib/explorer';
 import type { Network } from '@shared/schemas';
-import { SortHeader } from '../../../shared/ui';
+import { SortHeader, TableWrap } from '../../../shared/ui';
 import { AgentRow } from './AgentRow';
 
 type Props = {
@@ -25,7 +25,7 @@ export function AgentList({
   onSort,
 }: Props) {
   return (
-    <div className="table-wrap">
+    <TableWrap>
       <table className="agents-table">
         <thead>
           <tr>
@@ -81,6 +81,6 @@ export function AgentList({
           ))}
         </tbody>
       </table>
-    </div>
+    </TableWrap>
   );
 }
