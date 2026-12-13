@@ -120,6 +120,16 @@ describe('networkHealthStore', () => {
     expect(calls).toHaveLength(1);
   });
 
+  it('shares one whole-chain compute across concurrent reads', async () => {
+    const { db, calls } = fakeSql([row(CLIENT_A)]);
+    const store = createNetworkHealthStore(db);
+
+    const [first, second] = await Promise.all([store.getHealth(8453), store.getHealth(8453)]);
+
+    expect(calls).toHaveLength(1);
+    expect(second).toBe(first);
+  });
+
   it('returns null for a chain outside the catalog without querying', async () => {
     const { db, calls } = fakeSql([row(CLIENT_A)]);
 

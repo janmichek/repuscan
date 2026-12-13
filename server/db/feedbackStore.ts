@@ -5,8 +5,12 @@ import {
   type FeedbackPagePayload,
   type FeedbackQueryParams,
 } from '../../shared/schemas';
+import { createTtlCache } from '../cache';
 import type { QueryParam, Sql } from './client';
 import { chainScope } from './queryScope';
+
+const TOTAL_TTL_MS = 60_000;
+const TOTAL_CACHE_ENTRIES = 64;
 
 const rowSchema = z.object({
   chain_id: z.coerce.number().int(),
@@ -106,7 +110,18 @@ function whereClause(query: FeedbackQueryParams, params: QueryParam[]): string {
   return clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
 }
 
+/** Totals depend on the chain filters only, never on the page, sort or order. */
+function totalsKey(query: FeedbackQueryParams): string {
+  return JSON.stringify({ env: query.env ?? null, chain: query.chain ?? null });
+}
+
 export function createFeedbackStore(db: Sql): FeedbackStore {
+  const totalsCache = createTtlCache<z.infer<typeof totalRowSchema>>(
+    TOTAL_TTL_MS,
+    TOTAL_CACHE_ENTRIES,
+    Date.now
+  );
+
   return {
     async listFeedback(query: FeedbackQueryParams): Promise<FeedbackPagePayload> {
       const page = query.page ?? 0;
@@ -117,18 +132,27 @@ export function createFeedbackStore(db: Sql): FeedbackStore {
       const offset = pageParams.length + 2;
       const totalParams: QueryParam[] = [];
       const totalWhere = whereClause(query, totalParams);
+      const key = totalsKey(query);
+      const cachedTotals = totalsCache.get(key);
 
-      const [rows, totalRows] = await Promise.all([
-        db.query(`${SELECT} ${pageWhere} ${orderClause(query)} LIMIT $${limit} OFFSET $${offset}`, [
-          ...pageParams,
-          pageSize + 1,
-          page * pageSize,
-        ]),
-        db.query(TOTAL.replace('%WHERE%', totalWhere), totalParams),
-      ]);
+      const pageRequest = db.query(
+        `${SELECT} ${pageWhere} ${orderClause(query)} LIMIT $${limit} OFFSET $${offset}`,
+        [...pageParams, pageSize + 1, page * pageSize]
+      );
+
+      const totalRequest = cachedTotals
+        ? Promise.resolve(cachedTotals)
+        : db.query(TOTAL.replace('%WHERE%', totalWhere), totalParams).then((rows) => {
+            const totals = totalRowSchema.parse(rows[0] ?? { total: 0, agents: 0, reviewers: 0 });
+
+            totalsCache.set(key, totals);
+
+            return totals;
+          });
+
+      const [rows, total] = await Promise.all([pageRequest, totalRequest]);
 
       const items = rows.slice(0, pageSize).map((row) => eventOf(rowSchema.parse(row)));
-      const total = totalRowSchema.parse(totalRows[0] ?? { total: 0, agents: 0, reviewers: 0 });
 
       return feedbackPageSchema.parse({
         items,

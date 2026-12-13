@@ -91,22 +91,39 @@ function payloadOf(
 
 export function createNetworkHealthStore(db: Sql): NetworkHealthStore {
   const cache = createTtlCache<NetworkHealthPayload>(HEALTH_TTL_MS, HEALTH_CACHE_ENTRIES, Date.now);
+  /** One read per chain in flight, so concurrent callers share the compute. */
+  const pending = new Map<string, Promise<NetworkHealthPayload>>();
 
   return {
     async getHealth(chainId) {
       if (!CHAIN_CATALOG.some((chain) => chain.chainId === chainId)) return null;
 
-      const cached = cache.get(String(chainId));
+      const key = String(chainId);
+      const cached = cache.get(key);
 
       if (cached) return cached;
 
-      const rows = z.array(rowSchema).parse(await db.query(SELECT, [chainId]));
-      const feedback = rows.map(toRow);
-      const health = payloadOf(chainId, computeNetworkStats(feedback), feedback);
+      const inFlight = pending.get(key);
 
-      cache.set(String(chainId), health);
+      if (inFlight) return inFlight;
 
-      return health;
+      const work = (async () => {
+        const rows = z.array(rowSchema).parse(await db.query(SELECT, [chainId]));
+        const feedback = rows.map(toRow);
+        const health = payloadOf(chainId, computeNetworkStats(feedback), feedback);
+
+        cache.set(key, health);
+
+        return health;
+      })();
+
+      pending.set(key, work);
+
+      try {
+        return await work;
+      } finally {
+        pending.delete(key);
+      }
     },
   };
 }

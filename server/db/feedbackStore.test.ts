@@ -155,4 +155,21 @@ describe('feedbackStore', () => {
 
     expect(calls[0]?.query).toContain('ORDER BY a.name DESC NULLS LAST, f.created_at DESC');
   });
+
+  it('caches the totals per filter and recomputes for a different one', async () => {
+    const { db, calls } = fakeSql(rowsAndTotals([], TOTALS));
+    const store = createFeedbackStore(db);
+
+    const totalCalls = () => calls.filter((call) => call.query.includes('COUNT(*)::int AS total'));
+
+    await store.listFeedback({ chain: 8453, page: 0 });
+    await store.listFeedback({ chain: 8453, page: 1, sort: 'value', order: 'asc' });
+
+    expect(totalCalls()).toHaveLength(1);
+
+    await store.listFeedback({ chain: 10 });
+
+    expect(totalCalls()).toHaveLength(2);
+    expect(totalCalls()[1]?.params).toEqual([10]);
+  });
 });
