@@ -131,27 +131,3 @@
     display: none;
   }
 }
-
-/* A table that scrolls says so, and stops saying it at the end. ----------- */
-
-.table-scroll-head {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  height: 20px;
-}
-
-.table-scroll-cue {
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--surface-2) 88%, transparent);
-  color: var(--muted);
-  font: 600 9.5px/1.2 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  pointer-events: none;
-}
-
-.table-scroll-cue.is-end {
-  visibility: hidden;
-}

@@ -5,13 +5,11 @@ type Props = {
   year: number | undefined;
   years: number[];
   page: number;
-  total: number;
   label: string;
-  activeDays: number;
   onChange: (page: number) => void;
 };
 
-export function ActivityGridHead({ year, years, page, total, activeDays, label, onChange }: Props) {
+export function ActivityGridHead({ year, years, page, label, onChange }: Props) {
   return (
     <>
       <div className="activity-head">
@@ -45,13 +43,9 @@ export function ActivityGridHead({ year, years, page, total, activeDays, label, 
           compact
           icon={CalendarDays}
           title="No activity to plot"
-          hint="No dated feedback in this window."
+          hint="No dated feedback yet."
         />
-      ) : (
-        <p className="muted summary">
-          {total} feedback in {year} · {activeDays} active day{activeDays === 1 ? '' : 's'}
-        </p>
-      )}
+      ) : null}
     </>
   );
 }

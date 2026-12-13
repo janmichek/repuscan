@@ -5,6 +5,7 @@ import { EnvSwitch } from '../features/env-switch';
 import { TopbarNav } from './TopbarNav';
 import { ScopeSwitch } from '../features/scope-switch';
 import type { NetworkEnv, ResolvedSource } from '../shared/lib/explorer';
+import { useWallet } from '../shared/lib/explorer';
 
 type Props = {
   activeSlug: string;
@@ -31,6 +32,10 @@ export function Topbar({
     select: (state) => state.location.pathname.split('/')[1] ?? '',
   });
 
+  const wallet = useWallet();
+
+  const signedIn = wallet.status === 'connected' && wallet.address !== undefined;
+
   const activeProps = { className: 'router-link-active' };
 
   return (
@@ -54,17 +59,19 @@ export function Topbar({
           <EnvSwitch onSwitch={onSwitch} />
         )}
         {showSource ? <SourceBadge resolved={resolved} /> : null}
-        <Hint text="Starred agents, owners and reviewers" plain>
-          <Link
-            className="star-link"
-            to="/starred"
-            activeProps={activeProps}
-            aria-label={`Starred (${starCount})`}
-          >
-            <Star size={15} aria-hidden="true" />
-            {starCount > 0 ? <span className="star-count">{starCount}</span> : null}
-          </Link>
-        </Hint>
+        {signedIn ? (
+          <Hint text="Starred agents, owners and reviewers" plain>
+            <Link
+              className="star-link"
+              to="/starred"
+              activeProps={activeProps}
+              aria-label={`Starred (${starCount})`}
+            >
+              <Star size={15} aria-hidden="true" />
+              {starCount > 0 ? <span className="star-count">{starCount}</span> : null}
+            </Link>
+          </Hint>
+        ) : null}
         <WalletMenu activeSlug={activeSlug} />
       </div>
     </header>

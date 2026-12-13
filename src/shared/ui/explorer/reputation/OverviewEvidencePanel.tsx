@@ -1,9 +1,9 @@
-import { Link } from '@tanstack/react-router';
 import type { FeedbackStats } from '../../../lib/explorer/data/feedbackStats';
 import type { TrustReport } from '../../../lib/explorer/data/trustReport';
 import { formatPercent } from '../../../lib/explorer';
 import { Hint } from '../Hint';
 import { LADDER_COLOR } from './waterfallMeta';
+import { SectionInfoLink } from './SectionInfoLink';
 
 type Props = { report: TrustReport; stats: FeedbackStats };
 
@@ -45,11 +45,7 @@ export function OverviewEvidencePanel({ report, stats }: Props) {
     <section className="panel score-panel evidence-panel">
       <h3>
         Evidence behind the feedback
-        <small className="muted">
-          <Link to="/docs" hash="evidence-ladder">
-            Docs
-          </Link>
-        </small>
+        <SectionInfoLink hash="evidence-ladder" label="Evidence behind the feedback" />
       </h3>
       <div className="evidence-ladder-head">
         <p className="section-label">Evidence ladder</p>

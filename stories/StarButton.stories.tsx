@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { StarButton } from '../src/shared/ui';
+import { publishConnectedWallet } from '../src/shared/lib/explorer';
 
 const meta = {
   title: 'Actions/StarButton',
@@ -11,6 +13,15 @@ const meta = {
     label: 'Ililozjo',
     variant: 'icon',
   },
+  decorators: [
+    (Story) => {
+      useEffect(() => {
+        publishConnectedWallet('0x1111111111111111111111111111111111111111', 8453);
+      }, []);
+
+      return <Story />;
+    },
+  ],
 } satisfies Meta<typeof StarButton>;
 
 export default meta;
@@ -21,16 +32,4 @@ export const Icon: Story = {};
 
 export const Label: Story = {
   args: { variant: 'label' },
-};
-
-export const SignedOutPrompt: Story = {
-  render: (args) => (
-    <div className="story-note">
-      <p>
-        Stars are gated by a wallet. Click the control to open the sign-in prompt used everywhere in
-        the app.
-      </p>
-      <StarButton {...args} />
-    </div>
-  ),
 };

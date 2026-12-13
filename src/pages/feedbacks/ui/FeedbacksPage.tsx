@@ -1,70 +1,77 @@
-import { useParams } from '@tanstack/react-router';
 import { MessageSquareText } from 'lucide-react';
-import { useFeedRows, useScope } from '../../../shared/lib/explorer';
-import { PageHeader, useTable } from '../../../shared/ui';
+import { useFeedbacks, useScope } from '../../../shared/lib/explorer';
+import { PageHeader, PAGE_SIZE_OPTIONS, Pagination, useTable } from '../../../shared/ui';
 import { FeedbacksContent } from './FeedbacksContent';
 import { FeedbacksStatus } from './FeedbacksStatus';
 import { feedbackColumns, feedbackFacts, feedbackNote } from './feedbacksFacts';
-import { FeedbacksLoadNote } from './FeedbacksLoadNote';
 import { useFeedbackOpen } from './useFeedbackOpen';
+import { useFeedbackSearch } from './useFeedbackSearch';
 
 export function FeedbacksPage() {
-  const { slug } = useParams({ from: '/feedbacks/$slug' });
-  const scope = useScope(slug);
+  const { slug, page, pageSize, sort, order, goPage, goPageSize, sortState, toggle } =
+    useFeedbackSearch();
 
-  const {
-    rows: items,
-    hasMore,
-    since,
-    loaded,
-    failed,
-    error,
-    loading,
-    load,
-    stale,
-    staleSeconds,
-    sampled,
-  } = useFeedRows(scope, {
-    minRows: 100,
-    maxSteps: 6,
+  const scope = useScope(slug);
+  const list = useFeedbacks(scope, { page, pageSize, sort, order });
+  const indexMode = list.source === 'index';
+  const open = useFeedbackOpen(slug);
+
+  const facts = feedbackFacts({
+    items: list.items,
+    loaded: list.loaded,
+    sampled: list.sampled,
+    total: list.total,
+    agents: list.agents,
+    reviewers: list.reviewers,
   });
 
-  const open = useFeedbackOpen(slug);
-  const facts = feedbackFacts(items, loaded, sampled);
-  const note = feedbackNote(since);
+  const note = feedbackNote(list.since, list.source === 'live');
   const columns = feedbackColumns(scope.all);
-  const rows = useTable(items, columns);
+  const local = useTable(list.items, columns);
 
   return (
     <>
       <PageHeader
         title="Feedbacks"
-        description="Every review left on the newest agents, one row per feedback."
+        description="Every review left, one row per feedback."
         icon={MessageSquareText}
         facts={facts}
         note={note}
-        loading={loading && !loaded}
+        loading={list.loading && !list.loaded}
       />
       <FeedbacksStatus
-        failed={failed}
-        loaded={loaded}
-        sampled={sampled}
-        stale={stale}
-        staleSeconds={staleSeconds}
+        failed={list.failed}
+        loaded={list.loaded}
+        sampled={list.sampled}
+        stale={list.stale}
+        staleSeconds={list.staleSeconds}
       />
-      <FeedbacksContent
-        all={scope.all}
-        columns={columns}
-        error={error}
-        load={load}
-        loaded={loaded}
-        onOpen={open}
-        rows={rows.sorted}
-        slug={slug}
-        sortState={rows.state}
-        toggle={rows.toggle}
-      />
-      {loaded ? <FeedbacksLoadNote hasMore={hasMore} loading={loading} load={load} /> : null}
+      <div className="table-zone">
+        <FeedbacksContent
+          all={scope.all}
+          columns={columns}
+          error={list.error}
+          load={list.load}
+          loaded={list.loaded}
+          onOpen={open}
+          rows={indexMode ? list.items : local.sorted}
+          slug={slug}
+          sortState={indexMode ? sortState : local.state}
+          toggle={indexMode ? toggle : local.toggle}
+        />
+        {indexMode && list.loaded ? (
+          <Pagination
+            page={page}
+            pageSize={pageSize}
+            total={list.total}
+            hasMore={list.hasMore}
+            loading={list.loading}
+            onPage={goPage}
+            pageSizeOptions={PAGE_SIZE_OPTIONS}
+            onPageSize={goPageSize}
+          />
+        ) : null}
+      </div>
     </>
   );
 }

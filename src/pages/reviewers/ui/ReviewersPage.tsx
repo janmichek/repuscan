@@ -13,8 +13,9 @@ export function ReviewersPage() {
   const { slug } = useParams({ from: '/reviewers/$slug' });
   const search = useSearch({ from: '/reviewers/$slug' });
   const page = search.page ?? 0;
+  const pageSize = search.pageSize ?? PAGE_SIZE;
   const scope = useScope(slug);
-  const directory = useReviewers(scope, page, PAGE_SIZE);
+  const directory = useReviewers(scope, page, pageSize);
   const navigate = useNavigate();
   const columns = reviewerColumns(scope.all);
   const rows = useTable(directory.items, columns);
@@ -40,6 +41,14 @@ export function ReviewersPage() {
       to: '/reviewers/$slug',
       params: { slug },
       search: (prev) => ({ ...prev, page: next }),
+    });
+  }
+
+  function goSize(size: number) {
+    void navigate({
+      to: '/reviewers/$slug',
+      params: { slug },
+      search: (prev) => ({ ...prev, page: 0, pageSize: size }),
     });
   }
 
@@ -73,7 +82,7 @@ export function ReviewersPage() {
           columns={columns}
           all={scope.all}
           page={page}
-          pageSize={PAGE_SIZE}
+          pageSize={pageSize}
           hasMore={directory.hasMore}
           total={directory.total}
           loading={directory.loading}
@@ -81,6 +90,7 @@ export function ReviewersPage() {
           onToggle={rows.toggle}
           onOpen={open}
           onPage={go}
+          onPageSize={goSize}
         />
       ) : null}
     </>

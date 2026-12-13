@@ -17,7 +17,6 @@ export function AgentsHero({ initialQuery, onSearch }: Props) {
 
   return (
     <header className="agents-hero">
-      <p className="agents-hero-kicker">ERC-8004 · independent reputation index</p>
       <h1>Explore 8004 reputations</h1>
       <p className="agents-hero-sub">
         Evaluate reputation, browse feedbacks and investigate for trustless agents.

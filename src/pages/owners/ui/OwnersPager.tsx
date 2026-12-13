@@ -1,8 +1,8 @@
 import { useNavigate } from '@tanstack/react-router';
-import { Pagination } from '../../../shared/ui';
+import { PAGE_SIZE_OPTIONS, Pagination } from '../../../shared/ui';
 import { ownersSearchFor } from './ownersSearch';
 
-const PAGE_SIZES = [10, 25, 50, 100];
+const PAGE_SIZES = PAGE_SIZE_OPTIONS;
 
 type Props = {
   slug: string;

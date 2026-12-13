@@ -13,7 +13,8 @@ type Props = {
   wallet: ReviewerWallet | null | undefined;
   walletLoading: boolean;
   loadingFeed: boolean;
-  onLoadOlder: () => void;
+  olderFailed: boolean;
+  onRetry: () => void;
 };
 
 export function ReviewerTabs({
@@ -23,7 +24,8 @@ export function ReviewerTabs({
   wallet,
   walletLoading,
   loadingFeed,
-  onLoadOlder,
+  olderFailed,
+  onRetry,
 }: Props) {
   const tabs: Tab[] = [
     {
@@ -38,7 +40,8 @@ export function ReviewerTabs({
           wallet={wallet}
           walletLoading={walletLoading}
           loadingFeed={loadingFeed}
-          onLoadOlder={onLoadOlder}
+          olderFailed={olderFailed}
+          onRetry={onRetry}
         />
       ),
     },

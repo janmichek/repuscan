@@ -91,7 +91,7 @@ export function FeedbackDetailSummary({ slug, chain, row }: Props) {
           <b>{formatScore(row.value)}</b>
         </dd>
         {tagsRow(row)}
-        <dt>When</dt>
+        <dt>Received</dt>
         <dd>{whenValue(row.createdAt)}</dd>
         {endpointRow(row.endpoint)}
         <dt>Feedback file</dt>

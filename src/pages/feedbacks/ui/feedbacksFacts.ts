@@ -2,33 +2,77 @@ import type { FeedbackEvent } from '../../../shared/lib/explorer';
 import { chainById, formatDate } from '../../../shared/lib/explorer';
 import type { TableColumn } from '../../../shared/ui';
 
-export function feedbackFacts(items: FeedbackEvent[], loaded: boolean, sampled = false) {
-  if (!loaded) return [];
+type FeedbackFacts = {
+  items: FeedbackEvent[];
+  loaded: boolean;
+  sampled?: boolean | undefined;
+  /** Full-history totals from the index; absent on the live sample. */
+  total?: number | undefined;
+  agents?: number | undefined;
+  reviewers?: number | undefined;
+};
 
-  const agentCount = new Set(items.map((row) => `${row.chainId ?? 0}:${row.tokenId.toString()}`))
-    .size;
+function uniqueAgents(items: FeedbackEvent[]): number {
+  return new Set(items.map((row) => `${row.chainId ?? 0}:${row.tokenId.toString()}`)).size;
+}
 
-  const reviewerCount = new Set(items.map((row) => row.client.toLowerCase())).size;
+function uniqueReviewers(items: FeedbackEvent[]): number {
+  return new Set(items.map((row) => row.client.toLowerCase())).size;
+}
 
-  let reviewerLabel = reviewerCount === 1 ? 'reviewer' : 'reviewers';
+function scopeLabels(sampled: boolean) {
+  return {
+    rows: sampled ? 'feedback rows loaded' : 'feedback rows',
+    agents: sampled ? 'agents in sample' : 'agents rated',
+  };
+}
 
-  if (sampled) reviewerLabel = 'reviewers in sample';
+function reviewerLabel(count: number, sampled: boolean): string {
+  if (sampled) return 'reviewers in sample';
 
+  return count === 1 ? 'reviewer' : 'reviewers';
+}
+
+/** Counts only describe the rows on screen when the API predates the totals. */
+function pageFacts(items: FeedbackEvent[], agents: number, reviewers: number) {
   return [
+    { value: items.length.toLocaleString(), label: 'feedback rows on this page' },
+    { value: agents.toLocaleString(), label: 'agents on this page' },
     {
-      value: items.length.toLocaleString(),
-      label: sampled ? 'feedback rows loaded' : 'feedback rows',
-    },
-    { value: agentCount.toLocaleString(), label: sampled ? 'agents in sample' : 'agents rated' },
-    {
-      value: reviewerCount.toLocaleString(),
-      label: reviewerLabel,
+      value: reviewers.toLocaleString(),
+      label: reviewers === 1 ? 'reviewer on this page' : 'reviewers on this page',
     },
   ];
 }
 
-export function feedbackNote(since: number | undefined): string | undefined {
-  return since ? `Newest rows since ${formatDate(since)}.` : undefined;
+export function feedbackFacts({
+  items,
+  loaded,
+  sampled = false,
+  total,
+  agents,
+  reviewers,
+}: FeedbackFacts) {
+  if (!loaded) return [];
+
+  const agentCount = agents ?? uniqueAgents(items);
+  const reviewerCount = reviewers ?? uniqueReviewers(items);
+
+  if (total === undefined && !sampled) return pageFacts(items, agentCount, reviewerCount);
+
+  const labels = scopeLabels(sampled);
+
+  return [
+    { value: (total ?? items.length).toLocaleString(), label: labels.rows },
+    { value: agentCount.toLocaleString(), label: labels.agents },
+    { value: reviewerCount.toLocaleString(), label: reviewerLabel(reviewerCount, sampled) },
+  ];
+}
+
+export function feedbackNote(since: number | undefined, partial = false): string | undefined {
+  // The date only marks where a still-growing window starts; once the read is
+  // done it is just the registry's first block, not a cutoff on the data.
+  return since && partial ? `Feedback since ${formatDate(since)}.` : undefined;
 }
 
 export function feedbackColumns(all: boolean): TableColumn<FeedbackEvent>[] {
@@ -53,7 +97,7 @@ export function feedbackColumns(all: boolean): TableColumn<FeedbackEvent>[] {
       static: true,
       hint: 'The text (or comment) field of the off-chain feedback file',
     },
-    { key: 'when', label: 'When', numeric: true, value: (row) => row.createdAt }
+    { key: 'when', label: 'Received', numeric: true, value: (row) => row.createdAt }
   );
 
   return columns;

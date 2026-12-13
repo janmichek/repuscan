@@ -13,12 +13,17 @@ type Props = {
   stats: FeedbackStats;
   report: TrustReport;
   rep: ReputationReport;
+  /** Oldest block the log scan reached; only some rows carry a date. */
+  since?: number | undefined;
 };
 
-export function OverviewTab({ feedback, stats, report, rep }: Props) {
+export function OverviewTab({ feedback, stats, report, rep, since }: Props) {
+  // Only rows inside the scan window are dated; say so only when that leaves gaps.
+  const undated = feedback.some((row) => row.createdAt === undefined);
+
   return (
     <div className="overview">
-      <OverviewSignals stats={stats} rep={rep} />
+      <OverviewSignals stats={stats} rep={rep} since={undated ? since : undefined} />
       <OverviewCharts feedback={feedback} stats={stats} rep={rep} />
       <OverviewKinds rep={rep} />
       <OverviewWaterfall rep={rep} report={report} stats={stats} />

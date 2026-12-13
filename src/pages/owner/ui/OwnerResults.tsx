@@ -10,6 +10,7 @@ type Props = {
   chain: ChainInfo;
   scores: Map<bigint, ReputationSummary> | undefined;
   page: number;
+  pageSize: number;
   hasMore: boolean;
   total?: number | undefined;
   sort: OwnerSort | null;
@@ -55,6 +56,7 @@ export function OwnerResults(props: Props) {
         slug={props.slug}
         address={props.address}
         page={props.page}
+        pageSize={props.pageSize}
         hasMore={props.hasMore}
         total={props.total}
         sort={props.sort}

@@ -1,11 +1,15 @@
 import { useNavigate } from '@tanstack/react-router';
 import { formatNumber, type ReviewerProfile } from '../../../shared/lib/explorer';
-import { SortHeaderRow, useTable, type TableColumn, TableWrap } from '../../../shared/ui';
+import { AgentAvatar, useTable, type TableColumn } from '../../../shared/ui';
+import { ReviewerTablePanel } from './ReviewerTablePanel';
 import { openReviewerAgent } from './openReviewerAgent';
+import { useTablePage } from '../../../shared/lib/explorer';
 
 type AgentShare = ReviewerProfile['perAgent'][number];
 
 type Props = { agents: AgentShare[]; slug: string };
+
+const PAGE_SIZE = 25;
 
 const AGENT_COLUMNS: TableColumn<AgentShare>[] = [
   {
@@ -21,46 +25,58 @@ const AGENT_COLUMNS: TableColumn<AgentShare>[] = [
 export function ReviewerAgentsTable({ agents, slug }: Props) {
   const navigate = useNavigate();
   const { sorted, state, toggle, columns } = useTable(agents, AGENT_COLUMNS);
+  const paged = useTablePage(sorted, PAGE_SIZE);
   const open = openReviewerAgent(navigate, slug);
 
+  function onToggle(key: string) {
+    paged.resetPage();
+    toggle(key);
+  }
+
   return (
-    <section className="panel">
-      <h3>Agents it rated</h3>
-      <TableWrap>
-        <table>
-          <thead>
-            <SortHeaderRow columns={columns} state={state} toggle={toggle} />
-          </thead>
-          <tbody>
-            {sorted.map((agent) => (
-              <tr
-                key={agent.tokenId.toString()}
-                className="row-link"
-                role="link"
-                tabIndex={0}
-                aria-label={`Open ${agent.agentName ?? `Agent #${agent.tokenId}`}`}
-                onClick={(event) => open(agent.tokenId, event)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    open(agent.tokenId);
-                  }
-                }}
-              >
-                <td>
-                  {agent.agentName ?? `Agent #${agent.tokenId}`}
-                  <small className="muted"> #{agent.tokenId}</small>
-                </td>
-                <td className="num">{agent.rows}</td>
-                <td className="num">
-                  {agent.ratingAverage === null ? '—' : formatNumber(agent.ratingAverage)}
-                </td>
-                <td className="num">{agent.revoked || ''}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </TableWrap>
-    </section>
+    <ReviewerTablePanel
+      title="Agents it rated"
+      columns={columns}
+      sortState={state}
+      onToggle={onToggle}
+      paged={paged}
+    >
+      {paged.rows.map((agent) => (
+        <tr
+          key={agent.tokenId.toString()}
+          className="row-link"
+          role="link"
+          tabIndex={0}
+          aria-label={`Open ${agent.agentName ?? `Agent #${agent.tokenId}`}`}
+          onClick={(event) => open(agent.tokenId, event)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              open(agent.tokenId);
+            }
+          }}
+        >
+          <td>
+            <div className="agent-cell">
+              <AgentAvatar
+                label={agent.agentName ?? `Agent #${agent.tokenId.toString()}`}
+                seed={`${agent.chainId ?? ''}:${agent.tokenId.toString()}`}
+              />
+              <div className="agent-name">
+                <span className="agent-title">
+                  {agent.agentName ?? `Agent #${agent.tokenId.toString()}`}
+                </span>
+                <small className="muted">#{agent.tokenId.toString()}</small>
+              </div>
+            </div>
+          </td>
+          <td className="num">{agent.rows}</td>
+          <td className="num">
+            {agent.ratingAverage === null ? '—' : formatNumber(agent.ratingAverage)}
+          </td>
+          <td className="num">{agent.revoked || ''}</td>
+        </tr>
+      ))}
+    </ReviewerTablePanel>
   );
 }

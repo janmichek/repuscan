@@ -18,7 +18,8 @@ type Props = {
   wallet: ReviewerWallet | null | undefined;
   walletLoading: boolean;
   loadingFeed: boolean;
-  onLoadOlder: () => void;
+  olderFailed: boolean;
+  onRetry: () => void;
 };
 
 export function ReviewerOverview({
@@ -28,8 +29,13 @@ export function ReviewerOverview({
   wallet,
   walletLoading,
   loadingFeed,
-  onLoadOlder,
+  olderFailed,
+  onRetry,
 }: Props) {
+  // The date only marks where a still-growing window starts; once the walk is
+  // done it is just the registry's first block, not a cutoff on the data.
+  const windowed = feed.cursor !== undefined || loadingFeed || olderFailed;
+
   return (
     <>
       <StatTiles tiles={reviewerTiles(profile, wallet, walletLoading)} />
@@ -39,11 +45,15 @@ export function ReviewerOverview({
         <ReviewerFundingNote chain={chain} wallet={wallet} loading={walletLoading} />
         <p className="muted note">
           Based on {profile.rows} rows
-          {feed.since ? ` since ${formatDate(feed.since)} (log scan window)` : ''}.{' '}
-          {feed.cursor ? (
-            <button type="button" disabled={loadingFeed} onClick={onLoadOlder}>
-              {loadingFeed ? 'Loading…' : 'Load older'}
-            </button>
+          {feed.since && windowed ? ` since ${formatDate(feed.since)}` : ''}.{' '}
+          {loadingFeed ? 'Reading older feedback…' : null}
+          {olderFailed ? (
+            <>
+              Could not read older feedback.{' '}
+              <button type="button" onClick={onRetry}>
+                Retry
+              </button>
+            </>
           ) : null}
         </p>
       </section>

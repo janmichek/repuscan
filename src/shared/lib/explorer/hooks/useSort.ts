@@ -14,6 +14,21 @@ export type SortColumn<T> = {
   tiebreak?: (row: T) => SortPrimitive;
 };
 
+function missing(value: SortPrimitive): boolean {
+  return value === null || value === undefined;
+}
+
+/**
+ * Direction-aware comparison that keeps blank values pinned to the bottom.
+ * Without this, descending order would lift every "—" above the real values.
+ */
+function compareOrdered(a: SortPrimitive, b: SortPrimitive, factor: number): number {
+  const aMissing = missing(a);
+  const bMissing = missing(b);
+  if (aMissing !== bMissing) return aMissing ? 1 : -1;
+  return factor * compare(a, b);
+}
+
 function compare(a: SortPrimitive, b: SortPrimitive): number {
   if (a === b) return 0;
   if (a === null || a === undefined) return 1;
@@ -43,11 +58,11 @@ export function useSort<T>(rows: T[], columns: SortColumn<T>[]) {
     const factor = dir === 'asc' ? 1 : -1;
 
     return list.sort((a, b) => {
-      const primary = compare(column.value(a), column.value(b));
+      const primary = compareOrdered(column.value(a), column.value(b), factor);
 
-      if (primary !== 0 || !column.tiebreak) return factor * primary;
+      if (primary !== 0 || !column.tiebreak) return primary;
 
-      return factor * compare(column.tiebreak(a), column.tiebreak(b));
+      return compareOrdered(column.tiebreak(a), column.tiebreak(b), factor);
     });
   }, [rows, key, dir, byKey]);
 

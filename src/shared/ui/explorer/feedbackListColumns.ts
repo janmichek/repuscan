@@ -34,7 +34,7 @@ export function feedbackListColumns(hasStats: boolean, hasNotes: boolean): Table
   }
 
   columns.push(
-    { key: 'when', label: 'When', numeric: true, value: (entry) => entry.row.createdAt },
+    { key: 'when', label: 'Received', numeric: true, value: (entry) => entry.row.createdAt },
     {
       key: 'replies',
       label: 'Replies',

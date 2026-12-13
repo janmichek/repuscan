@@ -6,6 +6,7 @@ import {
   agentReputationResponseSchema,
   feedbackPageSchema,
   networkSchema,
+  networkHealthSchema,
   networkStatsSchema,
   ownerDirectorySchema,
   reputationSpecSchema,
@@ -15,7 +16,8 @@ import {
   type AgentReputationResponse,
   type FeedbackPagePayload,
   type Network,
-  type NetworkStats,
+  type NetworkHealthPayload,
+  type NetworkTotals,
   type OwnerDirectory,
   type ReviewerPagePayload,
 } from '../shared/schemas';
@@ -23,6 +25,7 @@ import { createApp } from './app';
 import { createTtlCache } from './cache';
 import type { AgentStore } from './db/agentStore';
 import type { FeedbackStore } from './db/feedbackStore';
+import type { NetworkHealthStore } from './db/networkHealthStore';
 import type { NetworkStore } from './db/networkStore';
 import type { OwnerStore } from './db/ownerStore';
 import type { ReviewerStore } from './db/reviewerStore';
@@ -128,7 +131,7 @@ const networks: Network[] = [
   }),
 ];
 
-const stats: NetworkStats = networkStatsSchema.parse({
+const stats: NetworkTotals = networkStatsSchema.parse({
   chainId: 8453,
   totalAgents: 100,
   ratedAgents: 40,
@@ -136,6 +139,33 @@ const stats: NetworkStats = networkStatsSchema.parse({
   feedback30d: 30,
   lastIndexedBlock: 10_000,
   syncedAt: 1_764_000_000,
+});
+
+const health: NetworkHealthPayload = networkHealthSchema.parse({
+  chainId: 8453,
+  rows: 900,
+  agents: 100,
+  reviewers: 60,
+  average: 80,
+  rawAverage: 4,
+  perfectShare: 0.5,
+  revoked: 3,
+  from: 1_764_000_000,
+  to: 1_765_000_000,
+  ratingValues: [80, 90],
+  topAgents: [{ tokenId: '42', agentName: 'Atlas', rows: 10, reviewers: 5, average: 80 }],
+  suspects: [
+    {
+      client: '0x2222222222222222222222222222222222222222',
+      rows: 10,
+      agents: 10,
+      average: 80,
+      labels: ['bulk'],
+      suspicion: 2,
+    },
+  ],
+  lookalikes: [{ agents: [{ tokenId: '42' }], reviewers: [], similarity: 0.9 }],
+  volume: [{ day: 1_764_000_000, clean: 10, revoked: 1 }],
 });
 
 const feedback: FeedbackPagePayload = feedbackPageSchema.parse({
@@ -155,6 +185,9 @@ const feedback: FeedbackPagePayload = feedbackPageSchema.parse({
     },
   ],
   hasMore: true,
+  total: 1,
+  agents: 1,
+  reviewers: 1,
 });
 
 const owners: OwnerDirectory = ownerDirectorySchema.parse({
@@ -214,6 +247,15 @@ function fakeNetworkStore(overrides: Partial<NetworkStore> = {}): NetworkStore {
   };
 }
 
+function fakeNetworkHealthStore(overrides: Partial<NetworkHealthStore> = {}): NetworkHealthStore {
+  return {
+    async getHealth() {
+      return health;
+    },
+    ...overrides,
+  };
+}
+
 function fakeFeedbackStore(overrides: Partial<FeedbackStore> = {}): FeedbackStore {
   return {
     async listFeedback() {
@@ -249,6 +291,7 @@ function testApp(
     agentStore?: AgentStore;
     feedbackStore?: FeedbackStore;
     networkStore?: NetworkStore;
+    networkHealthStore?: NetworkHealthStore;
     ownerStore?: OwnerStore;
     reviewerStore?: ReviewerStore;
   } = {}
@@ -257,6 +300,7 @@ function testApp(
     agentStore: stores.agentStore ?? fakeAgentStore(),
     feedbackStore: stores.feedbackStore ?? fakeFeedbackStore(),
     networkStore: stores.networkStore ?? fakeNetworkStore(),
+    networkHealthStore: stores.networkHealthStore ?? fakeNetworkHealthStore(),
     ownerStore: stores.ownerStore ?? fakeOwnerStore(),
     reviewerStore: stores.reviewerStore ?? fakeReviewerStore(),
     // Keep the relay and probe off the system resolver so the tests stay hermetic.
@@ -599,6 +643,36 @@ describe('network routes', () => {
     expect(networkStatsSchema.parse(await response.json()).totalFeedback).toBe(900);
   });
 
+  test('serves the health analysis', async () => {
+    const response = await testApp().request('/api/networks/8453/health');
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toContain('s-maxage=60');
+    expect(networkHealthSchema.parse(await response.json()).suspects).toHaveLength(1);
+  });
+
+  test('maps health failures to 400, 404 and 503', async () => {
+    const missing = testApp({
+      networkHealthStore: fakeNetworkHealthStore({
+        async getHealth() {
+          return null;
+        },
+      }),
+    });
+
+    const failing = testApp({
+      networkHealthStore: fakeNetworkHealthStore({
+        async getHealth() {
+          throw new Error('db down');
+        },
+      }),
+    });
+
+    expect((await missing.request('/api/networks/x/health')).status).toBe(400);
+    expect((await missing.request('/api/networks/8453/health')).status).toBe(404);
+    expect((await failing.request('/api/networks/8453/health')).status).toBe(503);
+  });
+
   test('maps stats failures to 400, 404 and 503', async () => {
     const missing = testApp({
       networkStore: fakeNetworkStore({
@@ -658,6 +732,7 @@ describe('without a database', () => {
       expect((await app.request('/api/agents/8453/42')).status).toBe(503);
       expect((await app.request('/api/networks')).status).toBe(503);
       expect((await app.request('/api/networks/8453/stats')).status).toBe(503);
+      expect((await app.request('/api/networks/8453/health')).status).toBe(503);
       expect((await app.request('/api/feedbacks')).status).toBe(503);
       expect((await app.request('/api/owners')).status).toBe(503);
     } finally {

@@ -247,6 +247,11 @@ describe('metadataStore', () => {
       true,
       true,
     ]);
+    // JSON columns need an explicit text hop; a bare `::jsonb` parameter makes
+    // postgres.js encode the already-stringified text a second time.
+    expect(db.calls[0]?.query).toContain('$10::text::jsonb');
+    expect(db.calls[0]?.params[9]).toBe('[{"name":"MCP","endpoint":"https://mcp.example"}]');
+    expect(db.calls[0]?.params[11]).toBe('{"name":"Atlas"}');
   });
 
   it('records a retry', async () => {

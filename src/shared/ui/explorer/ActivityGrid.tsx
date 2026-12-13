@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { DAY, monthLabelsOf } from './activityMath';
-import { formatDate } from '../../lib/explorer';
 import type { ActivityCell } from './activityMath';
+import { ActivityGridFacts } from './ActivityGridFacts';
 import { ActivityGridHead } from './ActivityGridHead';
 import { ActivityGridLegend } from './ActivityGridLegend';
 import { ActivityGridWeeks } from './ActivityGridWeeks';
-import { visibleWeeks } from './activityWeeks';
 import { usePastTimes } from './activityPast';
 
 function yearWeeks(year: number, perDay: Map<number, number>): (ActivityCell | null)[][] {
@@ -130,8 +129,7 @@ export function ActivityGrid({ times, label }: { times: number[]; label?: string
 
   const { year, index: current, select } = useDisplayedYear(years);
   const weeks = useMemo(() => (year === undefined ? [] : yearWeeks(year, perDay)), [year, perDay]);
-  const visible = useMemo(() => visibleWeeks(weeks), [weeks]);
-  const labels = useMemo(() => monthLabelsOf(visible), [visible]);
+  const labels = useMemo(() => monthLabelsOf(weeks), [weeks]);
   const gridRef = useYearScroll(year);
 
   const total = useMemo(() => {
@@ -160,25 +158,20 @@ export function ActivityGrid({ times, label }: { times: number[]; label?: string
         year={year}
         years={years}
         page={current}
-        total={total}
         label={label ?? 'Activity'}
-        activeDays={activeDays}
         onChange={select}
       />
       {years.length > 0 ? (
         <>
           <div className="activity-body">
-            <ActivityGridWeeks weeks={visible} year={year} labels={labels} scrollRef={gridRef} />
-            <dl className="activity-facts">
-              <div>
-                <dt>Last 30 days</dt>
-                <dd>{recent30}</dd>
-              </div>
-              <div>
-                <dt>Last feedback</dt>
-                <dd>{lastAt === undefined ? '—' : formatDate(lastAt)}</dd>
-              </div>
-            </dl>
+            <ActivityGridWeeks weeks={weeks} year={year} labels={labels} scrollRef={gridRef} />
+            <ActivityGridFacts
+              year={year}
+              total={total}
+              activeDays={activeDays}
+              recent30={recent30}
+              lastAt={lastAt}
+            />
           </div>
           <ActivityGridLegend />
         </>

@@ -9,8 +9,17 @@ export function useOwnerAgents() {
   const { slug, address: rawAddress } = useParams({ from: '/owners/$slug/$address' });
   const chain = findChainBySlug(slug);
   const address = isAddress(rawAddress, { strict: false }) ? rawAddress : undefined;
-  const { page, sort, order, toggleSort } = useOwnerSearch();
-  const { data, error, loading, reload } = useOwnerList({ chain, address, page, sort, order });
+  const { page, pageSize, sort, order, toggleSort } = useOwnerSearch();
+
+  const { data, error, loading, reload } = useOwnerList({
+    chain,
+    address,
+    page,
+    pageSize,
+    sort,
+    order,
+  });
+
   const scores = useOwnerScores(chain, data?.items);
   const canSortCreated = data?.sourceKind === 'subgraph';
   const createdSort = canSortCreated && sort === 'created' ? order : null;
@@ -21,6 +30,7 @@ export function useOwnerAgents() {
     rawAddress,
     chain,
     page,
+    pageSize,
     sort,
     order,
     data,

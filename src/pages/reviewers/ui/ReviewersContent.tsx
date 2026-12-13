@@ -1,6 +1,6 @@
 import { Users } from 'lucide-react';
 import type { ReviewerSummary } from '../../../shared/lib/explorer';
-import { EmptyState, Pagination, type TableColumn } from '../../../shared/ui';
+import { EmptyState, PAGE_SIZE_OPTIONS, Pagination, type TableColumn } from '../../../shared/ui';
 import { ReviewersTable } from './ReviewersTable';
 
 type Props = {
@@ -16,6 +16,7 @@ type Props = {
   onToggle: (key: string) => void;
   onOpen: (reviewer: ReviewerSummary, event?: { target: EventTarget | null }) => void;
   onPage: (page: number) => void;
+  onPageSize: (pageSize: number) => void;
 };
 
 export function ReviewersContent({
@@ -31,6 +32,7 @@ export function ReviewersContent({
   onToggle,
   onOpen,
   onPage,
+  onPageSize,
 }: Props) {
   return (
     <>
@@ -58,6 +60,8 @@ export function ReviewersContent({
         total={total}
         loading={loading}
         onPage={onPage}
+        pageSizeOptions={PAGE_SIZE_OPTIONS}
+        onPageSize={onPageSize}
       />
     </>
   );

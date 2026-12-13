@@ -40,6 +40,13 @@ const ROW = {
   agent_wallet: '0x3333333333333333333333333333333333333333',
 };
 
+const TOTALS = { total: 3, agents: 2, reviewers: 1 };
+
+/** Answers the page query with `rows` and the count query with `totals`. */
+function rowsAndTotals(rows: object[], totals = TOTALS) {
+  return (query: string) => (query.includes('COUNT(*)::int AS total') ? [totals] : rows);
+}
+
 const BARE = {
   ...ROW,
   token_id: '8',
@@ -55,7 +62,7 @@ const BARE = {
 
 describe('feedbackStore', () => {
   it('lists a page with agent metadata and an extra row for more', async () => {
-    const { db, calls } = fakeSql(() => [ROW, BARE]);
+    const { db, calls } = fakeSql(rowsAndTotals([ROW, BARE]));
 
     const page = await createFeedbackStore(db).listFeedback({
       chain: 8453,
@@ -64,6 +71,9 @@ describe('feedbackStore', () => {
     });
 
     expect(page.hasMore).toBe(true);
+    expect(page.total).toBe(3);
+    expect(page.agents).toBe(2);
+    expect(page.reviewers).toBe(1);
     expect(page.items).toEqual([
       {
         chainId: 8453,
@@ -89,7 +99,7 @@ describe('feedbackStore', () => {
   });
 
   it('drops empty optional fields instead of sending nulls', async () => {
-    const { db } = fakeSql(() => [BARE]);
+    const { db } = fakeSql(rowsAndTotals([BARE]));
     const page = await createFeedbackStore(db).listFeedback({ pageSize: 2 });
 
     const item = page.items[0];
@@ -101,10 +111,10 @@ describe('feedbackStore', () => {
   });
 
   it('filters an environment with an array parameter and keeps paging defaults', async () => {
-    const { db, calls } = fakeSql(() => []);
+    const { db, calls } = fakeSql(rowsAndTotals([]));
     const page = await createFeedbackStore(db).listFeedback({ env: 'testnet' });
 
-    expect(page).toEqual({ items: [], hasMore: false });
+    expect(page).toEqual({ items: [], hasMore: false, ...TOTALS });
     expect(calls[0]?.query).toContain('WHERE f.chain_id = ANY($1)');
     expect(calls[0]?.query).toContain('LIMIT $2 OFFSET $3');
     expect(Array.isArray(calls[0]?.params[0])).toBe(true);
@@ -112,7 +122,7 @@ describe('feedbackStore', () => {
   });
 
   it('combines an environment with a single chain', async () => {
-    const { db, calls } = fakeSql(() => []);
+    const { db, calls } = fakeSql(rowsAndTotals([]));
     await createFeedbackStore(db).listFeedback({ env: 'mainnet', chain: 8453 });
 
     expect(calls[0]?.query).toContain('f.chain_id = ANY($1)');
@@ -122,11 +132,27 @@ describe('feedbackStore', () => {
   });
 
   it('reads an unfiltered page with no where clause', async () => {
-    const { db, calls } = fakeSql(() => []);
+    const { db, calls } = fakeSql(rowsAndTotals([]));
     await createFeedbackStore(db).listFeedback({ page: 2, pageSize: 10 });
 
     expect(calls[0]?.query).not.toContain('WHERE');
     expect(calls[0]?.query).toContain('LIMIT $1 OFFSET $2');
     expect(calls[0]?.params).toEqual([11, 20]);
+  });
+
+  it('sorts by the asked column before the newest-first tiebreak', async () => {
+    const { db, calls } = fakeSql(rowsAndTotals([]));
+    await createFeedbackStore(db).listFeedback({ sort: 'value', order: 'asc' });
+
+    expect(calls[0]?.query).toContain(
+      'ORDER BY f.value_scaled ASC, f.created_at DESC, f.block_number DESC'
+    );
+  });
+
+  it('keeps unnamed agents last when sorting by agent', async () => {
+    const { db, calls } = fakeSql(rowsAndTotals([]));
+    await createFeedbackStore(db).listFeedback({ sort: 'agent', order: 'desc' });
+
+    expect(calls[0]?.query).toContain('ORDER BY a.name DESC NULLS LAST, f.created_at DESC');
   });
 });

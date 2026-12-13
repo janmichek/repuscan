@@ -44,8 +44,7 @@ export function valueHistogram(values: number[], unit = 'feedback'): Column[] {
  * One column per UTC day from the first dated item to the last, empty days
  * included so gaps stay visible. `kindOf` picks the series of each item.
  * Spans longer than `maxDays` are grouped into weeks.
- */
-export function dailyColumns<T>(
+ */ export function dailyColumns<T>(
   items: T[],
   timeOf: (item: T) => number | undefined,
   kindOf: (item: T) => string,
@@ -78,6 +77,44 @@ export function dailyColumns<T>(
       segments,
       title: `${step === 7 ? `Week of ${start}` : start} · ${total} feedback${
         total ? ` · ${segments.map((s) => `${s.value} ${labels[s.key] ?? s.key}`).join(', ')}` : ''
+      }`,
+    };
+  });
+}
+
+type VolumeBucketLike = { day: number; clean: number; revoked: number };
+
+/**
+ * The volume chart from per-day counts the API already aggregated, laid out
+ * exactly like `dailyColumns` over the same rows (day columns, weeks past 90).
+ */
+export function volumeColumns(buckets: readonly VolumeBucketLike[], maxDays = 90): Column[] {
+  if (buckets.length === 0) return [];
+  const days = buckets.map((bucket) => Math.floor(bucket.day / DAY)).toSorted((a, b) => a - b);
+  const first = days[0]!;
+  const last = days[days.length - 1]!;
+  const step = last - first + 1 > maxDays ? 7 : 1;
+  const slots = Math.floor((last - first) / step) + 1;
+  const counts = Array.from({ length: slots }, () => ({ clean: 0, revoked: 0 }));
+
+  for (const bucket of buckets) {
+    const slot = counts[Math.floor((Math.floor(bucket.day / DAY) - first) / step)]!;
+    slot.clean += bucket.clean;
+    slot.revoked += bucket.revoked;
+  }
+
+  return counts.map((count, i) => {
+    const start = formatDate((first + i * step) * DAY);
+    const segments = [
+      { key: 'clean', value: count.clean },
+      { key: 'revoked', value: count.revoked },
+    ].filter((segment) => segment.value > 0);
+    const total = count.clean + count.revoked;
+    return {
+      label: start,
+      segments,
+      title: `${step === 7 ? `Week of ${start}` : start} · ${total} feedback${
+        total ? ` · ${count.clean} live${count.revoked ? `, ${count.revoked} revoked` : ''}` : ''
       }`,
     };
   });

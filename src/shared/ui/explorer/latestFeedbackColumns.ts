@@ -13,7 +13,7 @@ export function latestFeedbackColumns(includeReviewer: boolean): TableColumn<Fee
     { key: 'tags', label: 'Tags', static: true },
     { key: 'text', label: 'Text', static: true },
     { key: 'file', label: 'File', static: true },
-    { key: 'when', label: 'When', numeric: true, value: (row) => row.createdAt },
+    { key: 'when', label: 'Received', numeric: true, value: (row) => row.createdAt },
   ];
 
   if (includeReviewer) {

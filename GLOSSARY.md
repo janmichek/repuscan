@@ -12,6 +12,10 @@ Where an agent sits in the reputation view. `active` has recent feedback, `quiet
 
 A chain the explorer can filter on. The code (`BASE`) is the id. The symbol and color are only for the mark next to the name.
 
+## Star
+
+A saved agent, owner or reviewer, keyed by the connected wallet address and kept in Postgres. Stars are a preference, not input to `rep-1.0`, and they are visible only while that wallet is connected.
+
 ## Average score
 
 The mean of known reputation scores in the current view. Agents without a score do not count.

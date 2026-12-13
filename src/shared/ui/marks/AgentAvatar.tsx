@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { AgentAvatarGlyph } from './AgentAvatarGlyph';
 import { arcPath } from './geometry';
 import { hashText, nextHash, pickColor } from './hash';
 import { toDisplayUrl } from '../../lib/explorer/data/metadata';
@@ -22,6 +23,9 @@ const ACCENTS = ['#7dd3fc', '#5eead4', '#a5b4fc'] as const;
 
 const SPECKLES = ['#e0f2fe', '#a5f3fc', '#c7d2fe', '#7dd3fc'] as const;
 
+/* The logo's quarter-circle, in the brand's cool colours plus one warm accent. */
+const BUBBLES = ['#10b4d3', '#34d399', '#60a5fa', '#a78bfa', '#f0abfc'] as const;
+
 type Props = {
   image?: string | undefined;
   label: string;
@@ -39,6 +43,8 @@ type AvatarArt = {
   shadePath: string;
   cells: Cell[];
   accent: string;
+  bubble: string;
+  bubbleRadius: number;
   orbit: { radius: number; start: number; sweep: number };
   speckles: Speckle[];
 };
@@ -85,6 +91,14 @@ function buildArt(seed: string): AvatarArt {
 
   state = nextHash(state);
 
+  const bubblePick = pickColor(BUBBLES, state);
+
+  state = bubblePick.state;
+
+  const bubbleRadius = 12 + (state % 4);
+
+  state = nextHash(state);
+
   const orbit = {
     radius: 20 + (state % 4),
     start: state % 360,
@@ -114,6 +128,8 @@ function buildArt(seed: string): AvatarArt {
     shadePath: state % 2 === 0 ? 'M0 50 L50 0 L50 50 Z' : 'M0 0 L50 0 L0 50 Z',
     cells,
     accent,
+    bubble: bubblePick.color,
+    bubbleRadius,
     orbit,
     speckles,
   };
@@ -165,43 +181,7 @@ function renderAvatarPattern({ art }: PatternProps) {
         stroke={art.accent}
         strokeWidth="1"
       />
-    </svg>
-  );
-}
-
-const GLYPH_STARS = [
-  { x: 31, y: 10, r: 1.35 },
-  { x: 39, y: 14, r: 0.8 },
-  { x: 34, y: 19, r: 1.05 },
-] as const;
-
-function smallGlyph(art: AvatarArt) {
-  return (
-    <svg className="avatar-glyph-art" viewBox="0 0 50 50" aria-hidden="true">
-      {GLYPH_STARS.map((star, index) => (
-        <circle
-          key={`${star.x}-${star.y}`}
-          cx={star.x}
-          cy={star.y}
-          r={star.r}
-          fill={index % 2 === 0 ? art.accent : '#bfe9f2'}
-          opacity={0.55 + index * 0.07}
-        />
-      ))}
-      <path
-        d={arcPath({
-          cx: 26,
-          cy: 27,
-          radius: 17,
-          start: 70 + (art.orbit.start % 60),
-          sweep: 58 + (art.orbit.sweep % 46),
-        })}
-        fill="none"
-        stroke={art.accent}
-        strokeWidth="1.2"
-        strokeLinecap="round"
-        opacity="0.9"
-      />
+      <circle cx="50" cy="50" r={art.bubbleRadius} fill={art.bubble} />
     </svg>
   );
 }
@@ -220,6 +200,7 @@ export function AgentAvatar({ image, label, pending, seed, large }: Props) {
 
   if (!showImage) classes.push('letter', 'avatar-art');
 
+  const initial = label.trim().charAt(0).toUpperCase() || '#';
   let face: ReactNode;
 
   if (showImage && src) {
@@ -234,15 +215,26 @@ export function AgentAvatar({ image, label, pending, seed, large }: Props) {
         }}
       />
     );
-  } else if (large) {
+  } else {
     face = (
       <>
-        {renderAvatarPattern({ art })}
-        <span className="glyph">{label.trim().charAt(0).toUpperCase() || '#'}</span>
+        {large ? (
+          renderAvatarPattern({ art })
+        ) : (
+          <AgentAvatarGlyph
+            bg={art.bg}
+            accent={art.accent}
+            shadePath={art.shadePath}
+            orbitStart={art.orbit.start}
+            orbitSweep={art.orbit.sweep}
+            orbitRadius={art.orbit.radius}
+            bubble={art.bubble}
+            bubbleRadius={art.bubbleRadius}
+          />
+        )}
+        <span className="glyph">{initial}</span>
       </>
     );
-  } else {
-    face = smallGlyph(art);
   }
 
   return <span className={classes.join(' ')}>{face}</span>;

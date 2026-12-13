@@ -62,10 +62,10 @@ test('pages the reviewer directory through the API', async ({ page }) => {
   await expect(page.getByText(/^60 reviewers$/)).toBeVisible();
   await expect(page.getByText(/^900 feedback rows$/)).toBeVisible();
   await expect(page.getByText('Load older feedback')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: '2' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '2', exact: true })).toBeVisible();
   await expect(page.getByText('1–25 of 60')).toBeVisible();
 
-  await page.getByRole('button', { name: '2' }).click();
+  await page.getByRole('button', { name: '2', exact: true }).click();
 
   await expect(page.getByRole('cell', { name: /0x2222/ })).toBeVisible();
   await expect(page.getByText('26–50 of 60')).toBeVisible();

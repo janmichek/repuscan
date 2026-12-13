@@ -17,10 +17,6 @@ export function DocsHero() {
   return (
     <header className="docs-hero">
       <div className="docs-hero-glow" aria-hidden="true" />
-      <p className="docs-kicker">
-        <span className="docs-kicker-dot" />
-        ERC-8004 reputation, explained
-      </p>
       <h1>
         A read-only explorer for <span className="nowrap">ERC-8004</span> agents and their{' '}
         <em>reputation</em>.

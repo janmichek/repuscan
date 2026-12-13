@@ -3,7 +3,6 @@ import { BookOpen, Gauge, GitCompareArrows, IdCard, MessageSquare, Users } from 
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { ChainInfo } from '../../../lib/explorer';
-import { formatDate } from '../../../lib/explorer';
 import type { AgentDetail, RegistrationFile } from '../../../lib/explorer/data/types';
 import type { TagScale } from '@shared/reputation';
 import { EmptyState } from '../EmptyState';
@@ -48,17 +47,13 @@ function overviewPanel({ agent, overviewTop, view }: Ctx) {
   return (
     <>
       {overviewTop}
-      {agent.feedbackSince ? (
-        <p className="muted note">
-          Feedback dated back to {formatDate(agent.feedbackSince)} (log scan window).
-        </p>
-      ) : null}
       <StatTiles tiles={view.tiles} band />
       <OverviewTab
         feedback={agent.feedback}
         stats={view.stats}
         report={view.report}
         rep={view.rep}
+        since={agent.feedbackSince}
       />
     </>
   );

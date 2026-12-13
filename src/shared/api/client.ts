@@ -17,7 +17,7 @@ import {
   type FeedbackEventRow,
   type FeedbackPagePayload,
   type Network,
-  type NetworkStats,
+  type NetworkTotals,
   type OwnerDirectory as OwnerDirectoryPayload,
   type OwnerEntryRow,
   type ReputationSpec,
@@ -43,7 +43,13 @@ export type OwnerDirectoryListQuery = NonNullable<
   operations['listOwnerDirectory']['parameters']['query']
 >;
 
-export type FeedbackFeedPage = { items: FeedbackEvent[]; hasMore: boolean };
+export type FeedbackFeedPage = {
+  items: FeedbackEvent[];
+  hasMore: boolean;
+  total?: number | undefined;
+  agents?: number | undefined;
+  reviewers?: number | undefined;
+};
 
 export type OwnerDirectoryPage = {
   items: OwnerEntry[];
@@ -146,7 +152,13 @@ export async function fetchFeedbacks(query: FeedbackListQuery = {}): Promise<Fee
 
   const page: FeedbackPagePayload = feedbackPageSchema.parse(data);
 
-  return { items: page.items.map(toFeedbackEvent), hasMore: page.hasMore };
+  return {
+    items: page.items.map(toFeedbackEvent),
+    hasMore: page.hasMore,
+    total: page.total,
+    agents: page.agents,
+    reviewers: page.reviewers,
+  };
 }
 
 function toOwnerDirectoryPage(directory: OwnerDirectoryPayload): OwnerDirectoryPage {
@@ -210,7 +222,7 @@ export async function fetchAgentReputation(
   return agentReputationResponseSchema.parse(data);
 }
 
-export async function fetchNetworkStats(chainId: number): Promise<NetworkStats> {
+export async function fetchNetworkStats(chainId: number): Promise<NetworkTotals> {
   const { data, response } = await client.GET('/api/networks/{chainId}/stats', {
     params: { path: { chainId: String(chainId) } },
   });

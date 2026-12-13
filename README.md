@@ -64,7 +64,8 @@ list. Wallet login runs through [Privy](https://privy.io) when `VITE_PRIVY_APP_I
 in by email provisions an embedded wallet. Without an app id the header falls back to an injected
 EIP-1193 browser wallet. The Privy app secret is server-only and must never use a `VITE_` prefix.
 Connecting a wallet only unlocks stars and links to the address-readable owner/reviewer pages; it
-never signs a transaction.
+never signs a transaction. Stars are saved in Postgres against the connected address, so the star
+controls and the starred link appear only after sign-in.
 
 ## Networks
 
@@ -95,6 +96,23 @@ The contract is [`shared/schemas.ts`](shared/schemas.ts). Change the Zod schema,
 `sort` is `registered`, `score`, `feedback` or `tokenId`; without one the roster ranks by score,
 and unrated rows always come last. `ratedOnly` keeps only agents that have a `rep-1.0` score. `ids`
 is a comma-separated `chainId:tokenId` batch for pinned rows.
+
+## Agent surface
+
+The SPA is client-rendered, so it is useless to a crawler or a model. These paths are served by the
+API instead, from [`server/site/`](server/site/): the Bun server answers them directly and
+`vercel:build` writes the same bodies as static files, so one module is the source of truth.
+
+| Path             | Purpose                                                              |
+| ---------------- | -------------------------------------------------------------------- |
+| `/robots.txt`    | Crawl policy; points at the sitemap                                  |
+| `/llms.txt`      | [llmstxt.org](https://llmstxt.org) overview: documents and endpoints |
+| `/llms-full.txt` | Full guide: parameters, score fields, errors, caching, politeness    |
+| `/sitemap.xml`   | Static pages plus `/agents/{slug}` and `/network/{slug}` per chain   |
+| `/openapi.json`  | The generated contract, so clients can discover parameters           |
+
+API responses carry `Link` headers naming the OpenAPI document, the docs page and the reputation
+spec, and allow `GET`/`HEAD`/`OPTIONS` from any origin. Wallet writes (stars) stay same-origin.
 
 ## Indexer
 

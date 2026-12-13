@@ -4,6 +4,7 @@ import type { ChainInfo } from '../../../shared/lib/explorer';
 import { formatNumber } from '../../../shared/lib/explorer';
 import type { AgentActivity } from '../../../shared/lib/explorer';
 import {
+  AgentAvatar,
   EmptyState,
   SortHeaderRow,
   useTable,
@@ -26,7 +27,7 @@ export function NetworkAgents({ rows, chain }: { rows: AgentActivity[]; chain: C
       <EmptyState
         icon={Users}
         title="No agent activity"
-        hint="No agent in this window has feedback yet."
+        hint="No agent on this chain has feedback yet."
       />
     );
 
@@ -37,25 +38,37 @@ export function NetworkAgents({ rows, chain }: { rows: AgentActivity[]; chain: C
           <SortHeaderRow columns={columns} state={state} toggle={toggle} />
         </thead>
         <tbody>
-          {sorted.map((row) => (
-            <tr key={row.tokenId.toString()} className="row-link" role="link" tabIndex={0}>
-              <td>
-                <Link
-                  to="/agents/$slug/$id"
-                  params={{ slug: chain.slug, id: row.tokenId.toString() }}
-                  className="row-title"
-                >
-                  {row.agentName ?? `Agent #${row.tokenId.toString()}`}
-                </Link>{' '}
-                <small className="muted">#{row.tokenId.toString()}</small>
-              </td>
-              <td className="num">{row.rows}</td>
-              <td className={`num${row.reviewers === 1 && row.rows > 2 ? ' warnText' : ''}`}>
-                {row.reviewers}
-              </td>
-              <td className="num">{formatNumber(row.average)}</td>
-            </tr>
-          ))}
+          {sorted.map((row) => {
+            const fallback = `Agent #${row.tokenId.toString()}`;
+            const name = row.agentName ?? fallback;
+
+            return (
+              <tr key={row.tokenId.toString()} className="row-link" role="link" tabIndex={0}>
+                <td>
+                  <div className="agent-cell">
+                    <AgentAvatar label={name} seed={`${chain.chainId}:${row.tokenId.toString()}`} />
+                    <div className="agent-name">
+                      <Link
+                        to="/agents/$slug/$id"
+                        params={{ slug: chain.slug, id: row.tokenId.toString() }}
+                        className="agent-title"
+                      >
+                        {name}
+                      </Link>
+                      {name === fallback ? null : (
+                        <small className="muted">#{row.tokenId.toString()}</small>
+                      )}
+                    </div>
+                  </div>
+                </td>
+                <td className="num">{row.rows}</td>
+                <td className={`num${row.reviewers === 1 && row.rows > 2 ? ' warnText' : ''}`}>
+                  {row.reviewers}
+                </td>
+                <td className="num">{formatNumber(row.average)}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </TableWrap>

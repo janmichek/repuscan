@@ -1,5 +1,6 @@
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { build } from 'esbuild';
+import { SITE_FILES } from '../server/site/agentSurface';
 
 // Builds the Vercel Build Output API tree directly. The API is one Node.js
 // function; the Vite build is served as static files with an SPA fallback.
@@ -35,6 +36,13 @@ await writeFile(
 );
 
 await cp('build', `${output}/static`, { recursive: true });
+
+// robots.txt, llms.txt, sitemap.xml and openapi.json are static on Vercel: the CDN
+// answers them and the SPA fallback never sees them. The Bun server serves the same
+// bodies from server/routes/site.ts, so both paths share one source of truth.
+for (const file of SITE_FILES) {
+  await writeFile(`${output}/static${file.path}`, file.body);
+}
 
 await writeFile(
   `${output}/config.json`,
