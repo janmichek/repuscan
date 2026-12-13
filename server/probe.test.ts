@@ -1,3 +1,5 @@
+// @vitest-environment node
+// The probe runs in Node in production; keep the timer semantics real here.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { probeUrl } from './probe';
 

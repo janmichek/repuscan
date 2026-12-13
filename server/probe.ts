@@ -61,7 +61,7 @@ async function readHop(current: URL, checkedAt: number, timeoutMs: number): Prom
     response = await fetch(current, {
       method: 'GET',
       redirect: 'manual',
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: AbortSignal.timeout(Math.max(MIN_BUDGET_MS, Math.ceil(timeoutMs))),
       headers: { accept: '*/*' },
     });
   } catch {
@@ -107,12 +107,8 @@ async function probeHop(
   // Resolve every hop, not just the first: a redirect must not reach an
   // internal address, and a public name may point into the private range.
   // The DNS budget comes out of the same deadline.
-  const blocked = await blockedResolvedUrl(
-    current,
-    resolve,
-    ['http:', 'https:'],
-    Math.min(DNS_TIMEOUT_MS, remaining)
-  );
+  const dnsBudget = Math.max(MIN_BUDGET_MS, Math.ceil(Math.min(DNS_TIMEOUT_MS, remaining)));
+  const blocked = await blockedResolvedUrl(current, resolve, ['http:', 'https:'], dnsBudget);
 
   // A lookup that hit the deadline is a spent budget, not a blocked URL, and
   // DNS may have used the rest of it: never open a request without a budget.
