@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import type { ChainInfo } from '../../lib/explorer';
-import { formatDate, formatTimeline } from '../../lib/explorer';
+import { formatDate, formatTimeline, isNestedControl } from '../../lib/explorer';
 import { FeedbackAuthenticityCell } from './FeedbackAuthenticityCell';
 import { FeedbackLinksCell } from './FeedbackLinksCell';
-import { FeedbackNotesCell } from './FeedbackNotesCell';
+import { FeedbackNote } from './FeedbackNote';
 import { FeedbackRepliesCell } from './FeedbackRepliesCell';
 import { FeedbackReviewerCell } from './FeedbackReviewerCell';
 import { FeedbackTagsCell } from './FeedbackTagsCell';
@@ -56,15 +56,13 @@ export function FeedbackRow({ entry, chain, hasStats, hasNotes, renderReviewer, 
       onClick={(event) => {
         if (!clickable) return;
 
-        if (
-          event.target instanceof Element &&
-          event.target.closest('a, button, input, select, textarea, label')
-        )
-          return;
+        if (isNestedControl(event.target)) return;
         open();
       }}
       onKeyDown={(event) => {
         if (!clickable) return;
+
+        if (isNestedControl(event.target)) return;
 
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
@@ -75,7 +73,11 @@ export function FeedbackRow({ entry, chain, hasStats, hasNotes, renderReviewer, 
       <FeedbackReviewerCell row={entry.row} chain={chain} renderReviewer={renderReviewer} />
       <FeedbackValueCell row={entry.row} stats={entry.stats} />
       <FeedbackTagsCell row={entry.row} />
-      {hasNotes ? <FeedbackNotesCell entry={entry} /> : null}
+      {hasNotes ? (
+        <td>
+          <FeedbackNote uri={entry.row.feedbackURI} />
+        </td>
+      ) : null}
       {hasStats ? <FeedbackAuthenticityCell stats={entry.stats} /> : null}
       <FeedbackLinksCell row={entry.row} chain={chain} />
       {whenCell(entry.row.createdAt)}

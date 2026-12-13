@@ -1,17 +1,11 @@
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { MessagesSquare } from 'lucide-react';
-import {
-  useReviewers,
-  useScope,
-  useSort,
-  type ReviewerSummary,
-} from '../../../shared/lib/explorer';
-import { PageHeader } from '../../../shared/ui';
-import { NetworkPicker } from '../../../features/network-picker';
+import { useReviewers, useScope, type ReviewerSummary } from '../../../shared/lib/explorer';
+import { PageHeader, columnLabels, useTable } from '../../../shared/ui';
 import { ReviewersContent } from './ReviewersContent';
 import { ReviewersStatus } from './ReviewersStatus';
 import { openReviewer } from './openReviewer';
-import { REVIEWERS_NOTE, REVIEWER_COLUMNS, reviewerFacts } from './reviewerFacts';
+import { REVIEWERS_NOTE, reviewerColumns, reviewerFacts } from './reviewerFacts';
 
 const PAGE_SIZE = 25;
 
@@ -22,7 +16,8 @@ export function ReviewersPage() {
   const scope = useScope(slug);
   const directory = useReviewers(scope, page, PAGE_SIZE);
   const navigate = useNavigate();
-  const rows = useSort(directory.items, REVIEWER_COLUMNS);
+  const columns = reviewerColumns(scope.all);
+  const rows = useTable(directory.items, columns);
 
   const facts = directory.loaded
     ? reviewerFacts({
@@ -34,9 +29,7 @@ export function ReviewersPage() {
       })
     : [];
 
-  const headers = scope.all
-    ? ['Reviewer', 'Reviews', 'Agents', 'Networks', 'Avg rating', 'Flags']
-    : ['Reviewer', 'Reviews', 'Agents', 'Avg rating', 'Flags'];
+  const headers = columnLabels(columns);
 
   function open(reviewer: ReviewerSummary, event?: { target: EventTarget | null }) {
     openReviewer(navigate, slug, reviewer, event);
@@ -59,7 +52,6 @@ export function ReviewersPage() {
         facts={facts}
         note={REVIEWERS_NOTE}
         loading={directory.loading && !directory.loaded}
-        actions={<NetworkPicker routeName="reviewers" slug={slug} />}
       />
 
       <ReviewersStatus
@@ -78,6 +70,7 @@ export function ReviewersPage() {
       {!directory.error && directory.loaded ? (
         <ReviewersContent
           rows={rows.sorted}
+          columns={columns}
           all={scope.all}
           page={page}
           pageSize={PAGE_SIZE}

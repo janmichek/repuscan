@@ -93,7 +93,8 @@ export function useChainLoad<T>(
   scope: Scope,
   loadOne: (chain: ChainInfo, previous: T | undefined) => Promise<T>,
   enabled = true,
-  namespace = 'chain'
+  namespace = 'chain',
+  identity = ''
 ) {
   const [values, setValues] = useState<Record<number, T>>({});
   const [loaded, setLoaded] = useState(false);
@@ -105,71 +106,76 @@ export function useChainLoad<T>(
   const scopeRef = useRef(scope);
   const loadOneRef = useRef(loadOne);
   const namespaceRef = useRef(namespace);
+  const identityRef = useRef(identity);
   valuesRef.current = values;
   scopeRef.current = scope;
   loadOneRef.current = loadOne;
   namespaceRef.current = namespace;
+  identityRef.current = identity;
 
-  const load = useCallback(async (extend = false) => {
-    const current = ++runRef.current;
-    setLoading(true);
-    setError(undefined);
-    if (!extend) {
-      const now = Date.now();
-      const remembered: Record<number, T> = {};
+  const cacheKey = useCallback(
+    (chainId: number) =>
+      `${namespaceRef.current}:${scopeRef.current.key}:${identityRef.current}:${chainId}`,
+    []
+  );
 
-      for (const chain of scopeRef.current.chains) {
-        const hit = cachedValue<T>(
-          `${namespaceRef.current}:${scopeRef.current.key}:${chain.chainId}`,
-          now
-        );
+  const load = useCallback(
+    async (extend = false) => {
+      const current = ++runRef.current;
+      setLoading(true);
+      setError(undefined);
+      if (!extend) {
+        const now = Date.now();
+        const remembered: Record<number, T> = {};
 
-        if (hit !== undefined) remembered[chain.chainId] = hit;
-      }
+        for (const chain of scopeRef.current.chains) {
+          const hit = cachedValue<T>(cacheKey(chain.chainId), now);
 
-      valuesRef.current = remembered;
-      setValues(remembered);
-      setLoaded(Object.keys(remembered).length > 0);
-      setFailed([]);
-    }
-    try {
-      const failures = await loadChains(
-        subgraphsFirst(scopeRef.current.chains),
-        (chain) => loadOneRef.current(chain, extend ? valuesRef.current[chain.chainId] : undefined),
-        (chain, value) => {
-          if (current !== runRef.current) return;
-          remember(
-            `${namespaceRef.current}:${scopeRef.current.key}:${chain.chainId}`,
-            value,
-            Date.now()
-          );
-          const next = { ...valuesRef.current, [chain.chainId]: value };
-          valuesRef.current = next;
-          setValues(next);
-          setLoaded(true);
-        },
-        (partial) => {
-          if (current === runRef.current) setFailed(partial);
+          if (hit !== undefined) remembered[chain.chainId] = hit;
         }
-      );
-      if (current !== runRef.current) return;
-      setFailed(failures);
-      // A failure on one chain is fine as long as another chain produced rows;
-      // only a scope where everything failed becomes a page error.
-      if (failures.length && Object.keys(valuesRef.current).length === 0) {
-        const first = failures[0];
-        if (first) setError(`${first.chain.name}: ${first.message}`);
+
+        valuesRef.current = remembered;
+        setValues(remembered);
+        setLoaded(Object.keys(remembered).length > 0);
+        setFailed([]);
       }
-    } finally {
-      if (current === runRef.current) setLoading(false);
-    }
-  }, []);
+      try {
+        const failures = await loadChains(
+          subgraphsFirst(scopeRef.current.chains),
+          (chain) =>
+            loadOneRef.current(chain, extend ? valuesRef.current[chain.chainId] : undefined),
+          (chain, value) => {
+            if (current !== runRef.current) return;
+            remember(cacheKey(chain.chainId), value, Date.now());
+            const next = { ...valuesRef.current, [chain.chainId]: value };
+            valuesRef.current = next;
+            setValues(next);
+            setLoaded(true);
+          },
+          (partial) => {
+            if (current === runRef.current) setFailed(partial);
+          }
+        );
+        if (current !== runRef.current) return;
+        setFailed(failures);
+        // A failure on one chain is fine as long as another chain produced rows;
+        // only a scope where everything failed becomes a page error.
+        if (failures.length && Object.keys(valuesRef.current).length === 0) {
+          const first = failures[0];
+          if (first) setError(`${first.chain.name}: ${first.message}`);
+        }
+      } finally {
+        if (current === runRef.current) setLoading(false);
+      }
+    },
+    [cacheKey]
+  );
 
   useEffect(() => {
     if (!enabled) return;
 
     void load();
-  }, [scope.key, enabled, namespace, load]);
+  }, [scope.key, enabled, namespace, identity, load]);
 
   const memo = useMemo(
     () => ({ values, loaded, failed, error, loading, load }),

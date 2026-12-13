@@ -1,8 +1,10 @@
+import { ShieldCheck } from 'lucide-react';
 import type { ChainInfo } from '../../../lib/explorer';
 import { addressExplorerUrl } from '../../../lib/explorer';
 import type { FunderCluster } from '../../../lib/explorer/data/funding';
 import { shortAddress } from '../../../lib/explorer';
 import { AddressIdenticon } from '../../marks/AddressIdenticon';
+import { EmptyState } from '../EmptyState';
 import { SeverityIcon } from '../SeverityIcon';
 
 type Props = {
@@ -62,7 +64,12 @@ export function ReviewersClusters({ clusters, chain, fundingChecked, loading }: 
 
   if (!loading && fundingChecked > 1) {
     return (
-      <p className="muted note">No two of the {fundingChecked} traced reviewers share a funder.</p>
+      <EmptyState
+        compact
+        icon={ShieldCheck}
+        title="No shared funder"
+        hint={`No two of the ${fundingChecked} traced reviewers share a funder.`}
+      />
     );
   }
 

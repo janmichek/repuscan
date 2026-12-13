@@ -16,37 +16,26 @@ beforeAll(() => {
 
 afterEach(cleanup);
 
-const columns: Column[] = Array.from({ length: 7 }, (_, index) => ({
-  label: `day-${index + 1}`,
-  title: `Day ${index + 1}`,
-  segments: [
-    { key: 'rating', value: 1 },
-    { key: 'other', value: 1 },
-  ],
+/** Ten bins with one or two rows each: the shape that used to fall back to a strip. */
+const histogram: Column[] = Array.from({ length: 10 }, (_, index) => ({
+  label: `${index * 10}–${index * 10 + 10}`,
+  title: `${index * 10}–${index * 10 + 10}: ${index === 0 ? 2 : 1} feedback`,
+  segments: [{ key: 'count', value: index === 0 ? 2 : 1 }],
 }));
 
-const series = [
-  { key: 'rating', label: 'scored rating', color: 'rgb(1, 2, 3)' },
-  { key: 'other', label: 'not scored', color: 'rgb(4, 5, 6)' },
-];
+const series = [{ key: 'count', label: 'feedback', color: 'rgb(1, 2, 3)' }];
 
-describe('ColumnChart compact strip', () => {
-  test('keeps the series breakdown and the marker', () => {
+describe('ColumnChart histogram', () => {
+  test('keeps a small histogram on the full plot instead of a strip', () => {
     const { container } = render(
-      <ColumnChart
-        title="Small series"
-        columns={columns}
-        series={series}
-        marker={{ at: 1, label: 'average' }}
-      />
+      <ColumnChart title="Rating values, normalised" columns={histogram} series={series} />
     );
 
-    const strip = container.querySelector('.chart-strip');
-    const segments = container.querySelectorAll('.chart-strip-bar > span');
+    const plot = container.querySelector('.chart-plot');
 
-    expect(strip).toBeTruthy();
-    expect(segments).toHaveLength(columns.length * 2);
-    expect(segments[0]?.getAttribute('style')).toContain('background');
-    expect(container.querySelector('.chart-strip-marker')).toBeTruthy();
+    expect(container.querySelector('.chart-strip')).toBeNull();
+    expect(plot).toBeTruthy();
+    expect(plot?.parentElement?.style.display).not.toBe('none');
+    expect(container.querySelectorAll('.chart-plot svg rect')).toHaveLength(histogram.length);
   });
 });

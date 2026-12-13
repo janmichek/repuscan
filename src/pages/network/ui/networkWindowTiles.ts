@@ -61,7 +61,7 @@ export function networkWindowTiles(stats: NetworkStats | undefined): Tile[] {
     {
       label: 'Suspect reviewers',
       value: String(stats.suspects.length),
-      hint: `${stats.lookalikes.length} lookalike groups`,
+      hint: 'reviewer rules tripped in this window',
       tone: stats.suspects.length ? 'warn' : 'good',
       meter: { kind: 'severity', level: severityLevel(stats.suspects.length), max: 3 },
     },

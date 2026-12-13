@@ -16,7 +16,9 @@ function redirectResponse(location: string | null): Response {
   return new Response(null, { status: 302, headers: { location } });
 }
 
-function stubFetch(handler: () => Promise<Response>) {
+function stubFetch(
+  handler: (input: string | URL | Request, init?: RequestInit) => Promise<Response>
+) {
   const mock = vi.fn(handler);
   vi.stubGlobal('fetch', mock);
 
@@ -48,6 +50,23 @@ describe('relayJson', () => {
       status: 502,
       body: 'Upstream unreachable',
     });
+  });
+
+  test('gives the whole redirect chain one deadline', async () => {
+    const fetchMock = stubFetch(
+      (_input, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () =>
+            reject(new DOMException('The operation was aborted', 'TimeoutError'))
+          );
+        })
+    );
+
+    await expect(relayJson('https://example.com/slow', PUBLIC, 20)).resolves.toMatchObject({
+      status: 504,
+      body: 'Upstream timed out',
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   test('follows a redirect and returns JSON', async () => {
@@ -129,6 +148,25 @@ describe('relayJson', () => {
     await expect(relay('https://example.com/a')).resolves.toMatchObject({
       status: 502,
       body: 'Upstream HTTP 404',
+    });
+  });
+
+  test('reports a failed body read as unreachable', async () => {
+    stubFetch(
+      async () =>
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.error(new Error('body closed'));
+            },
+          }),
+          { status: 200 }
+        )
+    );
+
+    await expect(relayJson('https://example.com/a')).resolves.toMatchObject({
+      status: 502,
+      body: 'Upstream unreachable',
     });
   });
 

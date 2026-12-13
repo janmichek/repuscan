@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
 export type Tab = {
@@ -7,9 +7,10 @@ export type Tab = {
   icon?: LucideIcon;
   count?: number;
   tone?: 'warn' | 'bad';
+  panel: ReactNode;
 };
 
-type Props = { tabs: Tab[]; label: string; panels: Record<string, ReactNode> };
+type Props = { tabs: Tab[]; label: string };
 
 function askedTab(tabs: Tab[]): string {
   const asked = new URLSearchParams(window.location.search).get('tab');
@@ -18,8 +19,9 @@ function askedTab(tabs: Tab[]): string {
 }
 
 /** The open tab lives in `?tab=` so a link reopens the same view. */
-export function TabBar({ tabs, label, panels }: Props) {
+export function TabBar({ tabs, label }: Props) {
   const [current, setCurrent] = useState(() => askedTab(tabs));
+  const stripRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function sync() {
@@ -30,6 +32,19 @@ export function TabBar({ tabs, label, panels }: Props) {
 
     return () => window.removeEventListener('popstate', sync);
   }, [tabs]);
+
+  useEffect(() => {
+    const strip = stripRef.current;
+    const active = document.getElementById(`tab-${current}`);
+
+    if (!strip || !active) return;
+
+    const stripRect = strip.getBoundingClientRect();
+    const activeRect = active.getBoundingClientRect();
+
+    strip.scrollLeft +=
+      activeRect.left - stripRect.left - (strip.clientWidth - activeRect.width) / 2;
+  }, [current]);
 
   function select(id: string) {
     if (!tabs.some((tab) => tab.id === id)) return;
@@ -43,7 +58,7 @@ export function TabBar({ tabs, label, panels }: Props) {
 
   return (
     <div className="tabs">
-      <div className="tabbar" role="tablist" aria-label={label}>
+      <div ref={stripRef} className="tabbar" role="tablist" aria-label={label}>
         {tabs.map((tab) => {
           const Icon = tab.icon;
 
@@ -80,7 +95,7 @@ export function TabBar({ tabs, label, panels }: Props) {
           aria-labelledby={`tab-${tab.id}`}
           hidden={tab.id !== current}
         >
-          {panels[tab.id]}
+          {tab.panel}
         </div>
       ))}
     </div>

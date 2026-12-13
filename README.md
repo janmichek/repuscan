@@ -3,6 +3,8 @@
 Read-only ERC-8004 agent reputation explorer with an owned on-chain index and a published
 `rep-1.0` score. 8004scan is kept only for side-by-side comparison.
 
+Live at <https://8004rep.vercel.app>.
+
 ## Start
 
 You need [Bun](https://bun.sh) and Docker.
@@ -28,6 +30,24 @@ bun run start
 
 The UI is http://localhost:3000 and proxies `/api` to port 3001. A server without `DATABASE_URL`
 still starts: primary routes answer 503 instead of proxying 8004scan.
+
+## Deploy
+
+Production is the Vercel project at <https://8004rep.vercel.app>. `bun run vercel:build` writes the
+Vercel Build Output API tree: the SPA in `build/` and the Hono API as one Node.js function
+(`api/index.ts`). Set `DATABASE_URL`, `VITE_PRIVY_APP_ID` and (optionally) `VITE_SENTRY_DSN` in the
+Vercel project.
+
+The `MAIN_URL` repository variable overrides the production origin linked from preview PRs; it
+defaults to the URL above.
+
+Run migrations before deploying a schema change; `vercel:build` does not migrate:
+
+```sh
+DATABASE_URL=... bun run db:migrate
+```
+
+Deploying code ahead of its schema makes the affected endpoints return 503.
 
 ## Pages
 
@@ -141,3 +161,7 @@ bun run indexer          # event indexer, metadata worker and scorer
 ```
 
 Commits follow Conventional Commits; pre-commit runs gitleaks plus `bun run validate`.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

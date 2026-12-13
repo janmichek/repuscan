@@ -1,9 +1,11 @@
+import { Users } from 'lucide-react';
 import type { ReviewerSummary } from '../../../shared/lib/explorer';
-import { Pagination } from '../../../shared/ui';
+import { EmptyState, Pagination, type TableColumn } from '../../../shared/ui';
 import { ReviewersTable } from './ReviewersTable';
 
 type Props = {
   rows: ReviewerSummary[];
+  columns: TableColumn<ReviewerSummary>[];
   all: boolean;
   page: number;
   pageSize: number;
@@ -18,6 +20,7 @@ type Props = {
 
 export function ReviewersContent({
   rows,
+  columns,
   all,
   page,
   pageSize,
@@ -32,10 +35,15 @@ export function ReviewersContent({
   return (
     <>
       {rows.length === 0 ? (
-        <p className="state muted">No reviewers in the loaded feedback.</p>
+        <EmptyState
+          icon={Users}
+          title="No reviewers"
+          hint="No reviewer appears in the loaded feedback."
+        />
       ) : (
         <ReviewersTable
           rows={rows}
+          columns={columns}
           all={all}
           sortState={sortState}
           onToggle={onToggle}

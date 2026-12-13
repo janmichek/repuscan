@@ -34,6 +34,8 @@ const agentSchema = z.object({
   name: z.string().optional(),
   description: z.string().optional(),
   imageUrl: z.string().optional(),
+  /** On-chain metadata URI; the list resolves it when the index has no image. */
+  agentUri: z.string().optional(),
   owner: z.string().nullable(),
   protocols: z.array(z.string()),
   x402: z.boolean(),

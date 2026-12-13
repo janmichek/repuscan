@@ -4,9 +4,12 @@ import { AgentAvatar, StarButton } from '../../../../shared/ui';
 type Props = {
   agent: IndexedAgent;
   name: string;
+  image?: string | undefined;
+  description?: string | undefined;
+  pending?: boolean | undefined;
 };
 
-export function AgentIdentityCell({ agent, name }: Props) {
+export function AgentIdentityCell({ agent, name, image, description, pending }: Props) {
   return (
     <td>
       <div className="agent-cell">
@@ -16,10 +19,11 @@ export function AgentIdentityCell({ agent, name }: Props) {
           chainId={agent.chainId}
           id={agent.tokenId}
           label={name}
-          {...(agent.imageUrl ? { image: agent.imageUrl } : {})}
+          {...(image ? { image } : {})}
         />
         <AgentAvatar
-          image={agent.imageUrl}
+          pending={pending}
+          image={image}
           label={name}
           seed={`${agent.chainId}:${agent.tokenId}`}
         />
@@ -27,9 +31,9 @@ export function AgentIdentityCell({ agent, name }: Props) {
           <span className="agent-title">{name}</span>
           <small>
             <span className="mobile-feedback">
-              {agent.feedbackCount} feedback{agent.description ? ' · ' : ''}
+              {agent.feedbackCount} feedback{description ? ' · ' : ''}
             </span>
-            {agent.description}
+            {description}
           </small>
         </div>
       </div>

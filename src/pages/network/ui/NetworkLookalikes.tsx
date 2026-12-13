@@ -1,8 +1,9 @@
 import { Link } from '@tanstack/react-router';
+import { ScanEye } from 'lucide-react';
 import type { ChainInfo } from '../../../shared/lib/explorer';
 import { formatPercent, shortAddress } from '../../../shared/lib/explorer';
 import type { LookalikeGroup } from '../../../shared/lib/explorer';
-import { AddressIdenticon } from '../../../shared/ui';
+import { AddressIdenticon, EmptyState } from '../../../shared/ui';
 
 export function NetworkLookalikes({
   groups,
@@ -18,7 +19,13 @@ export function NetworkLookalikes({
         crowd reviewing several agents together is how feedback rings and agent farms look — and
         also how a test suite looks.
       </p>
-      {groups.length === 0 ? <p className="muted">No lookalike groups in this window.</p> : null}
+      {groups.length === 0 ? (
+        <EmptyState
+          icon={ScanEye}
+          title="No lookalike groups"
+          hint="No two agents in this window share enough reviewers to form a cluster."
+        />
+      ) : null}
       <ul className="groups">
         {groups.slice(0, 30).map((group) => (
           <li

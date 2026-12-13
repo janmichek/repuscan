@@ -1,6 +1,8 @@
 import { blockedResolvedUrl, DNS_TIMEOUT_MS, systemResolver, type HostResolver } from './dnsGuard';
 
-const TIMEOUT_MS = 8_000;
+/** Total budget for the whole relay; Vercel kills the function at 10 s. */
+const RELAY_DEADLINE_MS = 7_000;
+
 const MAX_BYTES = 256 * 1024;
 const MAX_HOPS = 5;
 
@@ -68,16 +70,23 @@ function jsonFailure(text: string | null): RelayResult | null {
   return null;
 }
 
-async function fetchStep(current: URL, timeoutMs: number): Promise<Step> {
+/** A shared deadline that fired is a gateway timeout; anything else is upstream failure. */
+function unreachable(deadline: AbortSignal): RelayResult {
+  return deadline.aborted
+    ? { status: 504, body: 'Upstream timed out', type: 'text/plain' }
+    : { status: 502, body: 'Upstream unreachable', type: 'text/plain' };
+}
+
+async function fetchStep(current: URL, deadline: AbortSignal): Promise<Step> {
   let response: Response;
 
   try {
     response = await fetch(current, {
       redirect: 'manual',
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: deadline,
     });
   } catch {
-    return { result: { status: 502, body: 'Upstream unreachable', type: 'text/plain' } };
+    return { result: unreachable(deadline) };
   }
 
   if (response.status >= 300 && response.status < 400) {
@@ -92,7 +101,14 @@ async function fetchStep(current: URL, timeoutMs: number): Promise<Step> {
     };
   }
 
-  const text = await readCapped(response);
+  let text: string | null;
+
+  try {
+    text = await readCapped(response);
+  } catch {
+    return { result: unreachable(deadline) };
+  }
+
   const failure = jsonFailure(text);
 
   if (failure) return { result: failure };
@@ -102,13 +118,13 @@ async function fetchStep(current: URL, timeoutMs: number): Promise<Step> {
 
 /**
  * Relays JSON from a public https URL, for files served without CORS headers.
- * `deadlineMs` is the total budget for the call; every hop and every DNS
- * lookup spends from it so a slow upstream cannot pin the worker.
+ * `deadlineMs` is the total budget for the call; every hop, every DNS lookup
+ * and the body read spend from it so a slow upstream cannot pin the worker.
  */
 export async function relayJson(
   raw: string,
   resolve: HostResolver = systemResolver,
-  deadlineMs: number = TIMEOUT_MS
+  deadlineMs: number = RELAY_DEADLINE_MS
 ): Promise<RelayResult> {
   let current: URL;
 
@@ -118,10 +134,11 @@ export async function relayJson(
     return { status: 400, body: 'Bad url', type: 'text/plain' };
   }
 
-  const deadline = Date.now() + deadlineMs;
+  const deadlineAt = Date.now() + deadlineMs;
+  const deadline = AbortSignal.timeout(deadlineMs);
 
   for (let hop = 0; hop < MAX_HOPS; hop++) {
-    const remaining = deadline - Date.now();
+    const remaining = deadlineAt - Date.now();
 
     if (remaining <= 0) return { status: 502, body: 'Upstream timeout', type: 'text/plain' };
 
@@ -135,7 +152,7 @@ export async function relayJson(
       return { status: 400, body: 'Blocked url', type: 'text/plain' };
     }
 
-    const step = await fetchStep(current, Math.max(1, deadline - Date.now()));
+    const step = await fetchStep(current, deadline);
 
     if ('result' in step) return step.result;
 
@@ -148,7 +165,7 @@ export async function relayJson(
 export async function relayResponse(
   raw: string,
   resolve: HostResolver = systemResolver,
-  deadlineMs: number = TIMEOUT_MS
+  deadlineMs: number = RELAY_DEADLINE_MS
 ): Promise<Response> {
   const relayed = await relayJson(raw, resolve, deadlineMs);
 

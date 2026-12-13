@@ -1450,13 +1450,13 @@
                 </svg>
               </figure>
               <p>
-                <code>prepare: false</code> is there so a transaction pooler can sit in front.
-                <code>PLAN_HYBRID_FIX.md</code> says this project already uses Supabase, and it
-                tells the API to use the transaction pooler on port 6543 while the indexer uses the
-                session connection for migrations and long writes. The driver comment names Neon the
-                same way. No region or project id is stored in the repo.
+                <code>prepare: false</code> is there so a transaction pooler can sit in front. The
+                indexer uses a session connection for migrations and long writes; the serverless API
+                keeps a small pool. The Supabase-hybrid note under <code>docs/legacy/</code> is
+                archived and is not the shipped design. No region or project id is stored in the
+                repo.
               </p>
-              <p class="file">server/db/client.ts, PLAN_HYBRID_FIX.md, .env.example</p>
+              <p class="file">server/db/client.ts, docs/legacy/PLAN_HYBRID_FIX.md, .env.example</p>
             </details>
             <details class="note" id="note-host-7" name="host">
               <summary><h3>Preview and CI</h3></summary>
@@ -1491,9 +1491,11 @@
                 Pull requests run <code>.github/workflows/preview.yml</code>, skipped for
                 Dependabot. The job runs <code>vercel:build</code> and
                 <code>vercel deploy --prebuilt --target preview</code>. CI brings its own Postgres
-                17 for tests. That database is not the one Vercel reads. ADR 0005’s 8004scan proxy
-                is superseded: the owned stores are the source, and 8004scan remains a comparison on
-                the agent page.
+                17 for tests. That database is not the one Vercel reads. Production is
+                <code>https://8004rep.vercel.app</code>; the PR comment links it from the
+                <code>MAIN_URL</code> repository variable, which defaults to that origin. ADR 0005’s
+                8004scan proxy is superseded: the owned stores are the source, and 8004scan remains
+                a comparison on the agent page.
               </p>
               <p class="file">
                 .github/workflows/preview.yml, .github/workflows/ci.yml, docs/adr/0006

@@ -11,6 +11,7 @@ import {
 import type { NetworkEnv } from '../shared/lib/explorer';
 import { activeSlug, navigateForEnvSwitch } from './layoutScope';
 import { Topbar } from './Topbar';
+import { useTableScrollFocus } from './useTableScrollFocus';
 
 export function Layout() {
   const [env, setEnv] = useNetworkEnv();
@@ -19,6 +20,7 @@ export function Layout() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const scope = activeSlug(pathname, env);
   useScrollToHash();
+  useTableScrollFocus(pathname);
 
   const isAgentsList = /^\/agents\/[^/]+$/.test(pathname);
 

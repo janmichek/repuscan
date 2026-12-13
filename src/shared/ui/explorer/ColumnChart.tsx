@@ -3,7 +3,6 @@ import type { Column } from '../../lib/explorer/data/chartData';
 import type { Series } from './palette';
 import { ColumnChartLegend } from './ColumnChartLegend';
 import { ColumnChartPlot } from './ColumnChartPlot';
-import { ColumnChartStrip } from './ColumnChartStrip';
 import { PAD, buildBars, ticksFor } from './columnChartMath';
 
 type Props = {
@@ -74,22 +73,23 @@ export function ColumnChart({ title, columns, series, marker, height = 150 }: Pr
     ...columns.map((column) => column.segments.reduce((a, s) => a + s.value, 0))
   );
 
-  const compact = columns.length > 0 && columns.length < 14 && max <= 2;
   const ticks = ticksFor(max);
   const yTop = ticks.at(-1) ?? 1;
   const plotH = height - PAD.top - PAD.bottom;
   const { slot, barW, bars } = buildBars(columns, width, plotH, yTop);
   const colors = Object.fromEntries(series.map((item) => [item.key, item.color]));
 
+  const empty =
+    columns.length > 0 &&
+    columns.every((column) => column.segments.every((segment) => segment.value === 0));
+
   return (
     <figure className="chart">
       <ColumnChartLegend title={title} marker={marker} series={series} />
       {columns.length === 0 ? <p className="muted chart-empty">Nothing dated to plot.</p> : null}
-      {compact ? (
-        <ColumnChartStrip columns={columns} max={max} colors={colors} marker={marker} />
-      ) : null}
-      <div ref={plot} style={{ display: columns.length === 0 || compact ? 'none' : undefined }}>
-        {columns.length === 0 ? null : (
+      {empty ? <p className="muted chart-empty">No values to plot in this window.</p> : null}
+      <div ref={plot} style={{ display: columns.length === 0 || empty ? 'none' : undefined }}>
+        {columns.length === 0 || empty ? null : (
           <ColumnChartPlot
             width={width}
             height={height}
@@ -106,6 +106,7 @@ export function ColumnChart({ title, columns, series, marker, height = 150 }: Pr
             onHover={setHover}
             markerX={markerXFor(columns, slot, marker)}
             tip={tipFor(columns, slot, width, hover)}
+            label={title}
           />
         )}
       </div>

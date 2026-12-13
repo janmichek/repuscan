@@ -1,5 +1,5 @@
 import { useSort, type OwnerEntry } from '../../../shared/lib/explorer';
-import { SortHeader } from '../../../shared/ui';
+import { SortHeader, TableWrap } from '../../../shared/ui';
 import { OwnerRow } from './OwnerRow';
 
 type Props = {
@@ -16,8 +16,8 @@ export function OwnersTable({ owners, slug, showNetworks }: Props) {
   ]);
 
   return (
-    <div className="table-wrap">
-      <table>
+    <TableWrap>
+      <table className="owners-table">
         <thead>
           <tr>
             <SortHeader
@@ -46,6 +46,6 @@ export function OwnersTable({ owners, slug, showNetworks }: Props) {
           ))}
         </tbody>
       </table>
-    </div>
+    </TableWrap>
   );
 }

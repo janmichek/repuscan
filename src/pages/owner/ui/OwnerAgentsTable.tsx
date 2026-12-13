@@ -1,5 +1,5 @@
 import type { AgentSummary, ChainInfo, ReputationSummary } from '../../../shared/lib/explorer';
-import { Hint, SortHeader } from '../../../shared/ui';
+import { Hint, SortHeader, TableWrap } from '../../../shared/ui';
 import { AgentRow } from './AgentRow';
 import type { OwnerOrder, OwnerSort } from './ownerSearch';
 
@@ -25,7 +25,7 @@ export function OwnerAgentsTable({
   onSort,
 }: Props) {
   return (
-    <div className="table-wrap">
+    <TableWrap>
       <table>
         <thead>
           <tr>
@@ -65,6 +65,6 @@ export function OwnerAgentsTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </TableWrap>
   );
 }

@@ -1,6 +1,8 @@
+import { Link } from '@tanstack/react-router';
+import { Bot, SearchX, WifiOff } from 'lucide-react';
 import type { IndexedAgent, IndexedAgentPage } from '../../../shared/lib/explorer';
 import type { Network } from '@shared/schemas';
-import { TableSkeleton } from '../../../shared/ui';
+import { EmptyState, TableSkeleton } from '../../../shared/ui';
 import { AgentList } from './AgentList';
 import { AgentsError } from './AgentsError';
 import { AgentsPager } from './AgentsPager';
@@ -46,17 +48,42 @@ export function AgentsResults(props: Props) {
   }
 
   if (!props.hasRows) {
-    let message = 'No agents registered yet.';
-
     if (props.unindexed) {
-      message = props.networkName
-        ? `${props.networkName} is not indexed yet.`
-        : 'No networks are indexed yet. Select a single network to read live from the chain.';
-    } else if (props.q) {
-      message = `No agent matches “${props.q}”.`;
+      return (
+        <EmptyState
+          icon={WifiOff}
+          title={
+            props.networkName
+              ? `${props.networkName} is not indexed yet`
+              : 'No networks are indexed yet'
+          }
+          hint="Select a single network to read live from the chain."
+        />
+      );
     }
 
-    return <section className="state muted">{message}</section>;
+    if (props.q) {
+      return (
+        <EmptyState
+          icon={SearchX}
+          title={`No agent matches “${props.q}”`}
+          hint="Try a name, a token id, or another network."
+          action={
+            <Link className="btn btn-primary" to="/agents/$slug" params={{ slug: props.slug }}>
+              Clear search
+            </Link>
+          }
+        />
+      );
+    }
+
+    return (
+      <EmptyState
+        icon={Bot}
+        title="No agents registered yet"
+        hint="This registry has no ERC-8004 identity events in the current window."
+      />
+    );
   }
 
   return (

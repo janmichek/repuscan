@@ -62,7 +62,7 @@ export { MIN_NONCE } from './data/txChecks';
 
 export { dailyColumns, valueHistogram } from './data/chartData';
 
-export { loadFeedWindow, type FeedWindow } from './data/feed';
+export type { FeedWindow } from './data/feed';
 
 export type { OwnerEntry } from './data/directory';
 
@@ -103,11 +103,13 @@ export { useAsync } from './hooks/useAsync';
 
 export type { ChainFailure } from './hooks/useChainLoad';
 
-export { useFeedRows } from './hooks/useFeedRows';
+export { feedWindowOf, useFeedRows } from './hooks/useFeedRows';
 
 export { useReviewers } from './hooks/useReviewers';
 
 export { useNetworksStatus } from './hooks/useNetworksStatus';
+
+export { useRegistrationFile } from './hooks/useRegistrationFile';
 
 export { isChainIndexedFresh } from './data/freshness';
 
@@ -115,7 +117,7 @@ export { usePinnedAgents } from './hooks/usePinnedAgents';
 
 export { useScope } from './hooks/useScope';
 
-export { useSort, type SortColumn } from './hooks/useSort';
+export { useSort } from './hooks/useSort';
 
 export { isNestedControl } from './hooks/rowLink';
 

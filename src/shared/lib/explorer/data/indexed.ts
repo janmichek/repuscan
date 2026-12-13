@@ -5,6 +5,8 @@ export type IndexedAgent = {
   name?: string;
   description?: string;
   imageUrl?: string;
+  /** On-chain metadata URI; rows resolve it when the index has no image. */
+  agentUri?: string;
   owner: string | null;
   protocols: string[];
   x402: boolean;

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { resolveFeedbackText } from '../../lib/explorer/data/metadata';
+import { CopyNoteButton } from './CopyNoteButton';
 import { Hint } from './Hint';
 
 type Loaded = { uri: string; text?: string | undefined; settled: boolean };
@@ -35,12 +36,12 @@ function useNearViewport(): [RefObject<HTMLSpanElement | null>, boolean] {
   return [ref, near];
 }
 
-export function FeedbackNote({ uri }: { uri: string }) {
+export function FeedbackNote({ uri }: { uri?: string | undefined }) {
   const [holder, near] = useNearViewport();
-  const [state, setState] = useState<Loaded>({ uri, settled: false });
+  const [state, setState] = useState<Loaded>({ uri: uri ?? '', settled: false });
 
   useEffect(() => {
-    if (!near) return undefined;
+    if (!near || !uri) return undefined;
     let live = true;
     void resolveFeedbackText(uri).then((text) => {
       if (live) setState({ uri, text, settled: true });
@@ -51,15 +52,20 @@ export function FeedbackNote({ uri }: { uri: string }) {
     };
   }, [uri, near]);
 
+  if (!uri) return <span className="muted">—</span>;
+
   const current = state.uri === uri ? state : undefined;
 
   if (current?.text) {
     return (
-      <Hint text={current.text} plain>
-        <span ref={holder} className="ellipsis">
-          “{current.text}”
-        </span>
-      </Hint>
+      <span className="feedback-note">
+        <Hint text={current.text} plain>
+          <span ref={holder} className="ellipsis">
+            “{current.text}”
+          </span>
+        </Hint>
+        <CopyNoteButton text={current.text} />
+      </span>
     );
   }
 

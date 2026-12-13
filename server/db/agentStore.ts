@@ -23,7 +23,8 @@ import {
 import type { Sql } from './client';
 import { feedbackRowSchema, responseRowSchema } from './rowSchemas';
 
-const LIST_SELECT = `SELECT a.chain_id, a.token_id, a.name, a.description, a.image_url, a.owner,
+const LIST_SELECT = `SELECT a.chain_id, a.token_id, a.name, a.description, a.image_url, a.agent_uri,
+    a.owner,
     a.protocols, a.x402, s.score, s.ci_low, s.ci_high, s.confidence, s.unrated, s.raw_average,
     s.rated_rows, s.unique_wallets,
     COALESCE(s.feedback_count, a.raw_feedback_count, 0) AS feedback_count, a.registered_at

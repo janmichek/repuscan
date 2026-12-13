@@ -19,6 +19,7 @@ type Props = {
   onHover: (index: number | undefined) => void;
   markerX: number | undefined;
   tip: { text: string; left: number } | undefined;
+  label: string;
 };
 
 export function ColumnChartPlot(props: Props) {
@@ -37,6 +38,7 @@ export function ColumnChartPlot(props: Props) {
         hover={props.hover}
         onHover={props.onHover}
         markerX={props.markerX}
+        label={props.label}
       />
       <ColumnChartAxes
         width={props.width}

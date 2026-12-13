@@ -242,8 +242,9 @@ test('says no networks are indexed when the directory has no indexed chains', as
   await page.goto('/agents/all');
 
   await expect(page.locator('.agents-count').first()).toHaveText('not indexed yet');
-  await expect(page.locator('.state.muted')).toHaveText(
-    'No networks are indexed yet. Select a single network to read live from the chain.'
+  await expect(page.locator('.empty-state')).toContainText('No networks are indexed yet');
+  await expect(page.locator('.empty-state')).toContainText(
+    'Select a single network to read live from the chain.'
   );
 });
 
@@ -292,7 +293,7 @@ test('shows an empty directory when a chain has no registered agents', async ({ 
 
   await expect(page.locator('.agents-meta')).toContainText('Testnet · Ethereum Sepolia');
   await expect(page.locator('.agents-count')).toHaveText('0 registered');
-  await expect(page.locator('.state.muted')).toHaveText('No agents registered yet.');
+  await expect(page.locator('.empty-state')).toContainText('No agents registered yet');
 });
 
 test('opens and closes agent details through the URL', async ({ page }) => {
@@ -325,6 +326,46 @@ test('opens and closes agent details through the URL', async ({ page }) => {
   await expect(page.locator('.agents-table tbody tr.row-link').first()).toBeVisible({
     timeout: 20_000,
   });
+});
+
+test('shows the registration image and name the index has not stored', async ({ page }) => {
+  const registration = {
+    name: 'Hekron Bivar',
+    image: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+  };
+
+  const agentUri = `data:application/json,${encodeURIComponent(JSON.stringify(registration))}`;
+
+  const indexed = {
+    chainId: 8453,
+    tokenId: '9',
+    owner: '0x1111111111111111111111111111111111111111',
+    protocols: [],
+    x402: false,
+    score: null,
+    ciLow: null,
+    ciHigh: null,
+    confidence: 'low',
+    unrated: true,
+    rawAverage: null,
+    ratedRows: 0,
+    uniqueWallets: 0,
+    feedbackCount: 0,
+    formulaVersion: 'rep-1.0',
+    testnet: false,
+    agentUri,
+  };
+
+  await page.route(/\/api\/networks$/, (route) => route.fulfill({ json: networks }));
+  await page.route(/\/api\/agents(\?|$)/, (route) =>
+    route.fulfill({ json: { items: [indexed], total: 1, hasMore: false } })
+  );
+
+  await page.goto('/agents/base');
+
+  const row = page.locator('.agents-table tbody tr.row-link').first();
+  await expect(row.locator('.agent-title')).toHaveText('Hekron Bivar');
+  await expect(row.locator('.avatar img')).toHaveAttribute('src', /^data:image\/gif;base64,/);
 });
 
 test('links the owner to its detail on the scan fallback', async ({ page }) => {

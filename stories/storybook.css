@@ -59,20 +59,6 @@
   font-size: 12px;
 }
 
-.story-lockup {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: #dfe6f0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 26px;
-  font-weight: 700;
-}
-
-.story-lockup .brand-word span {
-  color: #22d3ee;
-}
-
 .story-note {
   max-width: 520px;
   color: #96a3b8;

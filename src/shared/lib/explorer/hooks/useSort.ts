@@ -4,7 +4,15 @@ type SortPrimitive = string | number | bigint | null | undefined;
 export type SortDir = 'asc' | 'desc';
 
 /** One sortable column: a label key and how to read the value from a row. */
-export type SortColumn<T> = { key: string; value: (row: T) => SortPrimitive; numeric?: boolean };
+export type SortColumn<T> = {
+  key: string;
+  value: (row: T) => SortPrimitive;
+  numeric?: boolean;
+  /** First click direction; numeric columns default to descending. */
+  defaultDir?: SortDir;
+  /** Second key for tied values, so the header still answers when the primary is flat. */
+  tiebreak?: (row: T) => SortPrimitive;
+};
 
 function compare(a: SortPrimitive, b: SortPrimitive): number {
   if (a === b) return 0;
@@ -33,15 +41,23 @@ export function useSort<T>(rows: T[], columns: SortColumn<T>[]) {
     const column = key ? byKey.get(key) : undefined;
     if (!column) return list;
     const factor = dir === 'asc' ? 1 : -1;
-    return list.sort((a, b) => factor * compare(column.value(a), column.value(b)));
+
+    return list.sort((a, b) => {
+      const primary = compare(column.value(a), column.value(b));
+
+      if (primary !== 0 || !column.tiebreak) return factor * primary;
+
+      return factor * compare(column.tiebreak(a), column.tiebreak(b));
+    });
   }, [rows, key, dir, byKey]);
 
   function toggle(next: string) {
     if (key === next) {
       setDir(dir === 'asc' ? 'desc' : 'asc');
     } else {
+      const column = byKey.get(next);
       setKey(next);
-      setDir(byKey.get(next)?.numeric ? 'desc' : 'asc');
+      setDir(column?.defaultDir ?? (column?.numeric ? 'desc' : 'asc'));
     }
   }
 

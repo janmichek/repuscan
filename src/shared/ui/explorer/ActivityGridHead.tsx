@@ -1,3 +1,6 @@
+import { CalendarDays } from 'lucide-react';
+import { EmptyState } from './EmptyState';
+
 type Props = {
   year: number | undefined;
   years: number[];
@@ -38,7 +41,12 @@ export function ActivityGridHead({ year, years, page, total, activeDays, label, 
         ) : null}
       </div>
       {years.length === 0 ? (
-        <p className="muted summary">No dated feedback, so there is no activity to plot.</p>
+        <EmptyState
+          compact
+          icon={CalendarDays}
+          title="No activity to plot"
+          hint="No dated feedback in this window."
+        />
       ) : (
         <p className="muted summary">
           {total} feedback in {year} · {activeDays} active day{activeDays === 1 ? '' : 's'}

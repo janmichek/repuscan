@@ -1,6 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { Preview } from '@storybook/react-vite';
 import '../../src/shared/lib/explorer/classic.css';
+import '../../src/shared/lib/explorer/styles/chrome.css';
+import '../../src/shared/lib/explorer/styles/data.css';
+import '../../src/shared/lib/explorer/styles/content.css';
 import '../../stories/storybook.css';
 
 const queryClient = new QueryClient({

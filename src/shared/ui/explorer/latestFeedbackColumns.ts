@@ -1,22 +1,24 @@
-type SortHeaderColumn = {
-  key: string;
-  label: string;
-  numeric?: boolean;
-  text?: string;
-  static?: boolean;
-};
+import type { FeedbackEvent } from '../../lib/explorer';
+import type { TableColumn } from './tableColumns';
 
-export function latestFeedbackColumns(includeReviewer: boolean): SortHeaderColumn[] {
-  const columns: SortHeaderColumn[] = [
-    { key: 'agent', label: 'Agent' },
-    { key: 'value', label: 'Value', numeric: true },
+/** The columns shared by the network and reviewer latest-feedback tables. */
+export function latestFeedbackColumns(includeReviewer: boolean): TableColumn<FeedbackEvent>[] {
+  const columns: TableColumn<FeedbackEvent>[] = [
+    {
+      key: 'agent',
+      label: 'Agent',
+      value: (row) => row.agentName ?? `Agent #${row.tokenId}`,
+    },
+    { key: 'value', label: 'Value', numeric: true, value: (row) => row.value },
     { key: 'tags', label: 'Tags', static: true },
     { key: 'text', label: 'Text', static: true },
     { key: 'file', label: 'File', static: true },
-    { key: 'when', label: 'When', numeric: true },
+    { key: 'when', label: 'When', numeric: true, value: (row) => row.createdAt },
   ];
 
-  if (includeReviewer) columns.splice(1, 0, { key: 'reviewer', label: 'Reviewer' });
+  if (includeReviewer) {
+    columns.splice(1, 0, { key: 'reviewer', label: 'Reviewer', value: (row) => row.client });
+  }
 
   return columns;
 }

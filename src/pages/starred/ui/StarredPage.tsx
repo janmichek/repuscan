@@ -1,5 +1,7 @@
 import { Link } from '@tanstack/react-router';
+import { Star } from 'lucide-react';
 import { ALL_NETWORKS, useStarred, type StarKind } from '../../../shared/lib/explorer';
+import { EmptyState } from '../../../shared/ui';
 import { StarredGroup } from './StarredGroup';
 import { useStarStats } from './useStarStats';
 
@@ -23,12 +25,16 @@ export function StarredPage() {
       </div>
 
       {starred.length === 0 ? (
-        <section className="state muted">
-          <p>Nothing starred yet. Use “Star” on an agent, owner or reviewer page.</p>
-          <Link className="btn btn-primary" to="/agents/$slug" params={{ slug: ALL_NETWORKS }}>
-            Browse agents
-          </Link>
-        </section>
+        <EmptyState
+          icon={Star}
+          title="Nothing starred yet"
+          hint="Use “Star” on an agent, owner or reviewer page to keep it here."
+          action={
+            <Link className="btn btn-primary" to="/agents/$slug" params={{ slug: ALL_NETWORKS }}>
+              Browse agents
+            </Link>
+          }
+        />
       ) : (
         GROUPS.map((group) => {
           const rows = starred.filter((star) => star.kind === group.kind);

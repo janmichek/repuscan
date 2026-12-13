@@ -1,5 +1,7 @@
+import { ShieldCheck } from 'lucide-react';
 import type { FeedbackStats } from '../../../lib/explorer/data/feedbackStats';
 import type { ReputationReport } from '../../../lib/explorer/data/reputation/report';
+import { EmptyState } from '../EmptyState';
 import { SeverityIcon } from '../SeverityIcon';
 
 type Props = { stats: FeedbackStats; rep: ReputationReport };
@@ -40,7 +42,14 @@ export function OverviewSignals({ stats, rep }: Props) {
           ))}
         </tbody>
       </table>
-      {rows.length === 0 ? <p className="muted">No warning signs in this feedback.</p> : null}
+      {rows.length === 0 ? (
+        <EmptyState
+          compact
+          icon={ShieldCheck}
+          title="No warning signs"
+          hint="Nothing in this feedback trips a signal."
+        />
+      ) : null}
     </section>
   );
 }

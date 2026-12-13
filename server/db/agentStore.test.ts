@@ -10,6 +10,7 @@ const LIST_ROW = {
   name: 'Atlas',
   description: null,
   image_url: null,
+  agent_uri: 'https://meta.example/agent.json',
   owner: '0x1111111111111111111111111111111111111111',
   protocols: ['MCP'],
   x402: false,

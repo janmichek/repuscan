@@ -1,21 +1,31 @@
+import { MessageSquare } from 'lucide-react';
 import type { ChainInfo, FeedbackEvent } from '../../../shared/lib/explorer';
-import { useSort } from '../../../shared/lib/explorer';
-import { SortHeaderRow, latestFeedbackColumns } from '../../../shared/ui';
+import {
+  EmptyState,
+  SortHeaderRow,
+  latestFeedbackColumns,
+  useTable,
+  TableWrap,
+} from '../../../shared/ui';
 import { NetworkLatestRow } from './NetworkLatestRow';
 
 export function NetworkLatest({ rows, chain }: { rows: FeedbackEvent[]; chain: ChainInfo }) {
-  const { sorted, state, toggle } = useSort(rows, [
-    { key: 'agent', value: (row) => row.agentName ?? `Agent #${row.tokenId}` },
-    { key: 'reviewer', value: (row) => row.client },
-    { key: 'value', value: (row) => row.value, numeric: true },
-    { key: 'when', value: (row) => row.createdAt, numeric: true },
-  ]);
+  const { sorted, state, toggle, columns } = useTable(rows, latestFeedbackColumns(true));
+
+  if (rows.length === 0)
+    return (
+      <EmptyState
+        icon={MessageSquare}
+        title="No recent feedback"
+        hint="This window has no feedback rows."
+      />
+    );
 
   return (
-    <div className="table-wrap">
+    <TableWrap>
       <table>
         <thead>
-          <SortHeaderRow columns={latestFeedbackColumns(true)} state={state} toggle={toggle} />
+          <SortHeaderRow columns={columns} state={state} toggle={toggle} />
         </thead>
         <tbody>
           {sorted.slice(0, 100).map((row) => (
@@ -27,6 +37,6 @@ export function NetworkLatest({ rows, chain }: { rows: FeedbackEvent[]; chain: C
           ))}
         </tbody>
       </table>
-    </div>
+    </TableWrap>
   );
 }

@@ -19,6 +19,7 @@ import { createProbeRoutes } from './routes/probe';
 import { createRelayRoutes, type RelayResponse } from './routes/relay';
 import { createReputationRoutes } from './routes/reputation';
 import { createReviewerRoutes } from './routes/reviewers';
+import { SECURITY_HEADERS } from './securityHeaders';
 
 type AppOptions = {
   agentStore?: AgentStore;
@@ -35,15 +36,6 @@ type AppOptions = {
 };
 
 /** Applied to every response, static SPA included. `frame-ancestors` also blocks clickjacking. */
-const SECURITY_HEADERS = {
-  'x-content-type-options': 'nosniff',
-  'x-frame-options': 'DENY',
-  'referrer-policy': 'strict-origin-when-cross-origin',
-  'strict-transport-security': 'max-age=31536000; includeSubDomains',
-  'content-security-policy': "frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
-  'permissions-policy': 'camera=(), microphone=(), geolocation=()',
-} as const;
-
 function secureHeaders(app: Hono): void {
   app.use('*', async (c, next) => {
     await next();
@@ -123,8 +115,8 @@ function defaultStores(): {
  */
 export function createApp(options: AppOptions = {}): Hono {
   const app = new Hono();
-  secureHeaders(app);
 
+  secureHeaders(app);
   const stores = defaultStores();
   const agentStore = options.agentStore ?? stores.agentStore;
   const feedbackStore = options.feedbackStore ?? stores.feedbackStore;

@@ -1,11 +1,13 @@
 import { DAY_ROWS, cellTitle } from './activityMath';
 import type { ActivityCell } from './activityMath';
+import type { RefObject } from 'react';
 import { Hint } from './Hint';
 
 type Props = {
   weeks: (ActivityCell | null)[][];
   year: number | undefined;
   labels: { col: number; text: string }[];
+  scrollRef: RefObject<HTMLDivElement | null>;
 };
 
 function weekKey(week: (ActivityCell | null)[], index: number): string {
@@ -14,9 +16,15 @@ function weekKey(week: (ActivityCell | null)[], index: number): string {
   return first ? first.date : `week-${index}`;
 }
 
-export function ActivityGridWeeks({ weeks, year, labels }: Props) {
+export function ActivityGridWeeks({ weeks, year, labels, scrollRef }: Props) {
   return (
-    <div className="grid-scroll">
+    <div
+      className="grid-scroll"
+      ref={scrollRef}
+      role="group"
+      aria-label="Feedback activity grid"
+      tabIndex={0}
+    >
       <div className="grid-wrap">
         <div className="month-row" aria-hidden="true">
           {labels.map((month) => (
@@ -49,10 +57,7 @@ export function ActivityGridWeeks({ weeks, year, labels }: Props) {
                   {slots.map((slot) =>
                     slot.cell ? (
                       <Hint key={slot.key} text={cellTitle(slot.cell)} plain>
-                        <span
-                          className={`cell l${slot.cell.level}`}
-                          aria-label={cellTitle(slot.cell)}
-                        />
+                        <span className={`cell l${slot.cell.level}`} />
                       </Hint>
                     ) : (
                       <span key={slot.key} className="cell pad" aria-hidden="true" />

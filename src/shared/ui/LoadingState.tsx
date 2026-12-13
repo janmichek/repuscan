@@ -1,7 +1,5 @@
+import { BrandLoader } from './explorer/BrandLoader';
+
 export function LoadingState({ label }: { label?: string }) {
-  return (
-    <div className="loading" role="status" aria-live="polite">
-      {label}
-    </div>
-  );
+  return <BrandLoader label={label ?? 'Loading'} size={28} />;
 }

@@ -25,10 +25,10 @@ export const Sizes: Story = {
 
 export const Lockup: Story = {
   render: () => (
-    <div className="story-lockup">
-      <BrandMark size={36} />
+    <div className="brand">
+      <BrandMark size={36} decorative />
       <span className="brand-word">
-        8004<span>rep</span>
+        repu<span>scan</span>
       </span>
     </div>
   ),
