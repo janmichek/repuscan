@@ -2,8 +2,11 @@ export type OwnerSort = 'created' | 'id';
 
 export type OwnerOrder = 'asc' | 'desc';
 
+const OWNERS_PAGE_SIZE = 25;
+
 type OwnerSearch = {
   page?: number;
+  pageSize?: number;
   sort?: string;
   order?: OwnerOrder;
 };
@@ -12,6 +15,7 @@ type SearchInput = {
   currentSort: OwnerSort | null;
   currentOrder: OwnerOrder;
   page?: number | undefined;
+  pageSize?: number | undefined;
   sort?: OwnerSort | null | undefined;
   order?: OwnerOrder | undefined;
 };
@@ -33,6 +37,10 @@ export function ownerPage(value: number | undefined): number {
   return Math.max(0, Math.trunc(Number(value) || 1) - 1);
 }
 
+export function ownerPageSize(value: number | undefined): number {
+  return value ?? OWNERS_PAGE_SIZE;
+}
+
 /** Query for a page/sort change: omits defaults, so URLs stay short. */
 export function ownerSearchFor(input: SearchInput): OwnerSearch {
   const sortValue = input.sort === undefined ? input.currentSort : input.sort;
@@ -47,6 +55,10 @@ export function ownerSearchFor(input: SearchInput): OwnerSearch {
   }
 
   if (target > 0) search.page = target + 1;
+
+  if (input.pageSize !== undefined && input.pageSize !== OWNERS_PAGE_SIZE) {
+    search.pageSize = input.pageSize;
+  }
 
   return search;
 }

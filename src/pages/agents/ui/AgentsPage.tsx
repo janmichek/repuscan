@@ -36,15 +36,9 @@ export function AgentsPage() {
         }
         loading={feed.agentsQuery.isLoading}
         unindexed={unindexed}
-        networkValue={view.networkValue}
-        networks={feed.envChains.map((chain) => ({
-          id: chain.chainId,
-          name: chain.name,
-          slug: chain.slug,
-        }))}
+        networkCount={feed.envChains.length}
         indexedCount={feed.indexedCount}
         readingLive={feed.readingLive}
-        onNetworkChange={view.switchNetwork}
         total={feed.agentsQuery.data?.total}
       />
       <AgentsResults

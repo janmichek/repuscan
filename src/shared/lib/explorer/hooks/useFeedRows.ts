@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { fetchFeedbacks, type FeedbackListQuery } from '../../../api';
 import { sourceFor } from '../data';
 import { loadFeedWindow, type FeedWindow } from '../data/feed';
@@ -18,6 +18,8 @@ type WindowOptions = {
   query?: Omit<FeedbackQuery, 'cursor'>;
   /** Extra filters for the index API, such as one reviewer. */
   indexQuery?: Omit<FeedbackListQuery, 'cursor'>;
+  /** Keep reading older pages until the source runs out, instead of paging by hand. */
+  exhaust?: boolean;
 };
 
 function feedbackQuery(
@@ -72,7 +74,13 @@ export function feedWindowOf(window: {
 export function useFeedRows(
   scope: Scope,
   window: { minRows: number; maxSteps?: number },
-  { useIndex = true, enabled = true, query = {}, indexQuery = {} }: WindowOptions = {}
+  {
+    useIndex = true,
+    enabled = true,
+    query = {},
+    indexQuery = {},
+    exhaust = false,
+  }: WindowOptions = {}
 ) {
   const status = useNetworksStatus();
   const index = useIndex
@@ -100,6 +108,8 @@ export function useFeedRows(
     getNextPageParam: (lastPage, allPages) => (lastPage?.hasMore ? allPages.length : undefined),
   });
   const indexServed = indexed.data?.pages[0] != null;
+  const indexOlderFailed = indexed.isFetchNextPageError;
+  const indexWalking = useRef(false);
   const liveEnabled =
     enabled && status.isFetched && (useIndex ? !indexed.isFetching && !indexServed : true);
   const filterKey = useMemo(() => queryIdentity(query), [query]);
@@ -136,6 +146,44 @@ export function useFeedRows(
     [chainLoad.values]
   );
 
+  // `exhaust` pages (the feedback list, the network view) describe the whole
+  // history, so older index pages are read in the background too. A failed page
+  // stops the walk until the reader asks for a retry.
+  useEffect(() => {
+    if (!exhaust || !indexServed || !indexed.hasNextPage) return;
+    if (indexed.isFetching || indexOlderFailed || indexWalking.current) return;
+    indexWalking.current = true;
+    void indexed
+      .fetchNextPage()
+      .catch(() => undefined)
+      .finally(() => {
+        indexWalking.current = false;
+      });
+  }, [
+    exhaust,
+    indexServed,
+    indexed.hasNextPage,
+    indexed.isFetching,
+    indexOlderFailed,
+    indexed.fetchNextPage,
+  ]);
+
+  // `exhaust` profiles (one reviewer) describe the whole history, so older live
+  // pages are read in the background. A failed step stops the walk: otherwise
+  // the same cursor would be retried in a tight loop.
+  useEffect(() => {
+    if (!exhaust || !chainLoad.loaded || chainLoad.loading || !hasMore) return;
+    if (chainLoad.failed.length > 0) return;
+    void chainLoad.load(true);
+  }, [
+    exhaust,
+    chainLoad.loaded,
+    chainLoad.loading,
+    chainLoad.failed.length,
+    hasMore,
+    chainLoad.load,
+  ]);
+
   const known = scope.all ? undefined : scope.chains[0];
   const since = known ? chainLoad.values[known.chainId]?.since : undefined;
   if (indexServed) {
@@ -151,6 +199,7 @@ export function useFeedRows(
       loading: indexed.isFetching,
       error: undefined,
       failed: [],
+      olderFailed: indexOlderFailed,
       indexed: true,
       load: async (extend = false) => {
         try {
@@ -177,6 +226,7 @@ export function useFeedRows(
       loading: true,
       error: undefined,
       failed: [],
+      olderFailed: false,
       indexed: false,
       load: async () => {
         await indexed.refetch();
@@ -192,6 +242,7 @@ export function useFeedRows(
     stale: false,
     staleSeconds: 0,
     sampled: useIndex,
+    olderFailed: chainLoad.loaded && chainLoad.failed.length > 0,
     indexed: false,
   };
 }

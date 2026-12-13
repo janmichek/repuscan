@@ -5,6 +5,21 @@ import { bigintFromDb, feedbackRowSchema, responseRowSchema } from './rowSchemas
 const nullableText = z.string().nullable();
 const nullableNumber = z.union([z.number(), z.string()]).nullable();
 
+/**
+ * JSON columns normally arrive parsed, but rows written before the writer fix
+ * hold a JSON string inside jsonb. Unwrap it instead of failing the read; the
+ * migration that normalizes those rows can run later on its own schedule.
+ */
+const legacyJsonStringArray = z.string().transform((value) => {
+  try {
+    return z.array(z.unknown()).parse(JSON.parse(value));
+  } catch {
+    return [];
+  }
+});
+
+const jsonArrayFromDb = z.union([z.array(z.unknown()), legacyJsonStringArray]).nullable();
+
 const agentKeyFields = {
   chain_id: z.coerce.number(),
   token_id: z.union([z.string(), z.number()]).transform((value) => String(value)),
@@ -39,7 +54,7 @@ export const agentDetailRowSchema = z.object({
   x402: z.boolean(),
   protocols: z.array(z.string()).nullable(),
   supported_trust: z.array(z.string()).nullable(),
-  services_json: z.array(z.unknown()).nullable(),
+  services_json: jsonArrayFromDb,
   version: nullableText,
   registered_at: bigintFromDb.nullable(),
   feedback_count: z.coerce.number().nullable(),

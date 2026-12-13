@@ -47,7 +47,7 @@ export function SignInPrompt({ title = 'Sign in to star', body, onClose }: Props
           {body ??
             'Connect a wallet so your stars are tied to an address. No transaction, no custody.'}
         </p>
-        {wallet.error ? <p className="dialog-error">{wallet.error}</p> : null}
+        {available && wallet.error ? <p className="dialog-error">{wallet.error}</p> : null}
         {available ? (
           <div className="dialog-actions">
             <button
@@ -65,10 +65,18 @@ export function SignInPrompt({ title = 'Sign in to star', body, onClose }: Props
             </button>
           </div>
         ) : (
-          <p className="dialog-hint">
-            No browser wallet detected. Install MetaMask, Rabby or another EIP-1193 wallet, then
-            reload this page.
-          </p>
+          <div className="dialog-hint dialog-no-wallet">
+            <strong>No browser wallet detected</strong>
+            <p>Install a browser wallet, then reload this page to connect it.</p>
+            <div className="dialog-wallet-links">
+              <a href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer">
+                MetaMask ↗
+              </a>
+              <a href="https://rabby.io/" target="_blank" rel="noopener noreferrer">
+                Rabby ↗
+              </a>
+            </div>
+          </div>
         )}
       </div>
     </div>

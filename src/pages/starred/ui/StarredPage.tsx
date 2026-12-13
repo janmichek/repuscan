@@ -1,6 +1,13 @@
 import { Link } from '@tanstack/react-router';
 import { Star } from 'lucide-react';
-import { ALL_NETWORKS, useStarred, type StarKind } from '../../../shared/lib/explorer';
+import {
+  ALL_NETWORKS,
+  canConnectWallet,
+  connectWallet,
+  useStarred,
+  useWallet,
+  type StarKind,
+} from '../../../shared/lib/explorer';
 import { EmptyState } from '../../../shared/ui';
 import { StarredGroup } from './StarredGroup';
 import { useStarStats } from './useStarStats';
@@ -14,6 +21,42 @@ const GROUPS: { kind: StarKind; title: string }[] = [
 export function StarredPage() {
   const starred = useStarred();
   const stats = useStarStats(starred);
+  const wallet = useWallet();
+  const signedIn = wallet.status === 'connected' && wallet.address !== undefined;
+
+  if (!signedIn) {
+    return (
+      <>
+        <div className="page-head">
+          <h1>Starred</h1>
+          <p className="meta">Saved to the wallet you connect.</p>
+        </div>
+        <EmptyState
+          icon={Star}
+          title="Sign in to see your stars"
+          hint={
+            canConnectWallet()
+              ? 'Connect the wallet that saved them; each address keeps its own list.'
+              : 'No browser wallet detected. Install MetaMask, Rabby or another EIP-1193 wallet, then reload this page.'
+          }
+          action={
+            canConnectWallet() ? (
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={wallet.status === 'connecting'}
+                onClick={() => {
+                  void connectWallet();
+                }}
+              >
+                {wallet.status === 'connecting' ? 'Connecting…' : 'Connect wallet'}
+              </button>
+            ) : null
+          }
+        />
+      </>
+    );
+  }
 
   return (
     <>
@@ -21,7 +64,7 @@ export function StarredPage() {
         <h1>
           Starred <small>{starred.length} starred</small>
         </h1>
-        <p className="meta">Kept in this browser only.</p>
+        <p className="meta">Saved to the connected wallet.</p>
       </div>
 
       {starred.length === 0 ? (

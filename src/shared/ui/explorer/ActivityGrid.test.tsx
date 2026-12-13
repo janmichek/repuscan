@@ -43,6 +43,12 @@ describe('monthLabelsOf', () => {
   });
 });
 
+function factsOf(container: HTMLElement): string[] {
+  return [...container.querySelectorAll('.activity-facts > div')].map(
+    (item) => `${item.querySelector('dt')?.textContent} ${item.querySelector('dd')?.textContent}`
+  );
+}
+
 describe('ActivityGrid future rows', () => {
   const now = Date.UTC(2026, 5, 15, 12) / 1000;
 
@@ -54,18 +60,14 @@ describe('ActivityGrid future rows', () => {
     const future = Date.UTC(2027, 0, 1) / 1000;
     const { container } = render(<ActivityGrid times={[past, future]} />);
 
-    expect(container.querySelector('.summary')?.textContent).toBe(
-      '1 feedback in 2026 · 1 active day'
-    );
+    const facts = factsOf(container);
+
+    expect(facts).toContain('Feedback in 2026 1');
+    expect(facts).toContain('Active days 1');
+    expect(facts).toContain('Last feedback 2026-06-10');
+    expect(facts).toContain('Last 30 days 1');
     expect(container.querySelector('.year')?.textContent).toBe('2026');
     expect(container.querySelector('[aria-label^="2027"]')).toBeNull();
-
-    const facts = [...container.querySelectorAll('.activity-facts > div')].map(
-      (item) => item.textContent
-    );
-
-    expect(facts).toContain('Last feedback2026-06-10');
-    expect(facts).toContain('Last 30 days1');
   });
 
   test('picks up feedback when the 60s clock tick reaches it', () => {
@@ -75,16 +77,14 @@ describe('ActivityGrid future rows', () => {
     const future = now + 30;
     const { container } = render(<ActivityGrid times={[future]} />);
 
-    expect(container.textContent).toContain('No dated feedback in this window.');
+    expect(container.textContent).toContain('No dated feedback yet.');
 
     act(() => {
       vi.advanceTimersByTime(60_000);
     });
 
-    expect(container.querySelector('.summary')?.textContent).toBe(
-      '1 feedback in 2026 · 1 active day'
-    );
-    expect(container.textContent).toContain('2026-06-15');
+    expect(factsOf(container)).toContain('Feedback in 2026 1');
+    expect(factsOf(container)).toContain('Last feedback 2026-06-15');
   });
 
   test('follows a newly reachable year when the clock tick crosses it', () => {
@@ -102,9 +102,7 @@ describe('ActivityGrid future rows', () => {
     });
 
     expect(container.querySelector('.year')?.textContent).toBe('2028');
-    expect(container.querySelector('.summary')?.textContent).toBe(
-      '1 feedback in 2028 · 1 active day'
-    );
+    expect(factsOf(container)).toContain('Feedback in 2028 1');
   });
 
   test('follows a newly reachable year when the times prop gains one', () => {

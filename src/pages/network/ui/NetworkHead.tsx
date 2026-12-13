@@ -8,17 +8,18 @@ export function NetworkHead({ chain }: { chain: ChainInfo }) {
       mark={<ChainIcon chainId={chain.chainId} name={chain.name} size={64} />}
       title={chain.name}
       subtitle={`chain ${chain.chainId}`}
-      meta={
-        <>
-          <span className="chip">feedback health</span>
-          <a
-            href={addressExplorerUrl(chain, chain.identity)}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Registry ↗
-          </a>
-        </>
+      actions={
+        <a
+          href={addressExplorerUrl(chain, chain.identity)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Registry
+          <span className="ext-arrow" aria-hidden="true">
+            {' '}
+            ↗
+          </span>
+        </a>
       }
     />
   );

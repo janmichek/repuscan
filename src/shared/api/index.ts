@@ -1,3 +1,7 @@
+export { deleteStar, fetchStars, saveStar } from './stars';
+
+export { fetchNetworkHealth, type NetworkHealth } from './networkHealth';
+
 export {
   fetchAgentDetail,
   fetchAgentReputation,

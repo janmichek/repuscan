@@ -24,12 +24,12 @@ function severityLevel(count: number): number {
   return 1;
 }
 
-export function networkWindowTiles(stats: NetworkStats | undefined): Tile[] {
+export function networkTiles(stats: NetworkStats | undefined): Tile[] {
   if (!stats) return [];
 
   return [
     {
-      label: 'Feedback in window',
+      label: 'Feedback',
       value: String(stats.rows),
       hint: stats.from && stats.to ? daySpan(stats.from, stats.to) : '',
       tone: 'main',
@@ -61,7 +61,7 @@ export function networkWindowTiles(stats: NetworkStats | undefined): Tile[] {
     {
       label: 'Suspect reviewers',
       value: String(stats.suspects.length),
-      hint: 'reviewer rules tripped in this window',
+      hint: 'reviewer rules tripped across this chain',
       tone: stats.suspects.length ? 'warn' : 'good',
       meter: { kind: 'severity', level: severityLevel(stats.suspects.length), max: 3 },
     },

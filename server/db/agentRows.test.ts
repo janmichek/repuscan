@@ -150,6 +150,33 @@ describe('agentDetail', () => {
     });
   });
 
+  it('unwraps services a previous writer double-encoded as a JSON string', () => {
+    const detail = agentDetail({
+      row: agentDetailRowSchema.parse({
+        ...detailRow,
+        services_json: JSON.stringify([{ name: 'MCP', endpoint: 'https://mcp.example' }]),
+      }),
+      feedback: [],
+      responses: new Map(),
+      tagScales: {},
+      testnet: false,
+    });
+
+    expect(detail.services).toEqual([{ name: 'MCP', endpoint: 'https://mcp.example' }]);
+  });
+
+  it('ignores an unparseable services string instead of failing the read', () => {
+    const detail = agentDetail({
+      row: agentDetailRowSchema.parse({ ...detailRow, services_json: 'not json' }),
+      feedback: [],
+      responses: new Map(),
+      tagScales: {},
+      testnet: false,
+    });
+
+    expect(detail.services).toEqual([]);
+  });
+
   it('handles missing services and no feedback', () => {
     const detail = agentDetail({
       row: agentDetailRowSchema.parse({

@@ -1,12 +1,18 @@
 import { ShieldCheck } from 'lucide-react';
+import { formatDate } from '../../../lib/explorer';
 import type { FeedbackStats } from '../../../lib/explorer/data/feedbackStats';
 import type { ReputationReport } from '../../../lib/explorer/data/reputation/report';
 import { EmptyState } from '../EmptyState';
 import { SeverityIcon } from '../SeverityIcon';
 
-type Props = { stats: FeedbackStats; rep: ReputationReport };
+type Props = {
+  stats: FeedbackStats;
+  rep: ReputationReport;
+  /** Oldest block the log scan reached; set only when some rows have no date. */
+  since?: number | undefined;
+};
 
-export function OverviewSignals({ stats, rep }: Props) {
+export function OverviewSignals({ stats, rep, since }: Props) {
   const hasConcentration = stats.signals.some((signal) => signal.code === 'concentration');
 
   const findings = rep.findings.filter(
@@ -28,9 +34,9 @@ export function OverviewSignals({ stats, rep }: Props) {
 
   return (
     <section className="panel">
-      <h3>What stands out</h3>
+      <h3>Summary</h3>
       <table className="signals">
-        <caption className="sr-only">What stands out, by severity</caption>
+        <caption className="sr-only">Summary, by severity</caption>
         <tbody>
           {rows.map((row) => (
             <tr key={row.key} className={`level-${row.level}`}>
@@ -49,6 +55,11 @@ export function OverviewSignals({ stats, rep }: Props) {
           title="No warning signs"
           hint="Nothing in this feedback trips a signal."
         />
+      ) : null}
+      {since ? (
+        <p className="muted note">
+          Dates are available for feedback since {formatDate(since)} (log scan window).
+        </p>
       ) : null}
     </section>
   );

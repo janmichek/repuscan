@@ -62,7 +62,7 @@ function feedbackRow(address: string, tokenId: string, agentName: string, value:
   };
 }
 
-test('keeps using a stale index and pages older feedback', async ({ page }) => {
+test('pages the index one page at a time with full-history stats', async ({ page }) => {
   const requests: string[] = [];
 
   const staleNetworks = [
@@ -102,7 +102,9 @@ test('keeps using a stale index and pages older feedback', async ({ page }) => {
             ]
           : [feedbackRow('0x2222222222222222222222222222222222222222', '2', 'Beta', 40)];
 
-      return route.fulfill({ json: { items: rows, hasMore: indexPage === 0 } });
+      return route.fulfill({
+        json: { items: rows, hasMore: true, total: 60, agents: 12, reviewers: 9 },
+      });
     }
 
     if (url.hostname === '127.0.0.1' || url.hostname === 'localhost') return route.continue();
@@ -114,16 +116,28 @@ test('keeps using a stale index and pages older feedback', async ({ page }) => {
 
   await expect(page.getByRole('cell', { name: /Alpha/ })).toBeVisible();
   await expect(page.getByText(/The index last synced 1h ago/)).toBeVisible();
-  await expect(page.getByText('2 feedback rows')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Load older feedback' }).click();
+  // The header counts come with the page, so they describe the whole index even
+  // though only one page of rows is in the browser.
+  await expect(page.getByText('60 feedback rows')).toBeVisible();
+  await expect(page.getByText('12 agents rated')).toBeVisible();
+  await expect(page.getByText('9 reviewers')).toBeVisible();
+  await expect(page.getByText('1–25 of 60')).toBeVisible();
+
+  // The pager docks to the bottom of the viewport while the table scrolls.
+  await expect(page.locator('.pagination-dock')).toHaveCSS('position', 'sticky');
+
+  // Nothing is loaded until the reader asks for the next page.
+  expect(requests).toHaveLength(1);
+  await expect(page.getByRole('cell', { name: /Beta/ })).toHaveCount(0);
+
+  await page.getByRole('button', { name: '2', exact: true }).click();
 
   await expect(page.getByRole('cell', { name: /Beta/ })).toBeVisible();
-  await expect(page.getByText('That is everything the source holds.')).toBeVisible();
   expect(requests.map((search) => new URLSearchParams(search).get('page'))).toEqual(['0', '1']);
 });
 
-test('keeps paging open when an index page fails', async ({ page }) => {
+test('keeps the pager usable when an index page fails', async ({ page }) => {
   let failOlderPage = true;
   let olderPageAttempts = 0;
 
@@ -159,6 +173,9 @@ test('keeps paging open when an index page fails', async ({ page }) => {
           json: {
             items: [feedbackRow('0x1111111111111111111111111111111111111111', '1', 'Alpha', 90)],
             hasMore: true,
+            total: 60,
+            agents: 12,
+            reviewers: 9,
           },
         });
       }
@@ -176,7 +193,10 @@ test('keeps paging open when an index page fails', async ({ page }) => {
       return route.fulfill({
         json: {
           items: [feedbackRow('0x2222222222222222222222222222222222222222', '2', 'Beta', 40)],
-          hasMore: false,
+          hasMore: true,
+          total: 60,
+          agents: 12,
+          reviewers: 9,
         },
       });
     }
@@ -189,20 +209,20 @@ test('keeps paging open when an index page fails', async ({ page }) => {
   await page.goto('/feedbacks/base');
 
   await expect(page.getByRole('cell', { name: /Alpha/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Load older feedback' }).click();
 
-  // The failed page retries in the background; once it settles the control is
-  // back and the page must not claim the index is exhausted.
-  await expect(page.getByRole('button', { name: 'Loading…' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Load older feedback' })).toBeVisible({
+  await page.getByRole('button', { name: '2', exact: true }).click();
+
+  // The failed page stays an error with a retry instead of falling back to a
+  // live window that would silently replace the page the reader asked for.
+  await expect(page.getByText(/Could not load this page of feedback/)).toBeVisible({
     timeout: 20_000,
   });
-  await expect(page.getByText('That is everything the source holds.')).toHaveCount(0);
   expect(olderPageAttempts).toBeGreaterThan(1);
+  await expect(page.getByRole('cell', { name: /Beta/ })).toHaveCount(0);
 
   failOlderPage = false;
-  await page.getByRole('button', { name: 'Load older feedback' }).click();
+  await page.getByRole('button', { name: 'Retry' }).click();
 
   await expect(page.getByRole('cell', { name: /Beta/ })).toBeVisible();
-  await expect(page.getByText('That is everything the source holds.')).toBeVisible();
+  await expect(page.getByText(/Could not load this page of feedback/)).toHaveCount(0);
 });

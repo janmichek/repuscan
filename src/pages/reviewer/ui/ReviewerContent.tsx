@@ -10,10 +10,10 @@ type Props = {
   feed: FeedWindow | undefined;
   feedError: string | undefined;
   loadingFeed: boolean;
+  olderFailed: boolean;
   wallet: ReviewerWallet | null | undefined;
   walletLoading: boolean;
   onRetry: () => void;
-  onLoadOlder: () => void;
 };
 
 export function ReviewerContent({
@@ -22,10 +22,10 @@ export function ReviewerContent({
   feed,
   feedError,
   loadingFeed,
+  olderFailed,
   wallet,
   walletLoading,
   onRetry,
-  onLoadOlder,
 }: Props) {
   const [slow, setSlow] = useState(false);
 
@@ -72,7 +72,8 @@ export function ReviewerContent({
       wallet={wallet}
       walletLoading={walletLoading}
       loadingFeed={loadingFeed}
-      onLoadOlder={onLoadOlder}
+      olderFailed={olderFailed}
+      onRetry={onRetry}
     />
   );
 }

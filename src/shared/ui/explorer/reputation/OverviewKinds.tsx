@@ -3,6 +3,7 @@ import { KIND_INFO } from '../../../lib/explorer/data/reputation/kinds';
 import type { ReputationReport } from '../../../lib/explorer/data/reputation/report';
 import { formatPercent } from '../../../lib/explorer';
 import { Hint } from '../Hint';
+import { SectionInfoLink } from './SectionInfoLink';
 
 /** One colour per row kind; the bar and its legend share it. */
 const KIND_COLOR = new Map<string, string>([
@@ -27,11 +28,7 @@ export function OverviewKinds({ rep }: { rep: ReputationReport }) {
       <header className="kinds-head">
         <h3>
           What the values mean
-          <small className="muted">
-            <Link to="/docs" hash="rating-only">
-              only ratings are scored
-            </Link>
-          </small>
+          <SectionInfoLink hash="rating-only" label="What the values mean" />
         </h3>
         <span className="kinds-total">{total} rows</span>
       </header>

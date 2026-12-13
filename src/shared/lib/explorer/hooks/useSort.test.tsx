@@ -45,3 +45,26 @@ test('authenticity starts ascending and breaks equal weights by flags', () => {
     'low',
   ]);
 });
+
+test('blank values sink to the bottom in both directions', () => {
+  type Scored = { id: string; score: number | null };
+  const scored: Scored[] = [
+    { id: 'blank-a', score: null },
+    { id: 'low', score: 40 },
+    { id: 'blank-b', score: null },
+    { id: 'high', score: 90 },
+  ];
+  const scoreColumns = [{ key: 'score', value: (row: Scored) => row.score, numeric: true }];
+
+  const { result } = renderHook(() => useSort(scored, scoreColumns));
+
+  act(() => result.current.toggle('score'));
+
+  expect(result.current.dir).toBe('desc');
+  expect(result.current.sorted.map((row) => row.id)).toEqual(['high', 'low', 'blank-a', 'blank-b']);
+
+  act(() => result.current.toggle('score'));
+
+  expect(result.current.dir).toBe('asc');
+  expect(result.current.sorted.map((row) => row.id)).toEqual(['low', 'high', 'blank-a', 'blank-b']);
+});

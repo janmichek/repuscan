@@ -69,7 +69,7 @@ export function AgentScoreCell({ agent, live }: Props) {
             aria-label="Unrated — no ratings yet"
             {...tap}
           >
-            <span className="score-unrated">Unrated</span>
+            <span className="score-unrated">—</span>
           </button>
         </Hint>
       </td>

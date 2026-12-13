@@ -7,6 +7,7 @@ import {
   useNetworkEnv,
   useScrollToHash,
   useStarCount,
+  useStarsSync,
 } from '../shared/lib/explorer';
 import type { NetworkEnv } from '../shared/lib/explorer';
 import { activeSlug, navigateForEnvSwitch } from './layoutScope';
@@ -21,6 +22,7 @@ export function Layout() {
   const scope = activeSlug(pathname, env);
   useScrollToHash();
   useTableScrollFocus(pathname);
+  useStarsSync();
 
   const isAgentsList = /^\/agents\/[^/]+$/.test(pathname);
 

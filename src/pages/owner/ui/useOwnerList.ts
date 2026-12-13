@@ -9,8 +9,6 @@ import {
 import type { ListOptions } from '../../../shared/lib/explorer';
 import type { OwnerOrder, OwnerSort } from './ownerSearch';
 
-const PAGE_SIZE = 25;
-
 type OwnerList = {
   items: AgentSummary[];
   total?: number | undefined;
@@ -23,16 +21,17 @@ type Args = {
   chain: ChainInfo | undefined;
   address: Address | undefined;
   page: number;
+  pageSize: number;
   sort: OwnerSort | null;
   order: OwnerOrder;
 };
 
-export function useOwnerList({ chain, address, page, sort, order }: Args) {
+export function useOwnerList({ chain, address, page, pageSize, sort, order }: Args) {
   return useAsync(async () => {
     if (!address || !chain) return null;
 
     const { source, rpcClient } = await sourceFor(chain);
-    const options: ListOptions = { page, pageSize: PAGE_SIZE, owner: address };
+    const options: ListOptions = { page, pageSize, owner: address };
 
     if (sort === 'id') options.sort = 'tokenId';
 
@@ -67,5 +66,5 @@ export function useOwnerList({ chain, address, page, sort, order }: Args) {
     };
 
     return result;
-  }, [chain?.chainId, address, page, sort, order]);
+  }, [chain?.chainId, address, page, pageSize, sort, order]);
 }

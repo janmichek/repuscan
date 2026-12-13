@@ -1,6 +1,7 @@
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import {
   ownerPage,
+  ownerPageSize,
   ownerSearchFor,
   parseOwnerOrder,
   parseOwnerSort,
@@ -11,6 +12,7 @@ export function useOwnerSearch() {
   const search = useSearch({ from: '/owners/$slug/$address' });
   const navigate = useNavigate({ from: '/owners/$slug/$address' });
   const page = ownerPage(search.page);
+  const pageSize = ownerPageSize(search.pageSize);
   const sort = parseOwnerSort(search.sort);
   const order = parseOwnerOrder(search.order);
 
@@ -21,11 +23,18 @@ export function useOwnerSearch() {
       search: ownerSearchFor({
         currentSort: sort,
         currentOrder: order,
+        pageSize,
         sort: next,
         order: nextOrder,
       }),
     });
   }
 
-  return { page, sort, order, toggleSort };
+  function setPageSize(next: number): void {
+    void navigate({
+      search: ownerSearchFor({ currentSort: sort, currentOrder: order, pageSize: next }),
+    });
+  }
+
+  return { page, pageSize, sort, order, toggleSort, setPageSize };
 }

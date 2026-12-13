@@ -19,7 +19,7 @@ export function FeedbacksTable({ rows, columns, all, slug, sortState, toggle, on
       <EmptyState
         icon={MessageSquare}
         title="No feedback found"
-        hint="These networks have no feedback in the current window."
+        hint="These networks have no feedback yet."
       />
     );
 

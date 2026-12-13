@@ -62,6 +62,8 @@ export { OwnerScaleBadge } from './explorer/OwnerScaleBadge';
 
 export { OwnerScaleChip } from './explorer/OwnerScaleChip';
 
+export { PAGE_SIZE_OPTIONS } from './explorer/pageSizes';
+
 export { Pagination } from './explorer/Pagination';
 
 export type { PageFact } from './explorer/PageHeaderTitle';

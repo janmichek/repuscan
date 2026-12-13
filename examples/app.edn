@@ -43,6 +43,7 @@
   {:from :pages.feedbacks.ui.feedbacksFacts, :to :shared.lib.explorer, :kind :dependency}
   {:from :shared.ui, :to :shared.ui.PlaceholderState, :kind :dependency}
   {:from :shared.api.client, :to :shared.lib.explorer.data.types, :kind :dependency}
+  {:from :pages.network.ui.useNetworkFeed, :to :at.tanstack, :kind :dependency}
   {:from :shared.ui.LoadingState, :to :shared.ui.explorer.BrandLoader, :kind :dependency}
   {:from :shared.lib.explorer,
    :to :shared.lib.explorer.hooks.useChainLoad,
@@ -141,6 +142,7 @@
    :kind :dependency}
   {:from :shared.ui, :to :shared.ui.StarButton, :kind :dependency}
   {:from :pages.network.ui.NetworkSuspects, :to :shared.lib.explorer, :kind :dependency}
+  {:from :shared.ui, :to :shared.ui.explorer.pageSizes, :kind :dependency}
   {:from :shared.ui.explorer.TileBox,
    :to :shared.ui.explorer.ScoreRing,
    :kind :dependency}
@@ -155,6 +157,9 @@
    :to :shared.ui.explorer.Hint,
    :kind :dependency}
   {:from :pages.feedbacks.ui.FeedbackDetailPage, :to :at.tanstack, :kind :dependency}
+  {:from :shared.lib.explorer.hooks.useFeedbacks,
+   :to :shared.lib.explorer.hooks.useNetworksStatus,
+   :kind :dependency}
   {:from :shared.ui.explorer.reputation.OverviewEvidencePanel,
    :to :shared.lib.explorer,
    :kind :dependency}
@@ -180,6 +185,7 @@
   {:from :shared.ui.explorer.reputation.ScoreStepRow,
    :to :shared.lib.explorer,
    :kind :dependency}
+  {:from :pages.network.ui.SuspectRow, :to :at.tanstack, :kind :dependency}
   {:from :pages.reviewer.ui.ReviewerTabs,
    :to :pages.reviewer.ui.ReviewerOverview,
    :kind :dependency}
@@ -331,6 +337,7 @@
    :to :shared.ui.explorer.FeedbackTagsCell,
    :kind :dependency}
   {:from :shared.lib.explorer.hooks.useRegistrationFile, :to :react, :kind :dependency}
+  {:from :shared.lib.explorer.hooks.useFeedbacks, :to :at.tanstack, :kind :dependency}
   {:from :shared.ui, :to :shared.ui.explorer.Disclosure, :kind :dependency}
   {:from :shared.lib.explorer,
    :to :shared.lib.explorer.stars.useStars,
@@ -378,6 +385,9 @@
    :to :pages.owner.ui.OwnerAgentsTable,
    :kind :dependency}
   {:from :shared.ui.explorer.FlagChip, :to :react, :kind :dependency}
+  {:from :pages.network.ui.NetworkWindow,
+   :to :pages.network.ui.networkTiles,
+   :kind :dependency}
   {:from :pages.feedbacks.ui.feedbackDetailFallback,
    :to :shared.lib.explorer,
    :kind :dependency}
@@ -409,6 +419,10 @@
    :to :shared.lib.explorer.data.feedbackStats,
    :kind :dependency}
   {:from :shared.ui.explorer.FeedbackRow, :to :shared.lib.explorer, :kind :dependency}
+  {:from :pages.network.ui.NetworkWindow,
+   :to :pages.network.ui.NetworkBody,
+   :kind :dependency}
+  {:from :pages.network.ui.useNetworkFeed, :to :shared.api, :kind :dependency}
   {:from :shared.ui.wallet.WalletMenuPanel,
    :to :shared.ui.marks.ChainIcon,
    :kind :dependency}
@@ -533,6 +547,7 @@
   {:from :shared.ui.explorer.OwnerScaleChip,
    :to :shared.ui.explorer.OwnerScaleBadge,
    :kind :dependency}
+  {:from :pages.network.ui.LookalikeGroupCard, :to :react, :kind :dependency}
   {:from :shared.ui.explorer.FeedbackList,
    :to :shared.ui.explorer.TableWrap,
    :kind :dependency}
@@ -585,9 +600,7 @@
   {:from :shared.lib.explorer.hooks.useChainLoad,
    :to :shared.lib.explorer.format,
    :kind :dependency}
-  {:from :shared.ui.explorer.ActivityGrid,
-   :to :shared.ui.explorer.activityWeeks,
-   :kind :dependency}
+  {:from :pages.network.ui.LookalikeGroupCard, :to :shared.ui, :kind :dependency}
   {:from :shared.ui.explorer.FeedbackValueCell,
    :to :shared.lib.explorer,
    :kind :dependency}
@@ -643,6 +656,7 @@
   {:from :pages.owner.ui.OwnerPager, :to :at.tanstack, :kind :dependency}
   {:from :shared.ui, :to :shared.ui.explorer.OwnerScaleChip, :kind :dependency}
   {:from :app.routes, :to :shared.lib.explorer, :kind :dependency}
+  {:from :shared.lib.explorer.stars, :to :shared.lib.explorer.wallet, :kind :dependency}
   {:from :shared.ui.explorer.TileBox, :to :react, :kind :dependency}
   {:from :shared.lib.explorer.data.directory,
    :to :shared.lib.explorer.data.reputation.kinds,
@@ -701,6 +715,9 @@
   {:from :pages.network.ui.NetworkBody,
    :to :pages.network.ui.NetworkLoading,
    :kind :dependency}
+  {:from :shared.ui.marks.AgentAvatar,
+   :to :shared.ui.marks.AgentAvatarGlyph,
+   :kind :dependency}
   {:from :shared.lib.explorer.data.txDetail,
    :to :shared.lib.explorer.data.rpc,
    :kind :dependency}
@@ -708,8 +725,12 @@
    :to :shared.lib.explorer.data.feed,
    :kind :dependency}
   {:from :pages.owner.ui.AgentRow, :to :pages.owner.ui.AgentOwnerCell, :kind :dependency}
+  {:from :pages.network.ui.NetworkPage, :to :react, :kind :dependency}
   {:from :shared.lib.explorer.data.rpc,
    :to :shared.lib.explorer.data.feedbackLogs,
+   :kind :dependency}
+  {:from :shared.ui.explorer.ActivityGrid,
+   :to :shared.ui.explorer.ActivityGridFacts,
    :kind :dependency}
   {:from :shared.ui.explorer.TileHint,
    :to :shared.ui.explorer.tileTypes,
@@ -722,7 +743,6 @@
   {:from :shared.lib.explorer.data.subgraph,
    :to :shared.lib.explorer.chains,
    :kind :dependency}
-  {:from :pages.feedbacks.ui.FeedbacksPage, :to :at.tanstack, :kind :dependency}
   {:from :pages.owner.ui.OwnerPage,
    :to :pages.owner.ui.OwnerClonePanel,
    :kind :dependency}
@@ -743,6 +763,7 @@
    :to :shared.lib.explorer,
    :kind :dependency}
   {:from :pages.docs.ui.DocsFlags, :to :shared.ui, :kind :dependency}
+  {:from :pages.network.ui.SuspectRow, :to :shared.ui, :kind :dependency}
   {:from :shared.ui.explorer.TileMeterView,
    :to :shared.ui.explorer.TileSteps,
    :kind :dependency}
@@ -780,9 +801,6 @@
   {:from :shared.ui.explorer.reputation.useReputationView,
    :to :shared.ui.explorer.reputation.reputationView,
    :kind :dependency}
-  {:from :shared.ui.explorer.activityWeeks,
-   :to :shared.ui.explorer.activityMath,
-   :kind :dependency}
   {:from :shared.ui.explorer.reputation.OverviewEvidencePanel,
    :to :shared.ui.explorer.reputation.waterfallMeta,
    :kind :dependency}
@@ -797,9 +815,6 @@
    :kind :dependency}
   {:from :shared.ui.explorer.TileBox, :to :shared.ui.explorer.Hint, :kind :dependency}
   {:from :pages.network.ui.NetworkPage, :to :shared.lib.explorer, :kind :dependency}
-  {:from :pages.network.ui.networkWindowTiles,
-   :to :shared.lib.explorer,
-   :kind :dependency}
   {:from :pages.network.ui.NetworkCharts, :to :shared.lib.explorer, :kind :dependency}
   {:from :shared.ui.marks.AgentAvatar, :to :react, :kind :dependency}
   {:from :shared.ui.explorer.FeedbackValueCell,
@@ -839,8 +854,17 @@
    :to :shared.lib.explorer,
    :kind :dependency}
   {:from :shared.ui, :to :shared.ui.explorer.latestFeedbackColumns, :kind :dependency}
+  {:from :shared.ui.explorer.reputation.SectionInfoLink,
+   :to :at.tanstack,
+   :kind :dependency}
   {:from :shared.lib.explorer.hooks.useScanScore,
    :to :shared.lib.explorer.data.scan,
+   :kind :dependency}
+  {:from :shared.lib.explorer.hooks.useFeedbacks,
+   :to :shared.lib.explorer.data.freshness,
+   :kind :dependency}
+  {:from :pages.reviewer.ui.ReviewerFeedbackTable,
+   :to :pages.reviewer.ui.ReviewerTablePanel,
    :kind :dependency}
   {:from :shared.ui.explorer.ActivityGrid,
    :to :shared.ui.explorer.ActivityGridHead,
@@ -894,6 +918,9 @@
    :to :shared.ui.explorer.TileHint,
    :kind :dependency}
   {:from :shared.ui, :to :shared.ui.explorer.feedbackUrls, :kind :dependency}
+  {:from :pages.network.ui.NetworkSuspects,
+   :to :pages.network.ui.SuspectRow,
+   :kind :dependency}
   {:from :pages.starred.ui.StarredGroup,
    :to :pages.starred.ui.starName,
    :kind :dependency}
@@ -968,6 +995,9 @@
   {:from :shared.ui.explorer.FeedbackLinksCell,
    :to :shared.ui.explorer.feedbackUrls,
    :kind :dependency}
+  {:from :shared.ui.explorer.reputation.OverviewWaterfallPanel,
+   :to :shared.ui.explorer.reputation.SectionInfoLink,
+   :kind :dependency}
   {:from :shared.lib.explorer.data.networkStats,
    :to :shared.lib.explorer.data.reputation.units,
    :kind :dependency}
@@ -982,6 +1012,9 @@
    :kind :dependency}
   {:from :shared.ui.explorer.reputation.reputationView,
    :to :shared.lib.explorer.data.scan,
+   :kind :dependency}
+  {:from :shared.lib.explorer.stars.useStars,
+   :to :shared.lib.explorer.wallet.useWallet,
    :kind :dependency}
   {:from :shared.lib.explorer.hooks.useOwnerAgentCount,
    :to :shared.lib.explorer.data,
@@ -1019,13 +1052,12 @@
   {:from :pages.docs.ui.DocsMetricCard, :to :shared.ui, :kind :dependency}
   {:from :pages.reviewer.ui.ReviewerPage, :to :shared.ui, :kind :dependency}
   {:from :pages.network.ui.NetworkHead, :to :shared.ui, :kind :dependency}
+  {:from :shared.lib.explorer,
+   :to :shared.lib.explorer.hooks.useFeedbacks,
+   :kind :dependency}
   {:from :shared.ui.explorer.FeedbackTab,
    :to :shared.lib.explorer.data.feedbackStats,
    :kind :dependency}
-  {:from :pages.network.ui.NetworkWindow,
-   :to :pages.network.ui.networkWindowTiles,
-   :kind :dependency}
-  {:from :pages.network.ui.NetworkLookalikes, :to :at.tanstack, :kind :dependency}
   {:from :pages.owner.ui.OwnerStatus,
    :to :pages.owner.ui.useOwnerAgents,
    :kind :dependency}
@@ -1041,6 +1073,7 @@
   {:from :pages.docs.ui.DocsLimits,
    :to :pages.docs.ui.DocsSectionHead,
    :kind :dependency}
+  {:from :pages.reviewer.ui.ReviewerTablePanel, :to :shared.ui, :kind :dependency}
   {:from :app.Layout, :to :app.layoutScope, :kind :dependency}
   {:from :shared.lib.explorer.hooks.useFeedbackDetail,
    :to :shared.lib.explorer.hooks.useAsync,
@@ -1096,6 +1129,7 @@
   {:from :shared.lib.explorer.wallet, :to :zod, :kind :dependency}
   {:from :pages.reviewers.ui.ReviewerRow, :to :shared.ui, :kind :dependency}
   {:from :pages.agent.ui.EndpointProbe, :to :shared.lib.explorer, :kind :dependency}
+  {:from :pages.feedbacks.ui.feedbacksSearch, :to :shared.api, :kind :dependency}
   {:from :pages.scan.ui.ScanAgentPage, :to :at.tanstack, :kind :dependency}
   {:from :pages.reviewer.ui.ReviewerContent,
    :to :pages.reviewer.ui.useReviewerWallet,
@@ -1217,6 +1251,9 @@
    :kind :dependency}
   {:from :shared.ui.wallet.WalletMenu, :to :shared.lib.explorer, :kind :dependency}
   {:from :pages.feedbacks.ui.FeedbackDetailPage, :to :shared.ui, :kind :dependency}
+  {:from :shared.lib.explorer,
+   :to :shared.lib.explorer.hooks.useTablePage,
+   :kind :dependency}
   {:from :shared.ui.explorer.ColumnChartPlot,
    :to :shared.ui.explorer.palette,
    :kind :dependency}
@@ -1229,6 +1266,7 @@
    :to :shared.lib.explorer.data.metadata,
    :kind :dependency}
   {:from :app.RouteError, :to :at.tanstack, :kind :dependency}
+  {:from :shared.lib.explorer.hooks.useTablePage, :to :react, :kind :dependency}
   {:from :pages.docs.ui.DocsConfidence, :to :shared.lib.explorer, :kind :dependency}
   {:from :pages.feedbacks.ui.FeedbacksContent,
    :to :pages.feedbacks.ui.FeedbacksTable,
@@ -1246,8 +1284,12 @@
   {:from :shared.ui.explorer.TxDetailGroups,
    :to :shared.ui.explorer.txDetailView,
    :kind :dependency}
+  {:from :shared.ui.explorer.TabBar, :to :at.tanstack, :kind :dependency}
   {:from :shared.ui.explorer.reputation.ReviewerWalletCell,
    :to :shared.ui.explorer.Hint,
+   :kind :dependency}
+  {:from :shared.lib.explorer.hooks.useFeedbacks,
+   :to :shared.lib.explorer.format,
    :kind :dependency}
   {:from :shared.ui.explorer.columnChartMath,
    :to :shared.lib.explorer.data.chartData,
@@ -1297,13 +1339,21 @@
   {:from :shared.ui.explorer.reputation.MethodsAlternatives,
    :to :shared.ui.explorer.reputation.methodsData,
    :kind :dependency}
+  {:from :pages.reviewer.ui.ReviewerTablePanel,
+   :to :shared.lib.explorer,
+   :kind :dependency}
   {:from :pages.reviewer.ui.ReviewerAgentsTable,
    :to :shared.lib.explorer,
    :kind :dependency}
+  {:from :pages.network.ui.networkTiles, :to :shared.ui, :kind :dependency}
+  {:from :shared.api, :to :shared.api.stars, :kind :dependency}
   {:from :shared.ui.explorer.ReviewerChip,
    :to :shared.lib.explorer.data.reviewerProfile,
    :kind :dependency}
   {:from :pages.network.ui.NetworkLookalikes,
+   :to :shared.lib.explorer,
+   :kind :dependency}
+  {:from :pages.network.ui.LookalikeGroupCard,
    :to :shared.lib.explorer,
    :kind :dependency}
   {:from :app.App, :to :app.routes, :kind :dependency}
@@ -1313,9 +1363,6 @@
   {:from :pages.scan.ui.ScanServicesPanel, :to :shared.ui, :kind :dependency}
   {:from :shared.ui.explorer.ActivityGrid,
    :to :shared.ui.explorer.ActivityGridWeeks,
-   :kind :dependency}
-  {:from :pages.feedbacks.ui.FeedbacksPage,
-   :to :pages.feedbacks.ui.FeedbacksLoadNote,
    :kind :dependency}
   {:from :shared.ui.explorer.reputation.ReviewersTab,
    :to :shared.ui.explorer.reputation.reviewerRow,
@@ -1411,6 +1458,9 @@
   {:from :features.scope-switch.ui.ScopeOptions,
    :to :shared.lib.explorer,
    :kind :dependency}
+  {:from :pages.network.ui.NetworkLookalikes,
+   :to :pages.network.ui.LookalikeGroupCard,
+   :kind :dependency}
   {:from :pages.feedbacks.ui.FeedbacksTable, :to :shared.lib.explorer, :kind :dependency}
   {:from :shared.lib.explorer.hooks.useReviewerInsights,
    :to :shared.lib.explorer.data.feedbackStats,
@@ -1433,7 +1483,6 @@
    :kind :dependency}
   {:from :pages.owners.ui.OwnerLatestCell, :to :shared.ui, :kind :dependency}
   {:from :pages.agent.ui.AgentPage, :to :shared.lib.explorer, :kind :dependency}
-  {:from :pages.network.ui.NetworkSuspects, :to :at.tanstack, :kind :dependency}
   {:from :pages.reviewer.ui.FundingAttribution,
    :to :shared.lib.explorer,
    :kind :dependency}
@@ -1441,12 +1490,18 @@
    :to :shared.lib.explorer.data.chartData,
    :kind :dependency}
   {:from :features.env-switch, :to :features.env-switch.ui.EnvSwitch, :kind :dependency}
+  {:from :shared.lib.explorer.hooks.useFeedbacks,
+   :to :shared.lib.explorer.hooks.useScope,
+   :kind :dependency}
   {:from :shared.ui.explorer.TxDetailHead, :to :shared.lib.explorer, :kind :dependency}
   {:from :shared.ui.explorer.TxDetail,
    :to :shared.ui.explorer.TxDetailBand,
    :kind :dependency}
   {:from :shared.ui, :to :shared.ui.explorer.ChainName, :kind :dependency}
   {:from :pages.owner.ui.OwnerTiles, :to :shared.lib.explorer, :kind :dependency}
+  {:from :pages.reviewer.ui.ReviewerAgentsTable,
+   :to :pages.reviewer.ui.ReviewerTablePanel,
+   :kind :dependency}
   {:from :pages.reviewer.ui.ReviewerTabs,
    :to :pages.reviewer.ui.useReviewerWallet,
    :kind :dependency}
@@ -1533,6 +1588,7 @@
    :to :shared.ui.explorer.FeedbackTab,
    :kind :dependency}
   {:from :pages.owners.ui.OwnerRow, :to :shared.ui, :kind :dependency}
+  {:from :shared.lib.explorer.stars, :to :shared.api, :kind :dependency}
   {:from :shared.ui.wallet.SignInPrompt, :to :react, :kind :dependency}
   {:from :pages.owner.ui.OwnerPage, :to :pages.owner.ui.OwnerHead, :kind :dependency}
   {:from :shared.ui.explorer.FeedbackRepliesCell,
@@ -1588,14 +1644,12 @@
    :to :shared.lib.explorer.data.feedbackStats,
    :kind :dependency}
   {:from :pages.starred.ui.StarredPage, :to :at.tanstack, :kind :dependency}
-  {:from :shared.ui.explorer.reputation.OverviewWaterfallPanel,
-   :to :at.tanstack,
-   :kind :dependency}
   {:from :shared.ui, :to :shared.ui.explorer.ActivityGrid, :kind :dependency}
   {:from :pages.network.ui.NetworkPage, :to :at.tanstack, :kind :dependency}
   {:from :pages.reviewer.ui.ReviewerHead, :to :shared.lib.explorer, :kind :dependency}
   {:from :shared.ui, :to :shared.ui.explorer.OwnerScaleBadge, :kind :dependency}
   {:from :pages.feedbacks.ui.FeedbackDetailSummary, :to :at.tanstack, :kind :dependency}
+  {:from :shared.api.networkHealth, :to :shared.api.http, :kind :dependency}
   {:from :app.main, :to :app.App, :kind :dependency}
   {:from :pages.owners.ui.OwnersResults,
    :to :pages.owners.ui.OwnersTable,
@@ -1634,6 +1688,9 @@
    :to :shared.ui.explorer.FeedbackRow,
    :kind :dependency}
   {:from :pages.agents.ui.useAgentsView, :to :shared.lib.explorer, :kind :dependency}
+  {:from :shared.ui.marks.AgentAvatarGlyph,
+   :to :shared.ui.marks.geometry,
+   :kind :dependency}
   {:from :shared.ui.explorer.PageIconMark, :to :react, :kind :dependency}
   {:from :shared.ui.marks.ChainIcon, :to :shared.ui.explorer.Hint, :kind :dependency}
   {:from :pages.agents.ui.AgentsResults,
@@ -1644,6 +1701,9 @@
    :kind :implements}
   {:from :shared.ui.explorer.ColumnChartPlot,
    :to :shared.ui.explorer.ColumnChartAxes,
+   :kind :dependency}
+  {:from :pages.feedbacks.ui.useFeedbackSearch,
+   :to :pages.feedbacks.ui.feedbacksSearch,
    :kind :dependency}
   {:from :pages.feedbacks, :to :pages.feedbacks.ui.FeedbackDetailPage, :kind :dependency}
   {:from :shared.ui.explorer.ColumnChartAxes,
@@ -1693,6 +1753,9 @@
    :to :pages.feedbacks.ui.useFeedbackOpen,
    :kind :dependency}
   {:from :shared.ui.explorer.EmptyState, :to :react, :kind :dependency}
+  {:from :shared.lib.explorer.hooks.useFeedbacks,
+   :to :shared.lib.explorer.hooks.useFeedRows,
+   :kind :dependency}
   {:from :pages.owner.ui.useOwnerClones, :to :react, :kind :dependency}
   {:from :pages.docs.ui.DocsSectionHead, :to :react, :kind :dependency}
   {:from :pages.scan.ui.ScanAgentDetail, :to :shared.lib.explorer, :kind :dependency}
@@ -1713,6 +1776,9 @@
   {:from :pages.reviewer.ui.openReviewerAgent, :to :at.tanstack, :kind :dependency}
   {:from :app.routes, :to :pages.network, :kind :dependency}
   {:from :shared.ui.explorer.ActivityGrid, :to :react, :kind :dependency}
+  {:from :shared.ui.explorer.reputation.OverviewSignals,
+   :to :shared.lib.explorer,
+   :kind :dependency}
   {:from :shared.ui.explorer.FeedbackList, :to :react, :kind :dependency}
   {:from :pages.agents.ui.useAgentsFeed,
    :to :pages.agents.ui.liveAgents,
@@ -1729,12 +1795,12 @@
    :to :shared.lib.explorer.data.docsAnchors,
    :kind :dependency}
   {:from :pages.reviewer.ui.ReviewerPage, :to :shared.lib.explorer, :kind :dependency}
-  {:from :pages.network.ui.networkWindowTiles, :to :shared.ui, :kind :dependency}
   {:from :pages.agent.ui.useAgentDetail,
    :to :pages.agent.ui.indexedAgent,
    :kind :dependency}
   {:from :shared.ui, :to :shared.ui.explorer.tileTypes, :kind :dependency}
   {:from :pages.owner.ui.useAgentFile, :to :shared.lib.explorer, :kind :dependency}
+  {:from :pages.reviewer.ui.ReviewerTablePanel, :to :react, :kind :dependency}
   {:from :pages.docs.ui.DocsMetricsToc, :to :shared.lib.explorer, :kind :dependency}
   {:from :shared.ui.explorer.FeedbackKindMark,
    :to :shared.lib.explorer.data.feedbackStats,
@@ -1831,7 +1897,6 @@
    :to :pages.reviewer.ui.FundingAttribution,
    :kind :dependency}
   {:from :pages.owner.ui.OwnerPager, :to :pages.owner.ui.ownerSearch, :kind :dependency}
-  {:from :shared.ui.StarButton, :to :shared.ui.wallet.SignInPrompt, :kind :dependency}
   {:from :shared.lib.explorer.hooks.useChainLoad,
    :to :shared.lib.explorer.chains,
    :kind :dependency}
@@ -1847,6 +1912,9 @@
    :kind :dependency}
   {:from :shared.lib.explorer.hooks.useReviewerInsights,
    :to :shared.lib.explorer.data,
+   :kind :dependency}
+  {:from :shared.ui.explorer.ActivityGridFacts,
+   :to :shared.lib.explorer,
    :kind :dependency}
   {:from :app.Topbar, :to :features.scope-switch, :kind :dependency}
   {:from :pages.owner.ui.AgentIdentityCell, :to :shared.ui, :kind :dependency}
@@ -1867,7 +1935,6 @@
   {:from :pages.scan.ui.ScanAgentDetail,
    :to :pages.scan.ui.ScanAgentHead,
    :kind :dependency}
-  {:from :shared.ui.explorer.ActivityGrid, :to :shared.lib.explorer, :kind :dependency}
   {:from :pages.reviewers.ui.ReviewersTable, :to :shared.ui, :kind :dependency}
   {:from :shared.ui.explorer.FeedbackAuthenticityCell,
    :to :shared.lib.explorer.data.feedbackStats,
@@ -1884,6 +1951,7 @@
   {:from :shared.lib.explorer.hooks.useReviewers,
    :to :shared.lib.explorer.hooks.useScope,
    :kind :dependency}
+  {:from :pages.network.ui.SuspectRow, :to :shared.lib.explorer, :kind :dependency}
   {:from :shared.lib.explorer,
    :to :shared.lib.explorer.hooks.useNetworksStatus,
    :kind :dependency}
@@ -1891,6 +1959,9 @@
   {:from :pages.network.ui.NetworkLatest, :to :shared.lib.explorer, :kind :dependency}
   {:from :shared.ui.explorer.TxDetail,
    :to :shared.lib.explorer.data.feedbackStats,
+   :kind :dependency}
+  {:from :shared.api.networkHealth,
+   :to :shared.lib.explorer.data.networkStats,
    :kind :dependency}
   {:from :pages.feedbacks.ui.FeedbacksReviewerCell,
    :to :shared.lib.explorer,
@@ -1939,6 +2010,10 @@
    :to :shared.lib.explorer,
    :kind :dependency}
   {:from :shared.ui.explorer.FeedbackReviewerCell, :to :react, :kind :dependency}
+  {:from :shared.ui.explorer.reputation.OverviewKinds,
+   :to :shared.ui.explorer.reputation.SectionInfoLink,
+   :kind :dependency}
+  {:from :shared.api.stars, :to :shared.api.http, :kind :dependency}
   {:from :shared.lib.explorer,
    :to :shared.lib.explorer.hooks.useFeedRows,
    :kind :dependency}
@@ -1948,9 +2023,6 @@
    :kind :dependency}
   {:from :pages.owner.ui.useOwnerAgents,
    :to :pages.owner.ui.useOwnerSearch,
-   :kind :dependency}
-  {:from :shared.ui.explorer.reputation.OverviewEvidencePanel,
-   :to :at.tanstack,
    :kind :dependency}
   {:from :shared.ui.wallet.WalletMenu, :to :react, :kind :dependency}
   {:from :app.routes, :to :pages.docs, :kind :dependency}
@@ -1980,6 +2052,7 @@
   {:from :pages.reviewer.ui.ReviewerCharts, :to :react, :kind :dependency}
   {:from :pages.docs.ui.DocsOwnerScale, :to :react, :kind :dependency}
   {:from :shared.ui.wallet.WalletScope, :to :at.tanstack, :kind :dependency}
+  {:from :shared.lib.explorer.hooks.useFeedbacks, :to :shared.api, :kind :dependency}
   {:from :pages.scan.ui.ScanServicesPanel, :to :shared.lib.explorer, :kind :dependency}
   {:from :shared.ui.explorer.FeedbackRow,
    :to :shared.ui.explorer.FeedbackLinksCell,
@@ -2028,6 +2101,9 @@
   {:from :shared.ui.explorer.TxDetailBand,
    :to :shared.lib.explorer.data.txChecks,
    :kind :dependency}
+  {:from :pages.feedbacks.ui.FeedbacksPage,
+   :to :pages.feedbacks.ui.useFeedbackSearch,
+   :kind :dependency}
   {:from :shared.ui.wallet.WalletMenuPanel, :to :shared.lib.explorer, :kind :dependency}
   {:from :pages.reviewers.ui.ReviewersPage,
    :to :pages.reviewers.ui.reviewerFacts,
@@ -2046,6 +2122,7 @@
   {:from :pages.docs.ui.DocsHow, :to :pages.docs.ui.DocsSybil, :kind :dependency}
   {:from :pages.network.ui.NetworkLookalikes, :to :shared.ui, :kind :dependency}
   {:from :shared.lib.explorer, :to :shared.lib.explorer.format, :kind :dependency}
+  {:from :pages.network.ui.networkTiles, :to :shared.lib.explorer, :kind :dependency}
   {:from :shared.ui.marks.AddressIdenticon, :to :react, :kind :dependency}
   {:from :shared.ui.explorer.reputation.ReviewerRowView,
    :to :at.tanstack,
@@ -2076,6 +2153,9 @@
    :kind :dependency}
   {:from :shared.ui.explorer.latestFeedbackColumns,
    :to :shared.ui.explorer.tableColumns,
+   :kind :dependency}
+  {:from :shared.lib.explorer.hooks.useFeedbacks,
+   :to :shared.lib.explorer.hooks.useChainLoad,
    :kind :dependency}
   {:from :shared.ui.explorer.FeedbackValueCell,
    :to :shared.ui.explorer.FlagChip,
@@ -2126,6 +2206,7 @@
   {:from :shared.lib.explorer.hooks.useReviewers,
    :to :shared.lib.explorer.data.directory,
    :kind :dependency}
+  {:from :shared.api, :to :shared.api.networkHealth, :kind :dependency}
   {:from :pages.owner.ui.OwnerPage,
    :to :pages.owner.ui.useOwnerAgents,
    :kind :dependency}
@@ -2178,6 +2259,9 @@
   {:from :shared.ui.explorer.SelectMenu,
    :to :shared.ui.marks.ChainIcon,
    :kind :dependency}
+  {:from :shared.lib.explorer.hooks.useFeedbacks,
+   :to :shared.lib.explorer.data.types,
+   :kind :dependency}
   {:from :shared.ui.explorer.reputation.OverviewWaterfall,
    :to :shared.lib.explorer.data.trustReport,
    :kind :dependency}
@@ -2204,6 +2288,9 @@
   {:from :pages.agents.ui.useAgentsView, :to :at.tanstack, :kind :dependency}
   {:from :shared.ui.explorer.PageHeaderTitle,
    :to :shared.ui.explorer.PageIconMark,
+   :kind :dependency}
+  {:from :shared.ui.explorer.reputation.OverviewEvidencePanel,
+   :to :shared.ui.explorer.reputation.SectionInfoLink,
    :kind :dependency}
   {:from :shared.ui.explorer.reputation.ReviewersTable,
    :to :shared.ui.explorer.reputation.ReviewersTableHead,
@@ -2259,6 +2346,7 @@
   {:from :shared.lib.explorer.data.feedbackLogs,
    :to :shared.lib.explorer.data.types,
    :kind :dependency}
+  {:from :pages.network.ui.LookalikeGroupCard, :to :at.tanstack, :kind :dependency}
   {:from :shared.ui.StarButton, :to :react, :kind :dependency}
   {:from :app.main, :to :react-dom, :kind :dependency}
   {:from :pages.reviewer.ui.ReviewerCharts, :to :shared.lib.explorer, :kind :dependency}
@@ -2396,15 +2484,13 @@
   {:from :shared.ui, :to :shared.ui.QueryStatus, :kind :dependency}
   {:from :shared.ui.explorer.Hint, :to :at.tanstack, :kind :dependency}
   {:from :pages.agents.ui.useAgentsFeed, :to :at.tanstack, :kind :dependency}
-  {:from :pages.agents.ui.useAgentsView,
-   :to :pages.agents.ui.agentsSearch,
-   :kind :dependency}
   {:from :shared.ui.explorer.reputation.waterfallMeta,
    :to :shared.lib.explorer.data.docsAnchors,
    :kind :dependency}
   {:from :shared.lib.explorer.data.feedbackStats,
    :to :shared.lib.explorer.data.ownerScale,
    :kind :dependency}
+  {:from :pages.feedbacks.ui.useFeedbackSearch, :to :at.tanstack, :kind :dependency}
   {:from :shared.ui.explorer.PageHeaderFacts,
    :to :shared.ui.explorer.PageHeaderTitle,
    :kind :dependency}
@@ -2954,13 +3040,6 @@
    :level 4,
    :lang :typescript,
    :id :pages.feedbacks.ui.FeedbacksContent}
-  {:ns "repuscan.pages.feedbacks.ui.FeedbacksLoadNote",
-   :name "FeedbacksLoadNote",
-   :file "src/pages/feedbacks/ui/FeedbacksLoadNote.tsx",
-   :ops [{:name "FeedbacksLoadNote", :text "FeedbacksLoadNote"}],
-   :level 4,
-   :lang :typescript,
-   :id :pages.feedbacks.ui.FeedbacksLoadNote}
   {:ns "repuscan.pages.feedbacks.ui.FeedbacksPage",
    :name "FeedbacksPage",
    :file "src/pages/feedbacks/ui/FeedbacksPage.tsx",
@@ -3013,6 +3092,16 @@
    :level 4,
    :lang :typescript,
    :id :pages.feedbacks.ui.feedbacksFacts}
+  {:ns "repuscan.pages.feedbacks.ui.feedbacksSearch",
+   :name "FeedbacksSearch",
+   :file "src/pages/feedbacks/ui/feedbacksSearch.ts",
+   :ops
+   [{:name "parseFeedbackSort", :text "parseFeedbackSort"}
+    {:name "parseFeedbackOrder", :text "parseFeedbackOrder"}
+    {:name "nextFeedbackSort", :text "nextFeedbackSort"}],
+   :level 4,
+   :lang :typescript,
+   :id :pages.feedbacks.ui.feedbacksSearch}
   {:ns "repuscan.pages.feedbacks.ui.useFeedbackOpen",
    :name "UseFeedbackOpen",
    :file "src/pages/feedbacks/ui/useFeedbackOpen.ts",
@@ -3020,6 +3109,13 @@
    :level 4,
    :lang :typescript,
    :id :pages.feedbacks.ui.useFeedbackOpen}
+  {:ns "repuscan.pages.feedbacks.ui.useFeedbackSearch",
+   :name "UseFeedbackSearch",
+   :file "src/pages/feedbacks/ui/useFeedbackSearch.ts",
+   :ops [{:name "useFeedbackSearch", :text "useFeedbackSearch"}],
+   :level 4,
+   :lang :typescript,
+   :id :pages.feedbacks.ui.useFeedbackSearch}
   {:ns "repuscan.pages.network",
    :name "Network",
    :file "src/pages/network/index.ts",
@@ -3027,6 +3123,13 @@
    :level 4,
    :lang :typescript,
    :id :pages.network}
+  {:ns "repuscan.pages.network.ui.LookalikeGroupCard",
+   :name "LookalikeGroupCard",
+   :file "src/pages/network/ui/LookalikeGroupCard.tsx",
+   :ops [{:name "LookalikeGroupCard", :text "LookalikeGroupCard"}],
+   :level 4,
+   :lang :typescript,
+   :id :pages.network.ui.LookalikeGroupCard}
   {:ns "repuscan.pages.network.ui.NetworkAgents",
    :name "NetworkAgents",
    :file "src/pages/network/ui/NetworkAgents.tsx",
@@ -3104,13 +3207,20 @@
    :level 4,
    :lang :typescript,
    :id :pages.network.ui.NetworkWindow}
-  {:ns "repuscan.pages.network.ui.networkWindowTiles",
-   :name "NetworkWindowTiles",
-   :file "src/pages/network/ui/networkWindowTiles.ts",
-   :ops [{:name "networkWindowTiles", :text "networkWindowTiles"}],
+  {:ns "repuscan.pages.network.ui.SuspectRow",
+   :name "SuspectRow",
+   :file "src/pages/network/ui/SuspectRow.tsx",
+   :ops [{:name "SuspectRow", :text "SuspectRow"}],
    :level 4,
    :lang :typescript,
-   :id :pages.network.ui.networkWindowTiles}
+   :id :pages.network.ui.SuspectRow}
+  {:ns "repuscan.pages.network.ui.networkTiles",
+   :name "NetworkTiles",
+   :file "src/pages/network/ui/networkTiles.ts",
+   :ops [{:name "networkTiles", :text "networkTiles"}],
+   :level 4,
+   :lang :typescript,
+   :id :pages.network.ui.networkTiles}
   {:ns "repuscan.pages.network.ui.useNetworkFeed",
    :name "UseNetworkFeed",
    :file "src/pages/network/ui/useNetworkFeed.ts",
@@ -3251,6 +3361,7 @@
    [{:name "parseOwnerSort", :text "parseOwnerSort"}
     {:name "parseOwnerOrder", :text "parseOwnerOrder"}
     {:name "ownerPage", :text "ownerPage"}
+    {:name "ownerPageSize", :text "ownerPageSize"}
     {:name "ownerSearchFor", :text "ownerSearchFor"}],
    :level 4,
    :lang :typescript,
@@ -3457,6 +3568,13 @@
    :level 4,
    :lang :typescript,
    :id :pages.reviewer.ui.ReviewerPage}
+  {:ns "repuscan.pages.reviewer.ui.ReviewerTablePanel",
+   :name "ReviewerTablePanel",
+   :file "src/pages/reviewer/ui/ReviewerTablePanel.tsx",
+   :ops [{:name "ReviewerTablePanel", :text "ReviewerTablePanel"}],
+   :level 4,
+   :lang :typescript,
+   :id :pages.reviewer.ui.ReviewerTablePanel}
   {:ns "repuscan.pages.reviewer.ui.ReviewerTabs",
    :name "ReviewerTabs",
    :file "src/pages/reviewer/ui/ReviewerTabs.tsx",
@@ -3671,7 +3789,12 @@
    :name "Api",
    :file "src/shared/api/index.ts",
    :ops
-   [{:name "fetchAgentDetail", :text "fetchAgentDetail"}
+   [{:name "deleteStar", :text "deleteStar"}
+    {:name "fetchStars", :text "fetchStars"}
+    {:name "saveStar", :text "saveStar"}
+    {:name "fetchNetworkHealth", :text "fetchNetworkHealth"}
+    {:name "NetworkHealth", :text "NetworkHealth"}
+    {:name "fetchAgentDetail", :text "fetchAgentDetail"}
     {:name "fetchAgentReputation", :text "fetchAgentReputation"}
     {:name "fetchAgents", :text "fetchAgents"}
     {:name "fetchFeedbacks", :text "fetchFeedbacks"}
@@ -3693,6 +3816,13 @@
    :level 0,
    :lang :typescript,
    :id :shared.api}
+  {:ns "repuscan.shared.api.networkHealth",
+   :name "NetworkHealth",
+   :file "src/shared/api/networkHealth.ts",
+   :ops [{:name "fetchNetworkHealth", :text "fetchNetworkHealth"}],
+   :level 0,
+   :lang :typescript,
+   :id :shared.api.networkHealth}
   {:ns "repuscan.shared.api.reviewers",
    :name "Reviewers",
    :file "src/shared/api/reviewers.ts",
@@ -3700,6 +3830,16 @@
    :level 0,
    :lang :typescript,
    :id :shared.api.reviewers}
+  {:ns "repuscan.shared.api.stars",
+   :name "Stars",
+   :file "src/shared/api/stars.ts",
+   :ops
+   [{:name "fetchStars", :text "fetchStars"}
+    {:name "saveStar", :text "saveStar"}
+    {:name "deleteStar", :text "deleteStar"}],
+   :level 0,
+   :lang :typescript,
+   :id :shared.api.stars}
   {:ns "repuscan.shared.lib.explorer.abi",
    :name "Abi",
    :file "src/shared/lib/explorer/abi.ts",
@@ -3744,7 +3884,8 @@
    :file "src/shared/lib/explorer/data/chartData.ts",
    :ops
    [{:name "valueHistogram", :text "valueHistogram"}
-    {:name "dailyColumns", :text "dailyColumns"}],
+    {:name "dailyColumns", :text "dailyColumns"}
+    {:name "volumeColumns", :text "volumeColumns"}],
    :level 0,
    :lang :typescript,
    :id :shared.lib.explorer.data.chartData}
@@ -3869,7 +4010,8 @@
    :file "src/shared/lib/explorer/data/networkStats.ts",
    :ops
    [{:name "jaccard", :text "jaccard"}
-    {:name "computeNetworkStats", :text "computeNetworkStats"}],
+    {:name "computeNetworkStats", :text "computeNetworkStats"}
+    {:name "volumeBuckets", :text "volumeBuckets"}],
    :level 0,
    :lang :typescript,
    :id :shared.lib.explorer.data.networkStats}
@@ -4095,6 +4237,13 @@
    :level 0,
    :lang :typescript,
    :id :shared.lib.explorer.hooks.useFeedbackDetail}
+  {:ns "repuscan.shared.lib.explorer.hooks.useFeedbacks",
+   :name "UseFeedbacks",
+   :file "src/shared/lib/explorer/hooks/useFeedbacks.ts",
+   :ops [{:name "useFeedbacks", :text "useFeedbacks"}],
+   :level 0,
+   :lang :typescript,
+   :id :shared.lib.explorer.hooks.useFeedbacks}
   {:ns "repuscan.shared.lib.explorer.hooks.useNetworksStatus",
    :name "UseNetworksStatus",
    :file "src/shared/lib/explorer/hooks/useNetworksStatus.ts",
@@ -4165,6 +4314,13 @@
    :level 0,
    :lang :typescript,
    :id :shared.lib.explorer.hooks.useSort}
+  {:ns "repuscan.shared.lib.explorer.hooks.useTablePage",
+   :name "UseTablePage",
+   :file "src/shared/lib/explorer/hooks/useTablePage.ts",
+   :ops [{:name "useTablePage", :text "useTablePage"}],
+   :level 0,
+   :lang :typescript,
+   :id :shared.lib.explorer.hooks.useTablePage}
   {:ns "repuscan.shared.lib.explorer",
    :name "Explorer",
    :file "src/shared/lib/explorer/index.ts",
@@ -4205,6 +4361,7 @@
     {:name "MIN_NONCE", :text "MIN_NONCE"}
     {:name "dailyColumns", :text "dailyColumns"}
     {:name "valueHistogram", :text "valueHistogram"}
+    {:name "volumeColumns", :text "volumeColumns"}
     {:name "identityAbi", :text "identityAbi"}
     {:name "errorMessage", :text "errorMessage"}
     {:name "formatDate", :text "formatDate"}
@@ -4222,6 +4379,7 @@
     {:name "useIsStarred", :text "useIsStarred"}
     {:name "useStarCount", :text "useStarCount"}
     {:name "useStarred", :text "useStarred"}
+    {:name "useStarsSync", :text "useStarsSync"}
     {:name "canConnectWallet", :text "canConnectWallet"}
     {:name "connectWallet", :text "connectWallet"}
     {:name "disconnectWallet", :text "disconnectWallet"}
@@ -4236,10 +4394,13 @@
     {:name "useAsync", :text "useAsync"}
     {:name "feedWindowOf", :text "feedWindowOf"}
     {:name "useFeedRows", :text "useFeedRows"}
+    {:name "useFeedbacks", :text "useFeedbacks"}
     {:name "useReviewers", :text "useReviewers"}
     {:name "useNetworksStatus", :text "useNetworksStatus"}
     {:name "useRegistrationFile", :text "useRegistrationFile"}
     {:name "isChainIndexedFresh", :text "isChainIndexedFresh"}
+    {:name "scopeIndexState", :text "scopeIndexState"}
+    {:name "useTablePage", :text "useTablePage"}
     {:name "usePinnedAgents", :text "usePinnedAgents"}
     {:name "useScope", :text "useScope"}
     {:name "useSort", :text "useSort"}
@@ -4252,10 +4413,12 @@
     {:name "THIN_WALLETS", :text "THIN_WALLETS"}
     {:name "THIN_WEIGHT", :text "THIN_WEIGHT"}
     {:name "computeNetworkStats", :text "computeNetworkStats"}
+    {:name "volumeBuckets", :text "volumeBuckets"}
     {:name "AgentActivity", :text "AgentActivity"}
     {:name "LookalikeGroup", :text "LookalikeGroup"}
     {:name "NetworkStats", :text "NetworkStats"}
     {:name "SuspectReviewer", :text "SuspectReviewer"}
+    {:name "VolumeBucket", :text "VolumeBucket"}
     {:name "getScores", :text "getScores"}
     {:name "buildReviewerProfile", :text "buildReviewerProfile"}
     {:name "fetchFunding", :text "fetchFunding"}
@@ -4282,6 +4445,7 @@
     {:name "getStarCount", :text "getStarCount"}
     {:name "subscribeStars", :text "subscribeStars"}
     {:name "isStarred", :text "isStarred"}
+    {:name "syncStars", :text "syncStars"}
     {:name "toggleStar", :text "toggleStar"}],
    :level 0,
    :lang :typescript,
@@ -4292,7 +4456,8 @@
    :ops
    [{:name "useStarCount", :text "useStarCount"}
     {:name "useStarred", :text "useStarred"}
-    {:name "useIsStarred", :text "useIsStarred"}],
+    {:name "useIsStarred", :text "useIsStarred"}
+    {:name "useStarsSync", :text "useStarsSync"}],
    :level 0,
    :lang :typescript,
    :id :shared.lib.explorer.stars.useStars}
@@ -4419,6 +4584,13 @@
    :level 0,
    :lang :typescript,
    :id :shared.ui.explorer.ActivityGrid}
+  {:ns "repuscan.shared.ui.explorer.ActivityGridFacts",
+   :name "ActivityGridFacts",
+   :file "src/shared/ui/explorer/ActivityGridFacts.tsx",
+   :ops [{:name "ActivityGridFacts", :text "ActivityGridFacts"}],
+   :level 0,
+   :lang :typescript,
+   :id :shared.ui.explorer.ActivityGridFacts}
   {:ns "repuscan.shared.ui.explorer.ActivityGridHead",
    :name "ActivityGridHead",
    :file "src/shared/ui/explorer/ActivityGridHead.tsx",
@@ -4899,13 +5071,6 @@
    :level 0,
    :lang :typescript,
    :id :shared.ui.explorer.activityPast}
-  {:ns "repuscan.shared.ui.explorer.activityWeeks",
-   :name "ActivityWeeks",
-   :file "src/shared/ui/explorer/activityWeeks.ts",
-   :ops [{:name "visibleWeeks", :text "visibleWeeks"}],
-   :level 0,
-   :lang :typescript,
-   :id :shared.ui.explorer.activityWeeks}
   {:ns "repuscan.shared.ui.explorer.columnChartMath",
    :name "ColumnChartMath",
    :file "src/shared/ui/explorer/columnChartMath.ts",
@@ -4945,6 +5110,13 @@
    :level 0,
    :lang :typescript,
    :id :shared.ui.explorer.latestFeedbackColumns}
+  {:ns "repuscan.shared.ui.explorer.pageSizes",
+   :name "PageSizes",
+   :file "src/shared/ui/explorer/pageSizes.ts",
+   :ops [{:name "PAGE_SIZE_OPTIONS", :text "PAGE_SIZE_OPTIONS"}],
+   :level 0,
+   :lang :typescript,
+   :id :shared.ui.explorer.pageSizes}
   {:ns "repuscan.shared.ui.explorer.palette",
    :name "Palette",
    :file "src/shared/ui/explorer/palette.ts",
@@ -5166,6 +5338,13 @@
    :level 0,
    :lang :typescript,
    :id :shared.ui.explorer.reputation.ScoreStepRow}
+  {:ns "repuscan.shared.ui.explorer.reputation.SectionInfoLink",
+   :name "SectionInfoLink",
+   :file "src/shared/ui/explorer/reputation/SectionInfoLink.tsx",
+   :ops [{:name "SectionInfoLink", :text "SectionInfoLink"}],
+   :level 0,
+   :lang :typescript,
+   :id :shared.ui.explorer.reputation.SectionInfoLink}
   {:ns "repuscan.shared.ui.explorer.reputation.compareNotes",
    :name "CompareNotes",
    :file "src/shared/ui/explorer/reputation/compareNotes.ts",
@@ -5283,6 +5462,7 @@
     {:name "PageHeader", :text "PageHeader"}
     {:name "OwnerScaleBadge", :text "OwnerScaleBadge"}
     {:name "OwnerScaleChip", :text "OwnerScaleChip"}
+    {:name "PAGE_SIZE_OPTIONS", :text "PAGE_SIZE_OPTIONS"}
     {:name "Pagination", :text "Pagination"}
     {:name "BrandLoader", :text "BrandLoader"}
     {:name "EmptyState", :text "EmptyState"}
@@ -5331,6 +5511,13 @@
    :level 0,
    :lang :typescript,
    :id :shared.ui.marks.AgentAvatar}
+  {:ns "repuscan.shared.ui.marks.AgentAvatarGlyph",
+   :name "AgentAvatarGlyph",
+   :file "src/shared/ui/marks/AgentAvatarGlyph.tsx",
+   :ops [{:name "AgentAvatarGlyph", :text "AgentAvatarGlyph"}],
+   :level 0,
+   :lang :typescript,
+   :id :shared.ui.marks.AgentAvatarGlyph}
   {:ns "repuscan.shared.ui.marks.BrandMark",
    :name "BrandMark",
    :file "src/shared/ui/marks/BrandMark.tsx",

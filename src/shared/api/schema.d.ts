@@ -116,6 +116,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/stars/{address}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listStars"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stars/{address}/{kind}/{chainId}/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["putStar"];
+        post?: never;
+        delete: operations["removeStar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/networks": {
         parameters: {
             query?: never;
@@ -140,6 +172,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getNetworkStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/networks/{chainId}/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getNetworkHealth"];
         put?: never;
         post?: never;
         delete?: never;
@@ -273,6 +321,8 @@ export interface operations {
                 chain?: number;
                 page?: number;
                 pageSize?: number;
+                sort?: "network" | "agent" | "reviewer" | "value" | "when";
+                order?: "asc" | "desc";
             };
             header?: never;
             path?: never;
@@ -305,6 +355,9 @@ export interface operations {
                             agentWallet?: string;
                         }[];
                         hasMore: boolean;
+                        total?: number;
+                        agents?: number;
+                        reviewers?: number;
                     };
                 };
             };
@@ -614,6 +667,112 @@ export interface operations {
             };
         };
     };
+    listStars: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                address: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Stars saved for a wallet */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** @enum {string} */
+                            kind: "agent" | "owner" | "reviewer";
+                            chainId: number;
+                            id: string;
+                            label: string;
+                            image?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    putStar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                address: string;
+                kind: string;
+                chainId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    label: string;
+                    image?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Stars saved for a wallet */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** @enum {string} */
+                            kind: "agent" | "owner" | "reviewer";
+                            chainId: number;
+                            id: string;
+                            label: string;
+                            image?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    removeStar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                address: string;
+                kind: string;
+                chainId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Stars saved for a wallet */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** @enum {string} */
+                            kind: "agent" | "owner" | "reviewer";
+                            chainId: number;
+                            id: string;
+                            label: string;
+                            image?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
     listNetworks: {
         parameters: {
             query?: never;
@@ -679,6 +838,68 @@ export interface operations {
                         feedback30d: number;
                         lastIndexedBlock: number | null;
                         syncedAt: number | null;
+                    };
+                };
+            };
+        };
+    };
+    getNetworkHealth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chainId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Network health */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        chainId: number;
+                        rows: number;
+                        agents: number;
+                        reviewers: number;
+                        average: number | null;
+                        rawAverage: number | null;
+                        perfectShare: number | null;
+                        revoked: number;
+                        from?: number;
+                        to?: number;
+                        ratingValues: number[];
+                        topAgents: {
+                            tokenId: string;
+                            agentName?: string;
+                            rows: number;
+                            reviewers: number;
+                            average: number | null;
+                        }[];
+                        suspects: {
+                            client: string;
+                            rows: number;
+                            agents: number;
+                            average: number | null;
+                            labels: ("rubber-stamp" | "single-agent" | "bulk" | "mass" | "harsh")[];
+                            suspicion: number;
+                        }[];
+                        lookalikes: {
+                            agents: {
+                                tokenId: string;
+                                agentName?: string;
+                            }[];
+                            reviewers: string[];
+                            similarity: number;
+                        }[];
+                        volume: {
+                            day: number;
+                            clean: number;
+                            revoked: number;
+                        }[];
                     };
                 };
             };

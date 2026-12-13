@@ -1,8 +1,8 @@
-import { Link } from '@tanstack/react-router';
 import type { ReputationReport } from '../../../lib/explorer/data/reputation/report';
 import { formatNumber, formatSigned } from '../../../lib/explorer';
 import { deltaClass } from './waterfallMeta';
 import { ScoreStepRow } from './ScoreStepRow';
+import { SectionInfoLink } from './SectionInfoLink';
 
 type Steps = ReputationReport['waterfall'];
 
@@ -27,11 +27,7 @@ export function OverviewWaterfallPanel({ rep }: { rep: ReputationReport }) {
       <header className="score-build-head">
         <h3>
           How the score is built
-          <small className="muted">
-            <Link to="/docs" hash="score">
-              how it works
-            </Link>
-          </small>
+          <SectionInfoLink hash="score" label="How the score is built" />
         </h3>
         <div className="score-build-summary">
           <div className="score-build-score">

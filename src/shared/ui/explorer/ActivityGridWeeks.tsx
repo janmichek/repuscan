@@ -31,7 +31,9 @@ export function ActivityGridWeeks({ weeks, year, labels, scrollRef }: Props) {
             <span
               key={`${month.col}-${month.text}`}
               className="month"
-              style={{ left: `${month.col * 14}px` }}
+              style={{
+                left: `calc(${month.col} * (100% + var(--gap)) / ${Math.max(1, weeks.length)})`,
+              }}
             >
               {month.text}
             </span>

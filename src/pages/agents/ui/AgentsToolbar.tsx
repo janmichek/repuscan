@@ -1,4 +1,4 @@
-import { SelectMenu, Skeleton } from '../../../shared/ui';
+import { Skeleton } from '../../../shared/ui';
 
 function agentCountLabel(
   unindexed: boolean,
@@ -25,11 +25,9 @@ type Props = {
   total?: number | undefined;
   loading: boolean;
   unindexed: boolean;
-  networkValue: string;
-  networks: { id: number; name: string; slug: string }[];
+  networkCount: number;
   indexedCount: number;
   readingLive: boolean;
-  onNetworkChange: (value: string) => void;
 };
 
 export function AgentsToolbar({
@@ -38,21 +36,10 @@ export function AgentsToolbar({
   total,
   loading,
   unindexed,
-  networkValue,
-  networks,
+  networkCount,
   indexedCount,
   readingLive,
-  onNetworkChange,
 }: Props) {
-  const options = [
-    { value: 'all', label: 'All networks' },
-    ...networks.map((chain) => ({
-      value: chain.slug,
-      label: chain.name,
-      chainId: chain.id,
-    })),
-  ];
-
   const countLabel = agentCountLabel(unindexed, loading, total, readingLive);
 
   return (
@@ -61,23 +48,13 @@ export function AgentsToolbar({
         <span className="sr-only">
           {envLabel} · {network?.name ?? 'All networks'}
         </span>
-        <span className="agents-meta-scope">Chain: {envLabel}</span>
-        <span className="agents-meta-label">· Registry:</span>
-        <SelectMenu
-          compact
-          label="Network"
-          placeholder="All networks"
-          value={networkValue}
-          options={options}
-          onChange={onNetworkChange}
-        />
         {countLabel}
         {network && readingLive && !unindexed ? (
           <span className="agents-count">Live read · indexing</span>
         ) : null}
-        {!network && indexedCount < networks.length ? (
+        {!network && indexedCount < networkCount ? (
           <span className="agents-count">
-            {indexedCount} of {networks.length} indexed
+            {indexedCount} of {networkCount} indexed
           </span>
         ) : null}
       </div>

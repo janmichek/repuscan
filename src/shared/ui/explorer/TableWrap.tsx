@@ -3,13 +3,11 @@ import type { ReactNode } from 'react';
 
 /**
  * A table wrapper that becomes a named keyboard region only when it actually
- * scrolls, and keeps a swipe cue above the header until the reader reaches the
- * end. The cue owns a fixed line so the table never jumps when it hides.
+ * scrolls.
  */
 export function TableWrap({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [overflow, setOverflow] = useState(false);
-  const [atEnd, setAtEnd] = useState(false);
 
   useEffect(() => {
     const node = ref.current;
@@ -19,10 +17,7 @@ export function TableWrap({ children }: { children: ReactNode }) {
     function sync() {
       if (!node) return;
 
-      const over = node.scrollWidth > node.clientWidth + 1;
-
-      setOverflow(over);
-      setAtEnd(node.scrollLeft + node.clientWidth >= node.scrollWidth - 1);
+      setOverflow(node.scrollWidth > node.clientWidth + 1);
     }
 
     sync();
@@ -44,23 +39,14 @@ export function TableWrap({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className="table-scroll">
-      {overflow ? (
-        <div className="table-scroll-head">
-          <span className={`table-scroll-cue${atEnd ? ' is-end' : ''}`} aria-hidden="true">
-            Swipe →
-          </span>
-        </div>
-      ) : null}
-      <div
-        ref={ref}
-        className="table-wrap"
-        tabIndex={overflow ? 0 : undefined}
-        role={overflow ? 'region' : undefined}
-        aria-label={overflow ? 'Scrollable table' : undefined}
-      >
-        {children}
-      </div>
+    <div
+      ref={ref}
+      className="table-wrap"
+      tabIndex={overflow ? 0 : undefined}
+      role={overflow ? 'region' : undefined}
+      aria-label={overflow ? 'Scrollable table' : undefined}
+    >
+      {children}
     </div>
   );
 }

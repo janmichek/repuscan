@@ -12,6 +12,7 @@ import {
   fetchJsonQueryFields,
   networkSchema,
   networkStatsSchema,
+  networkHealthSchema,
   ownerDirectoryQueryFields,
   ownerDirectorySchema,
   ownerQueryFields,
@@ -19,6 +20,8 @@ import {
   reputationSpecSchema,
   reviewerPageSchema,
   reviewerQueryFields,
+  starListSchema,
+  starWriteSchema,
 } from '../shared/schemas';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -104,6 +107,29 @@ const document = {
         responses: { 200: ok('rep-1.0 report', agentReputationResponseSchema) },
       },
     },
+    '/api/stars/{address}': {
+      get: {
+        operationId: 'listStars',
+        parameters: [path('address')],
+        responses: { 200: ok('Stars saved for a wallet', starListSchema) },
+      },
+    },
+    '/api/stars/{address}/{kind}/{chainId}/{id}': {
+      put: {
+        operationId: 'putStar',
+        parameters: [path('address'), path('kind'), path('chainId'), path('id')],
+        requestBody: {
+          required: true,
+          content: { 'application/json': { schema: responseSchema(starWriteSchema) } },
+        },
+        responses: { 200: ok('Stars saved for a wallet', starListSchema) },
+      },
+      delete: {
+        operationId: 'removeStar',
+        parameters: [path('address'), path('kind'), path('chainId'), path('id')],
+        responses: { 200: ok('Stars saved for a wallet', starListSchema) },
+      },
+    },
     '/api/networks': {
       get: {
         operationId: 'listNetworks',
@@ -115,6 +141,13 @@ const document = {
         operationId: 'getNetworkStats',
         parameters: [path('chainId')],
         responses: { 200: ok('Network totals', networkStatsSchema) },
+      },
+    },
+    '/api/networks/{chainId}/health': {
+      get: {
+        operationId: 'getNetworkHealth',
+        parameters: [path('chainId')],
+        responses: { 200: ok('Network health', networkHealthSchema) },
       },
     },
     '/api/reputation/spec': {

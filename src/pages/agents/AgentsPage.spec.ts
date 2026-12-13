@@ -136,7 +136,7 @@ test('ranks by score and sorts the table through the URL', async ({ page }) => {
   await page.goto('/agents/all');
 
   await expect(page.locator('.agents-table tbody tr.row-link')).toHaveCount(2);
-  await expect(page.locator('.agents-table')).toContainText('Unrated');
+  await expect(page.locator('.agents-table .score-unrated').first()).toHaveText('—');
   await expect(page.locator('.agents-table')).toContainText('91.2');
   await expect(page.getByRole('button', { name: 'Most rated' })).toHaveCount(0);
   await expect(page.locator('th[aria-sort="descending"]')).toContainText('Score');

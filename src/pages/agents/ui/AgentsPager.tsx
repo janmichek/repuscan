@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
-import { Pagination } from '../../../shared/ui';
+import { PAGE_SIZE_OPTIONS, Pagination } from '../../../shared/ui';
 import { buildAgentsSearch } from './agentsSearch';
 
 type Props = {
@@ -15,7 +15,7 @@ type Props = {
   order: 'asc' | 'desc';
 };
 
-const PAGE_SIZES = [10, 25, 50, 100];
+const PAGE_SIZES = PAGE_SIZE_OPTIONS;
 
 export function AgentsPager(props: Props) {
   const navigate = useNavigate();

@@ -34,6 +34,14 @@ export type LookalikeGroup = {
   similarity: number;
 };
 
+/** Feedback counts per UTC day, for the volume chart. */
+export type VolumeBucket = {
+  /** Unix seconds at the start of the day. */
+  day: number;
+  clean: number;
+  revoked: number;
+};
+
 export type NetworkStats = {
   rows: number;
   agents: number;
@@ -213,4 +221,24 @@ export function computeNetworkStats(rows: FeedbackEvent[], topN = 10): NetworkSt
     suspects,
     lookalikes,
   };
+}
+
+const DAY = 86400;
+
+/** Feedback counts per UTC day; gaps stay absent and the chart fills them in. */
+export function volumeBuckets(rows: readonly FeedbackEvent[]): VolumeBucket[] {
+  const buckets = new Map<number, VolumeBucket>();
+
+  for (const row of rows) {
+    if (row.createdAt === undefined) continue;
+
+    const day = Math.floor(row.createdAt / DAY) * DAY;
+    const bucket = buckets.get(day) ?? { day, clean: 0, revoked: 0 };
+    buckets.set(day, bucket);
+
+    if (row.revoked) bucket.revoked++;
+    else bucket.clean++;
+  }
+
+  return [...buckets.values()].toSorted((a, b) => a.day - b.day);
 }

@@ -1,5 +1,6 @@
 import { formatScore, type ChainInfo, type FeedbackEvent } from '../../../shared/lib/explorer';
 import {
+  AgentAvatar,
   FeedbackFileCell,
   FeedbackNote,
   FeedbackTagsCell,
@@ -13,6 +14,9 @@ type Props = {
 };
 
 export function ReviewerFeedbackRow({ row, chain, onOpen }: Props) {
+  const fallback = `Agent #${row.tokenId.toString()}`;
+  const name = row.agentName ?? fallback;
+
   return (
     <tr
       className={`row-link${row.revoked ? ' revoked' : ''}`}
@@ -27,7 +31,18 @@ export function ReviewerFeedbackRow({ row, chain, onOpen }: Props) {
         }
       }}
     >
-      <td>{row.agentName ?? `Agent #${row.tokenId}`}</td>
+      <td>
+        <div className="agent-cell">
+          <AgentAvatar
+            label={name}
+            seed={`${row.chainId ?? chain.chainId}:${row.tokenId.toString()}`}
+          />
+          <div className="agent-name">
+            <span className="agent-title">{name}</span>
+            {name === fallback ? null : <small className="muted">#{row.tokenId.toString()}</small>}
+          </div>
+        </div>
+      </td>
       <td className="num">
         <b>{formatScore(row.value)}</b>
         {row.revoked ? (

@@ -16,8 +16,8 @@ export function NetworkLatest({ rows, chain }: { rows: FeedbackEvent[]; chain: C
     return (
       <EmptyState
         icon={MessageSquare}
-        title="No recent feedback"
-        hint="This window has no feedback rows."
+        title="No feedback"
+        hint="This chain has no feedback rows yet."
       />
     );
 
@@ -28,7 +28,7 @@ export function NetworkLatest({ rows, chain }: { rows: FeedbackEvent[]; chain: C
           <SortHeaderRow columns={columns} state={state} toggle={toggle} />
         </thead>
         <tbody>
-          {sorted.slice(0, 100).map((row) => (
+          {sorted.map((row) => (
             <NetworkLatestRow
               key={`${row.chainId ?? 0}:${row.tokenId}:${row.client}:${row.index ?? row.feedbackURI ?? 'row'}`}
               row={row}

@@ -42,6 +42,7 @@ const agentsSearchSchema = z.object({
 
 const pageSearchSchema = z.object({
   page: z.coerce.number().int().min(0).max(10_000).optional(),
+  pageSize: z.coerce.number().int().min(10).max(100).optional(),
   sort: z.string().optional(),
   order: z.enum(['asc', 'desc']).optional(),
   tab: z.string().optional(),
@@ -97,6 +98,7 @@ const networkRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/network/$slug',
   component: NetworkPage,
+  validateSearch: pageSearchSchema,
   beforeLoad: ({ params }) => chainGuard(params.slug, 'agents'),
 });
 

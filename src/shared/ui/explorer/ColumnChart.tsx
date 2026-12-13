@@ -85,9 +85,9 @@ export function ColumnChart({ title, columns, series, marker, height = 150 }: Pr
 
   return (
     <figure className="chart">
-      <ColumnChartLegend title={title} marker={marker} series={series} />
+      <figcaption className="chart-title">{title}</figcaption>
       {columns.length === 0 ? <p className="muted chart-empty">Nothing dated to plot.</p> : null}
-      {empty ? <p className="muted chart-empty">No values to plot in this window.</p> : null}
+      {empty ? <p className="muted chart-empty">No values to plot.</p> : null}
       <div ref={plot} style={{ display: columns.length === 0 || empty ? 'none' : undefined }}>
         {columns.length === 0 || empty ? null : (
           <ColumnChartPlot
@@ -110,6 +110,7 @@ export function ColumnChart({ title, columns, series, marker, height = 150 }: Pr
           />
         )}
       </div>
+      <ColumnChartLegend marker={marker} series={series} />
     </figure>
   );
 }

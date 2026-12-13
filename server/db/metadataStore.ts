@@ -20,9 +20,9 @@ const SAVE_METADATA = `UPDATE agents
       x402 = $7,
       protocols = $8,
       supported_trust = $9,
-      services_json = $10::jsonb,
+      services_json = $10::text::jsonb,
       version = $11,
-      raw_metadata = $12::jsonb,
+      raw_metadata = $12::text::jsonb,
       metadata_fetched_at = NOW(),
       metadata_retry_after = NULL,
       metadata_error = NULL,
@@ -63,6 +63,8 @@ export function createMetadataStore(db: Sql): MetadataStore {
         parsed.x402,
         parsed.services.map((service) => service.name),
         parsed.supportedTrust,
+        // The parameter is typed as text so postgres.js sends the JSON through
+        // untouched; a bare `::jsonb` parameter makes it encode the string again.
         JSON.stringify(parsed.services),
         parsed.version ?? null,
         JSON.stringify(parsed.raw),

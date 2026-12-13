@@ -197,3 +197,8 @@
   text-align: left;
   cursor: pointer;
 }
+
+/* The score cell is already inside a full-row hover; do not paint a second one. */
+button.score-trigger:hover {
+  background: none;
+}

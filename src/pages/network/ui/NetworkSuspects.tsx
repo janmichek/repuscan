@@ -1,95 +1,91 @@
-import { Link } from '@tanstack/react-router';
 import { ShieldCheck } from 'lucide-react';
 import type { ChainInfo } from '../../../shared/lib/explorer';
-import { formatNumber, shortAddress, useSort } from '../../../shared/lib/explorer';
+import { useSort, useTablePage } from '../../../shared/lib/explorer';
 import type { SuspectReviewer } from '../../../shared/lib/explorer';
-import { LABEL_DOCS, LABEL_INFO } from '../../../shared/lib/explorer';
 import {
-  AddressIdenticon,
   EmptyState,
-  Hint,
-  ReviewerChip,
+  PAGE_SIZE_OPTIONS,
+  Pagination,
   SortHeader,
   TableWrap,
 } from '../../../shared/ui';
+import { SuspectRow } from './SuspectRow';
+
+const PAGE_SIZE = 25;
+
+const SORTS = [
+  { key: 'reviewer', value: (row: SuspectReviewer) => row.client },
+  { key: 'reviews', value: (row: SuspectReviewer) => row.rows, numeric: true },
+  { key: 'agents', value: (row: SuspectReviewer) => row.agents, numeric: true },
+  { key: 'average', value: (row: SuspectReviewer) => row.average, numeric: true },
+];
 
 export function NetworkSuspects({ rows, chain }: { rows: SuspectReviewer[]; chain: ChainInfo }) {
-  const { sorted, state, toggle } = useSort(rows, [
-    { key: 'reviewer', value: (row) => row.client },
-    { key: 'reviews', value: (row) => row.rows, numeric: true },
-    { key: 'agents', value: (row) => row.agents, numeric: true },
-    { key: 'average', value: (row) => row.average, numeric: true },
-  ]);
+  const { sorted, state, toggle } = useSort(rows, SORTS);
+  const paged = useTablePage(sorted, PAGE_SIZE);
+
+  function onToggle(key: string) {
+    paged.resetPage();
+    toggle(key);
+  }
 
   if (rows.length === 0)
     return (
       <EmptyState
         icon={ShieldCheck}
         title="No suspect reviewers"
-        hint="No reviewer in this window trips a reviewer rule."
+        hint="No reviewer on this chain trips a reviewer rule."
       />
     );
 
   return (
-    <TableWrap>
-      <table>
-        <thead>
-          <tr>
-            <SortHeader
-              label="Reviewer"
-              active={state('reviewer')}
-              onSort={() => toggle('reviewer')}
-            />
-            <SortHeader
-              label="Reviews"
-              numeric
-              active={state('reviews')}
-              onSort={() => toggle('reviews')}
-            />
-            <SortHeader
-              label="Agents"
-              numeric
-              active={state('agents')}
-              onSort={() => toggle('agents')}
-            />
-            <SortHeader
-              label="Avg rating"
-              numeric
-              active={state('average')}
-              onSort={() => toggle('average')}
-            />
-            <th>Why</th>
-          </tr>
-        </thead>
-        <tbody>
-          {sorted.slice(0, 50).map((row) => (
-            <tr key={row.client} className="row-link" role="link" tabIndex={0}>
-              <td>
-                <Hint text={row.client} plain>
-                  <Link
-                    to="/reviewers/$slug/$address"
-                    params={{ slug: chain.slug, address: row.client }}
-                    className="address-mark mono"
-                  >
-                    <AddressIdenticon address={row.client} />
-                    {shortAddress(row.client)}
-                  </Link>
-                </Hint>
-              </td>
-              <td className="num">{row.rows}</td>
-              <td className="num">{row.agents}</td>
-              <td className="num">{formatNumber(row.average)}</td>
-              <td>
-                {row.labels.map((label) => (
-                  <Hint key={label} text={LABEL_INFO[label].rule} docs={LABEL_DOCS[label]}>
-                    <ReviewerChip label={label} />
-                  </Hint>
-                ))}
-              </td>
+    <>
+      <TableWrap>
+        <table>
+          <thead>
+            <tr>
+              <SortHeader
+                label="Reviewer"
+                active={state('reviewer')}
+                onSort={() => onToggle('reviewer')}
+              />
+              <SortHeader
+                label="Reviews"
+                numeric
+                active={state('reviews')}
+                onSort={() => onToggle('reviews')}
+              />
+              <SortHeader
+                label="Agents"
+                numeric
+                active={state('agents')}
+                onSort={() => onToggle('agents')}
+              />
+              <SortHeader
+                label="Avg rating"
+                numeric
+                active={state('average')}
+                onSort={() => onToggle('average')}
+              />
+              <th>Reason</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </TableWrap>
+          </thead>
+          <tbody>
+            {paged.rows.map((row) => (
+              <SuspectRow key={row.client} row={row} chain={chain} />
+            ))}
+          </tbody>
+        </table>
+      </TableWrap>
+      <Pagination
+        page={paged.page}
+        pageSize={paged.pageSize}
+        total={paged.total}
+        hasMore={paged.hasMore}
+        onPage={paged.goPage}
+        pageSizeOptions={PAGE_SIZE_OPTIONS}
+        onPageSize={paged.setPageSize}
+      />
+    </>
   );
 }

@@ -13,6 +13,8 @@ import {
   fetchReputationSpec,
   fetchReviewers,
 } from './client';
+import { fetchNetworkHealth } from './networkHealth';
+import { deleteStar, fetchStars, saveStar } from './stars';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -282,7 +284,7 @@ test('fetchFeedbacks forwards paging and maps the row for the explorer', async (
     expect(url.searchParams.get('page')).toBe('1');
     expect(url.searchParams.get('pageSize')).toBe('10');
 
-    return Response.json({ items: [row], hasMore: true });
+    return Response.json({ items: [row], hasMore: true, total: 3, agents: 2, reviewers: 1 });
   });
 
   vi.stubGlobal('fetch', fetchMock);
@@ -479,4 +481,121 @@ test('fetchReviewers throws when the response is not ok', async () => {
   );
 
   await expect(fetchReviewers()).rejects.toThrow('Request failed: 503');
+});
+
+const star = {
+  kind: 'agent' as const,
+  chainId: 8453,
+  id: '7',
+  label: 'Atlas Broker',
+  image: 'https://example.test/atlas.png',
+};
+
+const STAR_ADDRESS = '0x1111111111111111111111111111111111111111';
+
+test('fetchStars, saveStar and deleteStar address the wallet endpoints', async () => {
+  const calls: { method: string; path: string; body: string | undefined }[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (request: Request) => {
+      calls.push({
+        method: request.method,
+        path: new URL(request.url).pathname,
+        body: request.method === 'PUT' ? await request.text() : undefined,
+      });
+
+      return Response.json({ items: [star] });
+    })
+  );
+
+  await expect(fetchStars(STAR_ADDRESS)).resolves.toEqual([star]);
+  await expect(saveStar(STAR_ADDRESS, star)).resolves.toEqual([star]);
+  await expect(saveStar(STAR_ADDRESS, { ...star, image: undefined })).resolves.toEqual([star]);
+  await expect(deleteStar(STAR_ADDRESS, star)).resolves.toEqual([star]);
+
+  expect(calls).toEqual([
+    { method: 'GET', path: `/api/stars/${STAR_ADDRESS}`, body: undefined },
+    {
+      method: 'PUT',
+      path: `/api/stars/${STAR_ADDRESS}/agent/8453/7`,
+      body: JSON.stringify({ label: star.label, image: star.image }),
+    },
+    {
+      method: 'PUT',
+      path: `/api/stars/${STAR_ADDRESS}/agent/8453/7`,
+      body: JSON.stringify({ label: star.label }),
+    },
+    { method: 'DELETE', path: `/api/stars/${STAR_ADDRESS}/agent/8453/7`, body: undefined },
+  ]);
+});
+
+test('star calls surface failures', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(null, { status: 503 }))
+  );
+
+  await expect(fetchStars(STAR_ADDRESS)).rejects.toThrow('Request failed: 503');
+  await expect(saveStar(STAR_ADDRESS, star)).rejects.toThrow('Request failed: 503');
+  await expect(deleteStar(STAR_ADDRESS, star)).rejects.toThrow('Request failed: 503');
+});
+
+const CHAIN_ID = 8453;
+
+test('fetchNetworkHealth converts ids and addresses from the wire shape', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (request: Request) => {
+      expect(new URL(request.url).pathname).toBe(`/api/networks/${CHAIN_ID}/health`);
+
+      return Response.json({
+        chainId: CHAIN_ID,
+        rows: 2,
+        agents: 1,
+        reviewers: 2,
+        average: 80,
+        rawAverage: 4,
+        perfectShare: 1,
+        revoked: 0,
+        from: 1_764_000_000,
+        to: 1_765_000_000,
+        ratingValues: [80],
+        topAgents: [{ tokenId: '42', agentName: 'Atlas', rows: 2, reviewers: 2, average: 80 }],
+        suspects: [
+          {
+            client: '0x2222222222222222222222222222222222222222',
+            rows: 2,
+            agents: 1,
+            average: 80,
+            labels: ['single-agent'],
+            suspicion: 1,
+          },
+        ],
+        lookalikes: [
+          {
+            agents: [{ tokenId: '42', agentName: 'Atlas' }],
+            reviewers: ['0x2222222222222222222222222222222222222222'],
+            similarity: 1,
+          },
+        ],
+        volume: [{ day: 1_763_942_400, clean: 2, revoked: 0 }],
+      });
+    })
+  );
+
+  const health = await fetchNetworkHealth(CHAIN_ID);
+
+  expect(health.topAgents[0]?.tokenId).toBe(42n);
+  expect(health.suspects[0]?.client).toBe('0x2222222222222222222222222222222222222222');
+  expect(health.lookalikes[0]?.agents[0]?.tokenId).toBe(42n);
+  expect(health.volume).toEqual([{ day: 1_763_942_400, clean: 2, revoked: 0 }]);
+});
+
+test('fetchNetworkHealth surfaces a failed response', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(null, { status: 503 }))
+  );
+
+  await expect(fetchNetworkHealth(CHAIN_ID)).rejects.toThrow('Request failed: 503');
 });

@@ -35,6 +35,7 @@ export function OwnerStatus({ owner, chain, address }: Props) {
           chain={chain}
           scores={owner.scores}
           page={owner.page}
+          pageSize={owner.pageSize}
           hasMore={owner.data.hasMore}
           total={owner.data.total}
           sort={owner.sort}

@@ -1,9 +1,11 @@
-import { Link } from '@tanstack/react-router';
 import { ScanEye } from 'lucide-react';
 import type { ChainInfo } from '../../../shared/lib/explorer';
-import { formatPercent, shortAddress } from '../../../shared/lib/explorer';
+import { useTablePage } from '../../../shared/lib/explorer';
 import type { LookalikeGroup } from '../../../shared/lib/explorer';
-import { AddressIdenticon, EmptyState } from '../../../shared/ui';
+import { EmptyState, PAGE_SIZE_OPTIONS, Pagination } from '../../../shared/ui';
+import { LookalikeGroupCard } from './LookalikeGroupCard';
+
+const PAGE_SIZE = 25;
 
 export function NetworkLookalikes({
   groups,
@@ -12,6 +14,8 @@ export function NetworkLookalikes({
   groups: LookalikeGroup[];
   chain: ChainInfo;
 }) {
+  const paged = useTablePage(groups, PAGE_SIZE);
+
   return (
     <>
       <p className="muted note">
@@ -23,47 +27,27 @@ export function NetworkLookalikes({
         <EmptyState
           icon={ScanEye}
           title="No lookalike groups"
-          hint="No two agents in this window share enough reviewers to form a cluster."
+          hint="No two agents on this chain share enough reviewers to form a cluster."
         />
       ) : null}
       <ul className="groups">
-        {groups.slice(0, 30).map((group) => (
-          <li
+        {paged.rows.map((group) => (
+          <LookalikeGroupCard
             key={group.agents.map((agent) => agent.tokenId.toString()).join('-')}
-            className="panel"
-          >
-            <b>{group.agents.length} agents</b> · {group.reviewers.length} shared reviewers ·
-            overlap {formatPercent(group.similarity)}
-            <div>
-              {group.agents.map((agent) => (
-                <Link
-                  key={agent.tokenId.toString()}
-                  to="/agents/$slug/$id"
-                  params={{ slug: chain.slug, id: agent.tokenId.toString() }}
-                  className="chip"
-                >
-                  {agent.agentName ?? `#${agent.tokenId.toString()}`}
-                </Link>
-              ))}
-            </div>
-            <small className="muted">
-              Reviewers:{' '}
-              {group.reviewers.slice(0, 8).map((reviewer) => (
-                <Link
-                  key={reviewer}
-                  to="/reviewers/$slug/$address"
-                  params={{ slug: chain.slug, address: reviewer }}
-                  className="address-mark mono"
-                >
-                  <AddressIdenticon address={reviewer} />
-                  {shortAddress(reviewer)}
-                </Link>
-              ))}
-              {group.reviewers.length > 8 ? ` +${group.reviewers.length - 8}` : ''}
-            </small>
-          </li>
+            group={group}
+            chain={chain}
+          />
         ))}
       </ul>
+      <Pagination
+        page={paged.page}
+        pageSize={paged.pageSize}
+        total={paged.total}
+        hasMore={paged.hasMore}
+        onPage={paged.goPage}
+        pageSizeOptions={PAGE_SIZE_OPTIONS}
+        onPageSize={paged.setPageSize}
+      />
     </>
   );
 }

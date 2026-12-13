@@ -60,7 +60,7 @@ export { LABEL_DOCS } from './data/reviewerLabelDocs';
 
 export { MIN_NONCE } from './data/txChecks';
 
-export { dailyColumns, valueHistogram } from './data/chartData';
+export { dailyColumns, valueHistogram, volumeColumns } from './data/chartData';
 
 export type { FeedWindow } from './data/feed';
 
@@ -82,7 +82,7 @@ export {
 
 export { toggleStar, starKey, type Star, type StarKind } from './stars';
 
-export { useIsStarred, useStarCount, useStarred } from './stars/useStars';
+export { useIsStarred, useStarCount, useStarred, useStarsSync } from './stars/useStars';
 
 export {
   canConnectWallet,
@@ -105,17 +105,23 @@ export type { ChainFailure } from './hooks/useChainLoad';
 
 export { feedWindowOf, useFeedRows } from './hooks/useFeedRows';
 
+export { useFeedbacks } from './hooks/useFeedbacks';
+
 export { useReviewers } from './hooks/useReviewers';
 
 export { useNetworksStatus } from './hooks/useNetworksStatus';
 
 export { useRegistrationFile } from './hooks/useRegistrationFile';
 
-export { isChainIndexedFresh } from './data/freshness';
+export { isChainIndexedFresh, scopeIndexState } from './data/freshness';
+
+export { useTablePage } from './hooks/useTablePage';
 
 export { usePinnedAgents } from './hooks/usePinnedAgents';
 
 export { useScope } from './hooks/useScope';
+
+export type { Scope } from './hooks/useScope';
 
 export { useSort } from './hooks/useSort';
 
@@ -135,10 +141,12 @@ export {
 
 export {
   computeNetworkStats,
+  volumeBuckets,
   type AgentActivity,
   type LookalikeGroup,
   type NetworkStats,
   type SuspectReviewer,
+  type VolumeBucket,
 } from './data/networkStats';
 
 export type { ListOptions } from './data/types';

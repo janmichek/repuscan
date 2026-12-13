@@ -365,7 +365,7 @@ export const METRIC_GROUPS = [
         summary:
           'The worst level among the signals on the Overview tab: high, warn, info or clean.',
         rule: 'Signals include self-reviews, one wallet holding half or more of the reviews, a single reviewer swinging the rating average, a mostly-unscored record, surges, revocations, a recent rating decline, off-scale values, rating outliers, unlisted endpoints and undated rows.',
-        where: 'Risk tile; Overview “What stands out”.',
+        where: 'Risk tile; Overview “Summary” section.',
       },
       {
         id: 'coverage',
@@ -421,7 +421,7 @@ export const METRIC_GROUPS = [
     id: 'network',
     title: 'Network health',
     intro:
-      'The network page works on one window of a chain’s feedback feed. It finds the habits that are invisible on a single agent’s page.',
+      'The network page works on the whole feedback history of a chain. It finds the habits that are invisible on a single agent’s page.',
     metrics: [
       {
         id: 'network-average',

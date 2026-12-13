@@ -1,3 +1,4 @@
+import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -22,6 +23,7 @@ function askedTab(tabs: Tab[]): string {
 export function TabBar({ tabs, label }: Props) {
   const [current, setCurrent] = useState(() => askedTab(tabs));
   const stripRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     function sync() {
@@ -49,11 +51,12 @@ export function TabBar({ tabs, label }: Props) {
   function select(id: string) {
     if (!tabs.some((tab) => tab.id === id)) return;
     setCurrent(id);
-    const url = new URL(window.location.href);
-
-    if (id === tabs[0]?.id) url.searchParams.delete('tab');
-    else url.searchParams.set('tab', id);
-    window.history.replaceState(null, '', url);
+    void navigate({
+      to: '.',
+      search: (prev) => ({ ...prev, tab: id === tabs[0]?.id ? undefined : id }),
+      replace: true,
+      resetScroll: false,
+    });
   }
 
   return (

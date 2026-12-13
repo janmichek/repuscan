@@ -5,7 +5,7 @@ import {
   networkSchema,
   networkStatsSchema,
   type Network,
-  type NetworkStats,
+  type NetworkTotals,
 } from '../../shared/schemas';
 import type { Sql } from './client';
 import { bigintFromDb } from './rowSchemas';
@@ -32,7 +32,7 @@ const CURSOR_ROW = z.array(z.object({ last_indexed_block: bigintFromDb, synced_a
 
 export type NetworkStore = {
   listNetworks(): Promise<Network[]>;
-  getNetworkStats(chainId: number): Promise<NetworkStats | null>;
+  getNetworkStats(chainId: number): Promise<NetworkTotals | null>;
 };
 
 type CursorRow = z.infer<typeof CURSOR>;
@@ -95,7 +95,7 @@ export function createNetworkStore(db: Sql): NetworkStore {
       return CHAIN_CATALOG.map((chain) => toNetwork(chain, cursors.get(chain.chainId)));
     },
 
-    async getNetworkStats(chainId: number): Promise<NetworkStats | null> {
+    async getNetworkStats(chainId: number): Promise<NetworkTotals | null> {
       if (!CHAIN_CATALOG.some((chain) => chain.chainId === chainId)) return null;
 
       const [statsRows, cursorRows] = await Promise.all([

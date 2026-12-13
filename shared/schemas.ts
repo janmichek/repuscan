@@ -19,13 +19,23 @@ export {
   type ReviewerQueryParams,
 } from './reviewerSchemas';
 
+export {
+  feedbackPageSchema,
+  feedbackQueryFields,
+  feedbackQuerySchema,
+  type FeedbackEventRow,
+  type FeedbackPagePayload,
+  type FeedbackQueryParams,
+} from './feedbackSchemas';
+
+export { networkHealthSchema, type NetworkHealthPayload } from './networkHealthSchemas';
+
 // wires what the API sends and frontend can trust.
 // types are derived from the schemas, so they can't drift.
 // `bun run api:generate` turns these into shared/openapi.json and the typed client.
 const avatarColorSchema = z.enum(['gray', 'orange', 'iris', 'blue', 'teal']);
 const confidenceSchema = z.enum(['low', 'medium', 'high']);
 const addressSchema = z.string().regex(/^0x[0-9a-fA-F]{40}$/);
-const hexSchema = z.string().regex(/^0x[0-9a-fA-F]*$/);
 const tokenIdSchema = z.string().regex(/^\d+$/);
 
 const agentSchema = z.object({
@@ -81,35 +91,6 @@ export const agentQueryFields = {
 };
 
 export const agentsQuerySchema = z.object(agentQueryFields);
-
-/** One feedback row of the cross-agent feed. */
-const feedbackEventSchema = z.object({
-  chainId: z.number().int(),
-  tokenId: tokenIdSchema,
-  client: addressSchema,
-  index: z.number().int().min(0),
-  value: z.number(),
-  tag1: z.string().optional(),
-  tag2: z.string().optional(),
-  endpoint: z.string().optional(),
-  feedbackURI: z.string().optional(),
-  revoked: z.boolean(),
-  createdAt: z.number().int(),
-  txHash: hexSchema.optional(),
-  agentName: z.string().optional(),
-  agentOwner: addressSchema.optional(),
-  agentWallet: addressSchema.optional(),
-});
-
-export const feedbackPageSchema = z.object({
-  items: z.array(feedbackEventSchema),
-  hasMore: z.boolean(),
-});
-
-/** One entry per `/api/feedbacks` query parameter. */
-export const feedbackQueryFields = pageQueryFields(250);
-
-export const feedbackQuerySchema = z.object(feedbackQueryFields);
 
 const ownerEntrySchema = z.object({
   owner: addressSchema,
@@ -171,6 +152,34 @@ export const networkStatsSchema = z.object({
   syncedAt: z.number().int().nullable(),
 });
 
+/** Favorites saved against the wallet address that starred them. */
+const starKindSchema = z.enum(['agent', 'owner', 'reviewer']);
+
+const starIdSchema = z.string().trim().min(1).max(120);
+
+export const starSchema = z.object({
+  kind: starKindSchema,
+  chainId: z.number().int().positive(),
+  id: starIdSchema,
+  label: z.string().max(500),
+  image: z.string().max(2000).optional(),
+});
+
+export const starListSchema = z.object({ items: z.array(starSchema) });
+
+/** Body of a star write; the kind, chain and id come from the path. */
+export const starWriteSchema = z.object({
+  label: z.string().max(500),
+  image: z.string().max(2000).optional(),
+});
+
+export const starPathSchema = z.object({
+  address: z.string().regex(/^0x[0-9a-fA-F]{40}$/),
+  kind: starKindSchema,
+  chainId: z.coerce.number().int().positive(),
+  id: starIdSchema,
+});
+
 const probeErrorSchema = z.enum([
   'bad-url',
   'url-too-long',
@@ -202,12 +211,6 @@ export type AgentPage = z.infer<typeof agentPageSchema>;
 
 export type AgentsQuery = z.infer<typeof agentsQuerySchema>;
 
-export type FeedbackEventRow = z.infer<typeof feedbackEventSchema>;
-
-export type FeedbackPagePayload = z.infer<typeof feedbackPageSchema>;
-
-export type FeedbackQueryParams = z.infer<typeof feedbackQuerySchema>;
-
 export type OwnerEntryRow = z.infer<typeof ownerEntrySchema>;
 
 export type OwnerDirectory = z.infer<typeof ownerDirectorySchema>;
@@ -218,6 +221,10 @@ export type OwnerDirectoryQuery = z.infer<typeof ownerDirectoryQuerySchema>;
 
 export type Network = z.infer<typeof networkSchema>;
 
-export type NetworkStats = z.infer<typeof networkStatsSchema>;
+export type NetworkTotals = z.infer<typeof networkStatsSchema>;
 
 export type ProbeResult = z.infer<typeof probeResultSchema>;
+
+export type StarRow = z.infer<typeof starSchema>;
+
+export type StarList = z.infer<typeof starListSchema>;
