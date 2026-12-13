@@ -35,6 +35,17 @@ function feedbackQuery(
   return params;
 }
 
+/** Stable cache identity for a live filter; `{}` and `{client}` must differ. */
+function queryIdentity(query: Omit<FeedbackQuery, 'cursor'>): string {
+  return Object.entries(query)
+    .filter(([, value]) => value !== undefined)
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(
+      ([key, value]) => `${key}=${typeof value === 'string' ? value.toLowerCase() : String(value)}`
+    )
+    .join('&');
+}
+
 /** A page-sized live window in the shared feed-window shape. */
 export function feedWindowOf(window: {
   rows: FeedbackEvent[];
@@ -91,6 +102,7 @@ export function useFeedRows(
   const indexServed = indexed.data?.pages[0] != null;
   const liveEnabled =
     enabled && status.isFetched && (useIndex ? !indexed.isFetching && !indexServed : true);
+  const filterKey = useMemo(() => queryIdentity(query), [query]);
   const chainLoad = useChainLoad<FeedWindow>(
     scope,
     async (chain, previous) => {
@@ -107,7 +119,8 @@ export function useFeedRows(
       return loadFeedWindow(source, query, options);
     },
     liveEnabled,
-    'feed'
+    'feed',
+    filterKey
   );
 
   const rows = useMemo<FeedbackEvent[]>(
@@ -125,7 +138,6 @@ export function useFeedRows(
 
   const known = scope.all ? undefined : scope.chains[0];
   const since = known ? chainLoad.values[known.chainId]?.since : undefined;
-
   if (indexServed) {
     return {
       ...chainLoad,
