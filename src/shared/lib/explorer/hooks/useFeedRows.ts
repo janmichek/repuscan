@@ -78,8 +78,12 @@ export function useFeedRows(
     queryFn: async ({ pageParam }) => {
       try {
         return await fetchFeedbacks(feedbackQuery(scope, indexQuery, pageParam));
-      } catch {
-        return null;
+      } catch (error) {
+        // A failed first page falls back to the live source. A later page must
+        // stay an error so paging is not mistaken for the end of the index.
+        if (pageParam === 0) return null;
+
+        throw error;
       }
     },
     getNextPageParam: (lastPage, allPages) => (lastPage?.hasMore ? allPages.length : undefined),
@@ -137,8 +141,13 @@ export function useFeedRows(
       failed: [],
       indexed: true,
       load: async (extend = false) => {
-        if (extend && indexed.hasNextPage) await indexed.fetchNextPage();
-        else await indexed.refetch();
+        try {
+          if (extend && indexed.hasNextPage) await indexed.fetchNextPage();
+          else await indexed.refetch();
+        } catch {
+          // The query keeps the failed page out of the data, so hasNextPage
+          // stays true and the same control retries.
+        }
       },
     };
   }
