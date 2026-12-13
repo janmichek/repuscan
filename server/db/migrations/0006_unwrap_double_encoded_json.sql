@@ -2,17 +2,24 @@
 -- columns instead of the array or object itself. Unwrap those values so detail
 -- reads get real services and raw registration payloads.
 --
--- A legacy row can hold text that is not JSON at all (for example 'not json').
--- Casting it directly aborts the whole migration, and migrations run on deploy.
--- agentRows.ts already tolerates unparseable metadata, so skip a row we cannot
--- parse and leave it for the next write instead of failing the deploy.
+-- A legacy row can hold text that is not JSON at all (for example 'not json'),
+-- or pathological text such as 200k nested brackets that trips the parser's
+-- stack limit. Casting it directly aborts the whole migration, and migrations
+-- run on deploy. agentRows.ts already tolerates unparseable metadata, so skip a
+-- row we cannot parse and leave it for the next write instead of failing the
+-- deploy.
 
--- The cast only runs inside the helper, which turns a bad payload into NULL.
+-- The body is exactly one cast, so catching OTHERS cannot hide unrelated work:
+-- the only thing it can absorb is that cast failing, which is the case this
+-- helper exists for. It must be this broad because the failures are not all
+-- data_exception: deeply nested text raises 54001 stack depth limit exceeded,
+-- which would still abort the deploy. The callers below treat NULL as "not
+-- parseable" and leave the row alone.
 CREATE FUNCTION pg_temp.repuscan_jsonb_or_null(value jsonb) RETURNS jsonb
 LANGUAGE plpgsql AS $$
 BEGIN
   RETURN (value #>> '{}')::jsonb;
-EXCEPTION WHEN data_exception THEN
+EXCEPTION WHEN OTHERS THEN
   RETURN NULL;
 END;
 $$;

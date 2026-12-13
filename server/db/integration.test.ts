@@ -153,24 +153,48 @@ integration('PostgreSQL integration', () => {
 
     const BAD = 900001;
     const GOOD = 900002;
+    const MARKER = 'repuscan-0006-test';
     const services = [{ name: 'search', endpoint: 'https://example.test' }];
 
+    const seeds = [
+      { tokenId: BAD, services: 'not json', metadata: 'still not json' },
+      {
+        tokenId: GOOD,
+        services: JSON.stringify(services),
+        metadata: JSON.stringify({ name: 'Example' }),
+      },
+    ];
+
     try {
-      await db.query(
-        `INSERT INTO agents (chain_id, token_id, registered_block, services_json, raw_metadata)
-         VALUES (8453, $1, 1, to_jsonb($2::text), to_jsonb($3::text)),
-                (8453, $4, 1, to_jsonb($5::text), to_jsonb($6::text))
-         ON CONFLICT (chain_id, token_id)
-         DO UPDATE SET services_json = EXCLUDED.services_json, raw_metadata = EXCLUDED.raw_metadata`,
-        [
-          BAD,
-          'not json',
-          'still not json',
-          GOOD,
-          JSON.stringify(services),
-          JSON.stringify({ name: 'Example' }),
-        ]
-      );
+      let inserted = 0;
+
+      for (const seed of seeds) {
+        const rows = await db.query(
+          `INSERT INTO agents (chain_id, token_id, registered_block, name, services_json, raw_metadata)
+           VALUES (8453, $1, 1, $2, to_jsonb($3::text), to_jsonb($4::text))
+           ON CONFLICT (chain_id, token_id) DO NOTHING
+           RETURNING token_id`,
+          [seed.tokenId, MARKER, seed.services, seed.metadata]
+        );
+
+        inserted += rows.length;
+      }
+
+      // A developer database may already own these ids. Fail instead of
+      // trusting a row this test did not create; the marker keeps cleanup from
+      // touching the pre-existing row.
+      expect(inserted).toBe(seeds.length);
+
+      // The unguarded cast 0006 used to run must still fail on the bad row, so
+      // losing the guard fails here instead of aborting a deploy.
+      await expect(
+        db.query(
+          `SELECT (services_json #>> '{}')::jsonb
+           FROM agents
+           WHERE chain_id = 8453 AND token_id = $1 AND name = $2`,
+          [BAD, MARKER]
+        )
+      ).rejects.toThrow('invalid input syntax for type json');
 
       await expect(db.query(migration.sql)).resolves.toBeDefined();
 
@@ -185,9 +209,9 @@ integration('PostgreSQL integration', () => {
                 services_json -> 0 ->> 'endpoint' AS services_endpoint,
                 raw_metadata ->> 'name' AS metadata_name
          FROM agents
-         WHERE chain_id = 8453 AND token_id IN ($1, $2)
+         WHERE chain_id = 8453 AND token_id IN ($1, $2) AND name = $3
          ORDER BY token_id`,
-        [BAD, GOOD]
+        [BAD, GOOD, MARKER]
       );
 
       expect(rows).toEqual([
@@ -211,10 +235,14 @@ integration('PostgreSQL integration', () => {
         },
       ]);
     } finally {
-      await db.query('DELETE FROM agents WHERE chain_id = 8453 AND token_id IN ($1, $2)', [
-        BAD,
-        GOOD,
-      ]);
+      // Best effort: cleanup must never replace the failure being reported.
+      await db
+        .query('DELETE FROM agents WHERE chain_id = 8453 AND token_id IN ($1, $2) AND name = $3', [
+          BAD,
+          GOOD,
+          MARKER,
+        ])
+        .catch(() => undefined);
     }
   });
 });
