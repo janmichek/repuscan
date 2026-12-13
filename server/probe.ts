@@ -14,6 +14,9 @@ const CACHE_TTL_MS = 5 * 60_000;
 /** Bounded so an attacker cannot mint one entry per unique URL. */
 const MAX_CACHE_ENTRIES = 500;
 
+/** No request without this much budget; lookup timers clamp to whole milliseconds. */
+const MIN_BUDGET_MS = 1;
+
 const cache = createTtlCache<ProbeResult>(CACHE_TTL_MS, MAX_CACHE_ENTRIES, Date.now);
 
 function failure(error: ProbeResult['error'], finalUrl: string, checkedAt: number): ProbeResult {
@@ -96,7 +99,7 @@ async function probeHop(
   deadline: number,
   resolve: HostResolver
 ): Promise<ProbeStep> {
-  const remaining = deadline - Date.now();
+  const remaining = deadline - performance.now();
 
   if (remaining <= 0)
     return { done: true, result: failure('unreachable', current.href, checkedAt) };
@@ -104,18 +107,23 @@ async function probeHop(
   // Resolve every hop, not just the first: a redirect must not reach an
   // internal address, and a public name may point into the private range.
   // The DNS budget comes out of the same deadline.
-  if (
-    await blockedResolvedUrl(
-      current,
-      resolve,
-      ['http:', 'https:'],
-      Math.min(DNS_TIMEOUT_MS, remaining)
-    )
-  ) {
-    return { done: true, result: failure('blocked-url', current.href, checkedAt) };
-  }
+  const blocked = await blockedResolvedUrl(
+    current,
+    resolve,
+    ['http:', 'https:'],
+    Math.min(DNS_TIMEOUT_MS, remaining)
+  );
 
-  const step = await readHop(current, checkedAt, Math.max(1, deadline - Date.now()));
+  // A lookup that hit the deadline is a spent budget, not a blocked URL, and
+  // DNS may have used the rest of it: never open a request without a budget.
+  const left = deadline - performance.now();
+
+  if (left < MIN_BUDGET_MS)
+    return { done: true, result: failure('unreachable', current.href, checkedAt) };
+
+  if (blocked) return { done: true, result: failure('blocked-url', current.href, checkedAt) };
+
+  const step = await readHop(current, checkedAt, left);
 
   if ('result' in step) return { done: true, result: step.result };
 
@@ -135,7 +143,8 @@ export async function probeUrl(
   deadlineMs: number = PROBE_DEADLINE_MS
 ): Promise<ProbeResult> {
   const checkedAt = Date.now();
-  const deadline = Date.now() + deadlineMs;
+  // A monotonic clock: a system time step must not stretch the budget.
+  const deadline = performance.now() + deadlineMs;
   let current: URL;
 
   try {
