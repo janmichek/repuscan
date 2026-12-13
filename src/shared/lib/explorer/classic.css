@@ -9149,10 +9149,8 @@ tbody tr:hover .addr-identicon {
    Boxes lose their frames, shadows and gradients; state stays in colour.
    ========================================================================== */
 
-/* One flat ground. */
-body {
-  background: var(--surface-0);
-}
+/* The ground keeps the deep-field wash: its right-side fall is what tints
+   the translucent page container, so the panel merges on the right. ------ */
 
 /* Chrome: a plane, not a bar with a rule under it. */
 .topbar {
