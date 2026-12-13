@@ -6,8 +6,9 @@ const PREFLIGHT_MAX_AGE = '86400';
 
 /**
  * The read API is public, so an agent running inside a browser tab should be
- * able to call it from any origin. Writes (stars) need a Privy bearer token and
- * are deliberately left out of the allowed methods.
+ * able to call it from any origin. Star writes are deliberately left out of the
+ * allowed methods: the address in the path is the only proof of ownership, and
+ * stars never feed rep-1.0 (see ADR 0007).
  */
 export function allowReadCors(app: Hono): void {
   app.use('/api/*', async (c, next) => {

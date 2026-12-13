@@ -49,8 +49,9 @@ Feedback rows. Query: \`env\`, \`chain\`, \`page\`, \`pageSize\`, \`sort\`
 
 ### GET /api/owners and /api/owners/directory
 
-Owner totals, then the paged owner directory. Query: \`env\`, \`chain\`, \`window\`,
-\`page\`, \`pageSize\`.
+Owner totals, then the paged owner directory. Both accept \`env\` and \`chain\`;
+\`/api/owners\` also accepts \`window\`, and only \`/api/owners/directory\` accepts
+\`page\` and \`pageSize\`.
 
 ### GET /api/reviewers
 
@@ -66,15 +67,19 @@ The published formula: scales, weights, exclusions and the content hash.
 
 ### GET /api/stars/{address}
 
-The star list for one wallet. Writing stars uses PUT or DELETE with a Privy bearer
-token; it is a wallet feature and not part of the read API.`;
+The star list for one wallet. Writing stars uses PUT or DELETE with no token:
+the address in the path is the only proof of ownership, a deliberate choice
+while stars never feed rep-1.0 (ADR 0007). The write routes are excluded from
+CORS.`;
 
 const OPERATIONS = `## Pagination, caching and errors
 
-- Paging is offset-based: \`page\` is zero-indexed and \`pageSize\` is capped at 100.
-  Rows are ordered by the requested \`sort\`, so paging is stable within one page size.
-- List responses carry \`cache-control: public, max-age=30\` with a longer CDN TTL;
-  the roster is a snapshot, not a live feed.
+- Paging is offset-based: \`page\` is zero-indexed and \`pageSize\` is capped at 100,
+  or 250 for \`/api/feedbacks\`. Rows are ordered by the requested \`sort\`, so paging
+  is stable within one page size.
+- List responses carry \`cache-control: public, s-maxage=60, max-age=10, stale-while-revalidate=300\`;
+  the agent roster and agent detail use 120 seconds at the CDN and 30 in the browser,
+  and the reputation spec is cached for a day at the CDN.
 - 400 — \`{ "error": "Invalid agent query" }\` when a parameter fails validation.
 - 404 — \`{ "error": "Agent not indexed" }\` for an unknown agent.
 - 503 — the index is unavailable (the deployment has no database or is mid-migration).
