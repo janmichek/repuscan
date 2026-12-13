@@ -1,3 +1,11 @@
+@font-face {
+  font-family: 'Outfit';
+  src: url('/fonts/outfit-600.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
 :root {
   --bg: #0b0e13;
   --panel: #131821;
@@ -4645,7 +4653,9 @@ main {
   align-items: baseline;
   gap: 0;
   color: transparent;
-  font-weight: 700;
+  font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   background: linear-gradient(
     100deg,
     #fff 0%,
