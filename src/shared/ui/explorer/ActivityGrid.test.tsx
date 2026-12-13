@@ -1,10 +1,17 @@
-import { describe, expect, test } from 'vitest';
+import { act, cleanup, render } from '@testing-library/react';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { monthLabelsOf } from './activityMath';
 import type { ActivityCell } from './activityMath';
+import { ActivityGrid } from './ActivityGrid';
 
 function cell(date: string, count = 0): ActivityCell {
   return { day: 0, date, count, level: 0 };
 }
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 describe('monthLabelsOf', () => {
   test('labels the week containing the first of the month', () => {
@@ -32,5 +39,49 @@ describe('monthLabelsOf', () => {
 
     expect(labels.length).toBeGreaterThan(1);
     expect(labels.at(-1)?.text).toBe('Dec');
+  });
+});
+
+describe('ActivityGrid future rows', () => {
+  const now = Date.UTC(2026, 5, 15, 12) / 1000;
+
+  test('excludes future feedback from the totals, year and active days', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(now * 1000);
+
+    const past = Date.UTC(2026, 5, 10) / 1000;
+    const future = Date.UTC(2027, 0, 1) / 1000;
+    const { container } = render(<ActivityGrid times={[past, future]} />);
+
+    expect(container.querySelector('.summary')?.textContent).toBe(
+      '1 feedback in 2026 · 1 active day'
+    );
+    expect(container.querySelector('.year')?.textContent).toBe('2026');
+    expect(container.querySelector('[aria-label^="2027"]')).toBeNull();
+
+    const facts = [...container.querySelectorAll('.activity-facts > div')].map(
+      (item) => item.textContent
+    );
+
+    expect(facts).toContain('Last feedback2026-06-10');
+  });
+
+  test('picks up feedback when the 60s clock tick reaches it', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(now * 1000);
+
+    const future = now + 30;
+    const { container } = render(<ActivityGrid times={[future]} />);
+
+    expect(container.textContent).toContain('No dated feedback in this window.');
+
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+
+    expect(container.querySelector('.summary')?.textContent).toBe(
+      '1 feedback in 2026 · 1 active day'
+    );
+    expect(container.textContent).toContain('2026-06-15');
   });
 });

@@ -71,16 +71,19 @@ function useYearScroll(year: number | undefined) {
 }
 
 export function ActivityGrid({ times, label }: { times: number[]; label?: string }) {
+  const now = useNow();
+  const past = useMemo(() => times.filter((time) => time <= now), [times, now]);
+
   const perDay = useMemo(() => {
     const map = new Map<number, number>();
 
-    for (const time of times) {
+    for (const time of past) {
       const day = Math.floor(time / DAY);
       map.set(day, (map.get(day) ?? 0) + 1);
     }
 
     return map;
-  }, [times]);
+  }, [past]);
 
   const years = useMemo(() => {
     const days = [...perDay.keys()];
@@ -102,7 +105,6 @@ export function ActivityGrid({ times, label }: { times: number[]; label?: string
   }, [perDay]);
 
   const [page, setPage] = useState(() => Math.max(0, years.length - 1));
-  const now = useNow();
   const current = Math.min(page, Math.max(0, years.length - 1));
   const year = years[current];
   const weeks = useMemo(() => (year === undefined ? [] : yearWeeks(year, perDay)), [year, perDay]);
@@ -123,12 +125,12 @@ export function ActivityGrid({ times, label }: { times: number[]; label?: string
 
   const activeDays = weeks.flat().filter((cell) => cell && cell.count > 0).length;
 
-  const lastAt = times.reduce<number | undefined>(
-    (latest, time) => (time <= now && (latest === undefined || time > latest) ? time : latest),
+  const lastAt = past.reduce<number | undefined>(
+    (latest, time) => (latest === undefined || time > latest ? time : latest),
     undefined
   );
 
-  const recent30 = times.filter((time) => time <= now && time >= now - 30 * DAY).length;
+  const recent30 = past.filter((time) => time >= now - 30 * DAY).length;
 
   return (
     <section className="panel activity">
