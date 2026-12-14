@@ -82,7 +82,7 @@
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
     "steiger": "^0.10.0",
-    "storybook": "^10.6.9",
+    "storybook": "^11.0.4",
     "tsrs": "7.1.0-beta.tsrs5",
     "typescript": "7.0.2",
     "typescript5": "npm:typescript@5.9.3",
