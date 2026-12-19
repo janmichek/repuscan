@@ -15,6 +15,30 @@ test('reports the placeholder as no selection', () => {
   expect(onChange).toHaveBeenCalledExactlyOnceWith(undefined);
 });
 
+test('reports the picked value', () => {
+  const onChange = vi.fn();
+  renderWithProviders(
+    <ClearableSelect label="Make" placeholder="Select make" value={undefined} onChange={onChange}>
+      <option value="TOY">Toyota</option>
+    </ClearableSelect>
+  );
+
+  fireEvent.change(screen.getByRole('combobox', { name: 'Make' }), { target: { value: 'TOY' } });
+  expect(onChange).toHaveBeenCalledExactlyOnceWith('TOY');
+});
+
+test('clears the selection', () => {
+  const onChange = vi.fn();
+  renderWithProviders(
+    <ClearableSelect label="Make" placeholder="Select make" value="TOY" onChange={onChange}>
+      <option value="TOY">Toyota</option>
+    </ClearableSelect>
+  );
+
+  fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+  expect(onChange).toHaveBeenCalledExactlyOnceWith(undefined);
+});
+
 test('leaves out the clear action until a value is picked', () => {
   renderWithProviders(
     <ClearableSelect label="Make" placeholder="Select make" value={undefined} onChange={vi.fn()}>
