@@ -15,7 +15,9 @@ export function FeedbackDetailPage() {
     query: detail.agentQuery,
     chain: detail.chain,
     agent: detail.agent,
+    row: detail.row,
     id,
+    index,
   });
 
   if (fallback !== undefined) return fallback;
