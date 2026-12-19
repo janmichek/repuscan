@@ -45,6 +45,9 @@ test('pages the full owner directory through the URL', async ({ page }) => {
 
   await page.goto('/owners/ethereum');
 
+  await expect(page.locator('.page-header-sub')).toHaveText(
+    'Owners of indexed agents, one row per address.'
+  );
   await expect(page.locator('.page-fact').filter({ hasText: 'owners' })).toContainText('60');
   await expect(page.locator('.page-fact').filter({ hasText: 'agents indexed' })).toContainText(
     '900'

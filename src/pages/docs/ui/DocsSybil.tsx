@@ -9,7 +9,7 @@ const SIGNALS = [
   },
   {
     title: 'Wallet links.',
-    body: 'Reviewers first funded by the same address are grouped on the Reviewers tab, and agents rated by nearly the same set of wallets (80% overlap) are flagged on Network health.',
+    body: 'Reviewers first funded by the same address are grouped on the Reviewers tab, and agents rated by nearly the same set of wallets (80% overlap) are flagged on the Network page.',
   },
   {
     title: 'Registration clusters.',

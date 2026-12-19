@@ -1,6 +1,6 @@
-import type { FeedbackEvent } from '../../../shared/lib/explorer';
-import { chainById, formatDate } from '../../../shared/lib/explorer';
-import type { TableColumn } from '../../../shared/ui';
+import type { ChainFailure, FeedbackEvent } from '../../../shared/lib/explorer';
+import { chainById, formatDate, formatDuration } from '../../../shared/lib/explorer';
+import type { PageFact, TableColumn } from '../../../shared/ui';
 
 type FeedbackFacts = {
   items: FeedbackEvent[];
@@ -67,6 +67,61 @@ export function feedbackFacts({
     { value: agentCount.toLocaleString(), label: labels.agents },
     { value: reviewerCount.toLocaleString(), label: reviewerLabel(reviewerCount, sampled) },
   ];
+}
+
+type StatusInput = {
+  failed: ChainFailure[];
+  loaded: boolean;
+  sampled: boolean;
+  stale: boolean;
+  staleSeconds: number;
+};
+
+/** Warning pills for the header, before the count facts. */
+export function feedbackStatusFacts({
+  failed,
+  loaded,
+  sampled,
+  stale,
+  staleSeconds,
+}: StatusInput): PageFact[] {
+  if (!loaded) return [];
+
+  const facts: PageFact[] = [];
+
+  if (stale) {
+    const age = formatDuration(staleSeconds);
+
+    facts.push({
+      value: 'Index stale',
+      label: `${age} ago`,
+      tone: 'warn',
+      hint: `The index last synced ${age} ago; the newest feedback may lag the chains.`,
+    });
+  }
+
+  if (sampled) {
+    facts.push({
+      value: 'Live sample',
+      label: 'index unavailable',
+      tone: 'warn',
+      hint: 'The index is unavailable; this is a live sample of the newest feedback, not the full record.',
+    });
+  }
+
+  if (failed.length > 0) {
+    const names = failed.map((failure) => failure.chain.name).join(', ');
+    const networks = failed.length === 1 ? 'network' : 'networks';
+
+    facts.push({
+      value: 'Partial feed',
+      label: `${failed.length} ${networks} left out`,
+      tone: 'warn',
+      hint: `Could not load feedback on ${names}; those networks are left out.`,
+    });
+  }
+
+  return facts;
 }
 
 export function feedbackNote(since: number | undefined, partial = false): string | undefined {

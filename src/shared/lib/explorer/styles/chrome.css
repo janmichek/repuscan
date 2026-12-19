@@ -24,53 +24,60 @@
   }
 }
 
-/* Every subpage sits on the same container as Docs. ----------------------- */
+/* Every subpage sits on the shared content width. ------------------------ */
 
 .page {
   position: relative;
   isolation: isolate;
-  max-width: 1200px;
-  min-height: calc(100dvh - 150px);
+  max-width: 1180px;
   margin-inline: auto;
-  padding: 0 30px 96px;
+  padding: 0 28px 88px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface-0) 60%, transparent);
 }
 
-/* The Docs hero glow, repeated at the top of every subpage. -------------- */
-.page::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  top: -24px;
-  left: 50%;
-  width: 100vw;
-  height: 520px;
-  transform: translateX(-50%);
-  background:
-    radial-gradient(
-      760px 300px at 18% 0%,
-      color-mix(in srgb, var(--accent-deep) 16%, transparent),
-      transparent 72%
-    ),
-    radial-gradient(
-      620px 260px at 86% 22%,
-      color-mix(in srgb, var(--mint-stroke) 8%, transparent),
-      transparent 70%
-    );
-  pointer-events: none;
-}
-
-/* Docs already provides its own inner rhythm; `.page` owns the container. */
-.docs {
+/* Docs owns its own wrapper, so the shared page container stands down. */
+.page:has(> .docs) {
   max-width: none;
+  min-height: 0;
   margin: 0;
   padding: 0;
   border-radius: 0;
   background: transparent;
 }
 
+/* The shared subpage ground, with the right-hand wash behind every wrapper. */
+body {
+  background:
+    radial-gradient(
+      110rem 52rem at 84% -14rem,
+      color-mix(in srgb, var(--accent-deep) 17%, transparent),
+      transparent 62%
+    ),
+    linear-gradient(180deg, #071018 0%, #061017 52%, #050d13 100%);
+  background-attachment: fixed;
+}
+
+.docs-hero-glow {
+  display: block;
+}
+
+@media (max-width: 860px) {
+  .page {
+    padding: 0 20px 72px;
+  }
+}
+
 @media (max-width: 760px) {
   .page {
-    padding-inline: 16px;
+    padding: 0 16px 72px;
+  }
+}
+
+@media (max-width: 560px) {
+  .page {
+    border-radius: 0;
+    background: transparent;
   }
 }
 

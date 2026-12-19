@@ -1,0 +1,1019 @@
+/* Reputation tabs: one card sheet shared by Overview, Identity, Methods and Compare. */
+
+.tab-sheet,
+.methods {
+  display: grid;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.tab-sheet {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.methods {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tab-sheet > *,
+.methods > * {
+  min-width: 0;
+}
+
+.tab-panel {
+  padding: 16px 18px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-1) 74%, transparent);
+  box-shadow: none;
+}
+
+:is(.tab-sheet, .methods) .tab-panel {
+  margin: 0;
+  padding: 16px 18px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-1) 74%, transparent);
+  box-shadow: none;
+}
+
+.tab-panel.activity,
+.tab-panel.chart {
+  padding: 16px 18px 18px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-1) 74%, transparent);
+}
+
+.tab-panel > h3 {
+  margin: 0 0 12px;
+}
+
+/* Every tab card uses one title voice; sub-labels sit inline, muted. ----- */
+
+:is(.tab-sheet, .methods) .tab-panel > h3,
+:is(.tab-sheet, .methods) .tab-panel .kinds-head h3,
+:is(.tab-sheet, .methods) .tab-panel .identity-head h3,
+:is(.tab-sheet, .methods) .tab-panel .activity-head h3,
+:is(.tab-sheet, .methods) .tab-panel .score-build-head h3,
+:is(.tab-sheet, .methods) .tab-panel .chart-title {
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  text-transform: none;
+}
+
+:is(.tab-sheet, .methods) .tab-panel > h3,
+:is(.tab-sheet, .methods) .tab-panel .chart-title {
+  margin: 0 0 12px;
+}
+
+:is(.tab-sheet, .methods) .tab-panel > h3 small {
+  margin-left: 8px;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.methods-alternatives,
+.methods-download {
+  grid-column: 1 / -1;
+}
+
+.methods-alternatives .tiles {
+  margin-bottom: 14px;
+}
+
+/* Overview: its sections are stacked full-width cards. -------------------- */
+
+.agent-description {
+  margin: 0 0 16px;
+  padding: 14px 18px 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-1) 74%, transparent);
+}
+
+.agent-description-label {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.agent-description-text {
+  max-width: 80ch;
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.overview.tab-sheet {
+  margin-top: 16px;
+}
+
+.tab-sheet > .chart-grid,
+.overview .chart-grid {
+  gap: 16px;
+  margin: 0;
+}
+
+.tab-sheet > .note {
+  margin: 0;
+}
+
+.tab-panel .table-wrap {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Reviewer tables: the table sits inside the same padded card as other tabs. */
+
+.reviewer-table-panel .table-wrap {
+  overflow-x: auto;
+}
+
+.reviewer-table-panel th,
+.reviewer-table-panel td {
+  padding: 9px 12px;
+}
+
+.reviewer-table-panel th:first-child,
+.reviewer-table-panel td:first-child {
+  padding-left: 0;
+}
+
+.reviewer-table-panel th:last-child,
+.reviewer-table-panel td:last-child {
+  padding-right: 0;
+}
+
+.reviewer-table-panel tbody td {
+  font-size: 13px;
+}
+
+.reviewer-table-panel tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Identity: two record cards above full-width services. ------------------- */
+
+.tab-sheet.identity-layout {
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 16px;
+  margin-top: 0;
+}
+
+.tab-panel .identity-list,
+.tab-panel .registration-checks,
+.tab-panel .service-list {
+  border-top: 1px solid color-mix(in srgb, var(--line) 52%, transparent);
+}
+
+.tab-panel .identity-row,
+.tab-panel .registration-checks li,
+.tab-panel .service-row {
+  padding: 10px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 32%, transparent);
+}
+
+.tab-panel .identity-row:last-child,
+.tab-panel .registration-checks li:last-child,
+.tab-panel .service-row:last-child {
+  border-bottom: 0;
+}
+
+/* Compare: dimensions use the funnel rows, notes use the summary rhythm. -- */
+
+.compare-notes-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 52%, transparent);
+  list-style: none;
+}
+
+.compare-notes-list li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 32%, transparent);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.compare-notes-list li:last-child {
+  border-bottom: 0;
+}
+
+.compare-note-num {
+  padding-top: 2px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.compare-footer .btn {
+  flex: none;
+}
+
+.compare-summary .tiles {
+  margin: 0;
+}
+
+/* Metric rows: label, emphasis value, muted explanation in one column. ---- */
+
+.methods-metrics,
+.methods-facts {
+  display: grid;
+  grid-template-columns: minmax(120px, 170px) minmax(0, 1fr);
+  margin: 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 52%, transparent);
+  border-radius: 0;
+  background: transparent;
+}
+
+.methods-metrics dt,
+.methods-metrics dd,
+.methods-facts dt,
+.methods-facts dd {
+  padding: 10px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 32%, transparent);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.methods-metrics dt,
+.methods-facts dt {
+  padding-right: 16px;
+  color: var(--muted);
+}
+
+.methods-metrics dd {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+}
+
+.methods-metrics dd b,
+.methods-facts dd {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.methods-metrics dd b {
+  font-weight: 600;
+}
+
+.methods-metrics .metric-rule {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.methods-facts dd code {
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.methods-metrics > :nth-last-child(-n + 2),
+.methods-facts > :nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+
+/* Funnel: every step is one line, its explanation sits under the label. --- */
+
+.methods-funnel,
+.methods-funnel-panel .methods-funnel {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.methods-funnel li {
+  display: grid;
+  grid-template-columns: minmax(110px, 150px) minmax(0, 1fr) 40px;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 32%, transparent);
+  font-size: 12.5px;
+}
+
+.methods-funnel li:last-child {
+  border-bottom: 0;
+}
+
+.methods-funnel .bar-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.3;
+}
+
+.methods-funnel .bar-hint {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.methods-funnel .bar-track {
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 52%, transparent);
+}
+
+.methods-funnel .bar-track > span {
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--mint-stroke), var(--accent));
+}
+
+.methods-funnel .bar-value {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* What counts: a real three-column table inside the card. ---------------- */
+
+.methods-kinds .table-wrap {
+  overflow: visible;
+  border-radius: 0;
+  background: transparent;
+}
+
+.methods-kinds table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.methods-kinds th,
+.methods-kinds td {
+  padding: 9px 12px;
+  white-space: normal;
+  vertical-align: middle;
+}
+
+.methods-kinds th:first-child,
+.methods-kinds td:first-child {
+  width: 22%;
+  padding-left: 0;
+}
+
+.methods-kinds th:nth-child(2),
+.methods-kinds td:nth-child(2) {
+  width: 14%;
+}
+
+.methods-kinds th:last-child,
+.methods-kinds td:last-child {
+  padding-right: 0;
+}
+
+.methods-kinds thead th {
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 42%, transparent);
+}
+
+.methods-kinds tbody td {
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 28%, transparent);
+  font-size: 12.5px;
+}
+
+.methods-kinds tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.methods-kinds tbody tr:hover {
+  background: transparent;
+}
+
+.methods-kinds td.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.methods-kinds tr[data-rating] td:first-child {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.methods-kinds tr[data-empty] td:first-child,
+.methods-kinds tr[data-empty] td.num {
+  color: var(--muted);
+}
+
+/* Download footer: one line of explanation and one action. --------------- */
+
+.tab-panel.methods-download {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 18px;
+}
+
+.methods-download-copy {
+  min-width: 0;
+}
+
+.methods-download h3 {
+  margin: 0;
+}
+
+.methods-download .note {
+  max-width: 72ch;
+  margin: 4px 0 0;
+}
+
+.methods-download .btn {
+  flex: none;
+}
+
+/* Shared summary card: severity rows, reviewer habits and footer notes. --- */
+
+.summary-panel .summary-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 52%, transparent);
+  list-style: none;
+}
+
+.summary-panel .summary-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 10px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 32%, transparent);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.summary-panel .summary-list li:last-child {
+  border-bottom: 0;
+}
+
+.summary-panel .summary-lead {
+  display: inline-flex;
+  align-items: center;
+  min-width: 18px;
+  min-height: 18px;
+}
+
+.summary-panel .summary-list li.level-info .summary-lead {
+  color: var(--muted);
+}
+
+.summary-panel .summary-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 32%, transparent);
+}
+
+.summary-panel .summary-footer .note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Shared funders on an agent's Reviewers tab. --------------------------- */
+
+.funders-panel .funders-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.funders-panel .funders-head h3 {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+}
+
+.funders-panel .funders-head .section-label {
+  margin: 0;
+}
+
+.funder-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 52%, transparent);
+  list-style: none;
+}
+
+.funder-row {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 32%, transparent);
+}
+
+.funder-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.funder-row .funder-level {
+  display: inline-flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 18px;
+  padding-top: 2px;
+}
+
+.funder-row[data-level='warn'] .funder-level {
+  color: var(--warn);
+}
+
+.funder-row[data-level='high'] .funder-level {
+  color: var(--bad);
+}
+
+.funder-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.funder-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.funder-address {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.funder-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  color: color-mix(in srgb, var(--warn) 78%, var(--text));
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.funder-row[data-level='high'] .funder-tag {
+  background: color-mix(in srgb, var(--bad) 12%, transparent);
+  color: color-mix(in srgb, var(--bad) 78%, var(--text));
+}
+
+.funder-summary {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.funder-reviewers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.funder-reviewer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px 3px 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-2) 62%, transparent);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.funder-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+/* Score build: a readable ledger from raw average to filtered score. ------ */
+
+.score-build .score-build-summary {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-2) 46%, transparent);
+}
+
+.score-build .score-build-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.score-build .score-build-stat-label {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.score-build .score-build-stat-value {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.score-build .score-build-stat.main .score-build-stat-value {
+  color: color-mix(in srgb, var(--accent) 78%, var(--text));
+  font-size: 24px;
+}
+
+.score-build .score-build-arrow {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.score-build .score-build-tail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.score-build .score-build-net {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-build .score-build-net.up {
+  color: var(--ok);
+}
+
+.score-build .score-build-net.down {
+  color: var(--warn);
+}
+
+.score-build .score-build-rows {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.score-build .score-steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 52%, transparent);
+  list-style: none;
+}
+
+.score-build .score-step {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 64px 58px;
+  gap: 3px 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 32%, transparent);
+}
+
+.score-build .score-step:last-child {
+  border-bottom: 0;
+}
+
+.score-build .score-step-index {
+  align-self: start;
+  padding-top: 2px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.score-build .score-step-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.score-build .score-step-label {
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.score-build .score-step-rows {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.score-build .score-step-score {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  letter-spacing: -0.01em;
+}
+
+.score-build .score-step > .bar-delta {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.score-build .score-step > .bar-delta.up {
+  color: var(--ok);
+}
+
+.score-build .score-step > .bar-delta.down {
+  color: var(--warn);
+}
+
+.score-build .score-step[data-empty] .score-step-score,
+.score-build .score-step[data-empty] .score-step > .bar-delta {
+  color: var(--muted);
+}
+
+.score-build .score-step[data-final] .score-step-index,
+.score-build .score-step[data-final] .score-step-score {
+  color: var(--accent);
+}
+
+/* Evidence panel: ladder and coverage share one readable row rhythm. ------ */
+
+.evidence-panel .evidence-section-label {
+  margin: 14px 0 8px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.evidence-panel h3 + .evidence-section-label {
+  margin-top: 0;
+}
+
+.evidence-panel .evidence-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 52%, transparent);
+  list-style: none;
+}
+
+.evidence-panel .evidence-list li {
+  display: grid;
+  grid-template-columns: minmax(120px, 1.15fr) minmax(70px, 1fr) 52px;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 32%, transparent);
+}
+
+.evidence-panel .evidence-list li:last-child {
+  border-bottom: 0;
+}
+
+.evidence-panel .evidence-list li.is-empty {
+  opacity: 0.62;
+}
+
+.evidence-panel .evidence-label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.evidence-panel .evidence-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.evidence-panel .evidence-swatch {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.evidence-panel .evidence-sub {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+
+.evidence-panel .evidence-track {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 52%, transparent);
+}
+
+.evidence-panel .evidence-track > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--mint-stroke), var(--accent));
+}
+
+.evidence-panel .evidence-value {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.evidence-panel .evidence-note {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-left: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--line) 16%, transparent);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.evidence-panel .tip {
+  text-decoration-color: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+
+@media (max-width: 900px) {
+  .methods {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :is(.tab-sheet, .methods) .tab-panel,
+  .tab-panel.activity,
+  .tab-panel.chart {
+    padding: 14px 15px 16px;
+  }
+}
+
+@media (max-width: 800px) {
+  .tab-sheet.identity-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .methods-metrics,
+  .methods-facts {
+    grid-template-columns: 1fr;
+  }
+
+  .methods-metrics dt,
+  .methods-facts dt {
+    padding: 10px 0 2px;
+    border-bottom: 0;
+  }
+
+  .methods-metrics dd,
+  .methods-facts dd {
+    padding-top: 0;
+  }
+
+  .methods-metrics dd {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .score-build .score-build-tail {
+    width: 100%;
+    margin-left: 0;
+    align-items: center;
+    flex-direction: row;
+  }
+
+  .score-build .score-step {
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    gap: 2px 10px;
+  }
+
+  .score-build .score-step-body {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .score-build .score-step-score {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: end;
+  }
+
+  .score-build .score-step > .bar-delta {
+    grid-column: 3;
+    grid-row: 2;
+    align-self: start;
+  }
+
+  .evidence-panel .evidence-list li {
+    grid-template-columns: minmax(0, 1fr) 52px;
+    gap: 4px 10px;
+  }
+
+  .evidence-panel .evidence-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .methods-metrics > :nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+
+  .methods-funnel li {
+    grid-template-columns: minmax(0, 1fr) 40px;
+    gap: 4px 12px;
+  }
+
+  .methods-funnel .bar-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .tab-panel.methods-download {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+}

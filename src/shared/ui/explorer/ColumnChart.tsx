@@ -3,6 +3,7 @@ import type { Column } from '../../lib/explorer/data/chartData';
 import type { Series } from './palette';
 import { ColumnChartLegend } from './ColumnChartLegend';
 import { ColumnChartPlot } from './ColumnChartPlot';
+import { EmptyState } from './EmptyState';
 import { PAD, buildBars, ticksFor } from './columnChartMath';
 
 type Props = {
@@ -84,10 +85,10 @@ export function ColumnChart({ title, columns, series, marker, height = 150 }: Pr
     columns.every((column) => column.segments.every((segment) => segment.value === 0));
 
   return (
-    <figure className="chart">
+    <figure className="chart tab-panel">
       <figcaption className="chart-title">{title}</figcaption>
-      {columns.length === 0 ? <p className="muted chart-empty">Nothing dated to plot.</p> : null}
-      {empty ? <p className="muted chart-empty">No values to plot.</p> : null}
+      {columns.length === 0 ? <EmptyState title="Nothing dated to plot." /> : null}
+      {empty ? <EmptyState title="No values to plot." /> : null}
       <div ref={plot} style={{ display: columns.length === 0 || empty ? 'none' : undefined }}>
         {columns.length === 0 || empty ? null : (
           <ColumnChartPlot

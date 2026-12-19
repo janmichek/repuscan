@@ -173,6 +173,35 @@ describe('ActivityGrid future rows', () => {
   });
 });
 
+describe('ActivityGrid daily counts', () => {
+  const now = Date.UTC(2026, 5, 15, 12) / 1000;
+
+  test('plots pre-aggregated days and keeps the exact newest timestamp', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(now * 1000);
+
+    const day = Math.floor((now - 2 * 86400) / 86400) * 86400;
+    const futureDay = Math.floor((now + 2 * 86400) / 86400) * 86400;
+
+    const { container } = render(
+      <ActivityGrid
+        daily={[
+          { day, count: 4 },
+          { day: futureDay, count: 9 },
+        ]}
+        lastAt={now - 3600}
+      />
+    );
+
+    const facts = factsOf(container);
+
+    expect(facts).toContain('Feedback in 2026 4');
+    expect(facts).toContain('Active days 1');
+    expect(facts).toContain('Last 30 days 4');
+    expect(facts).toContain('Last feedback 2026-06-15');
+  });
+});
+
 describe('usePastTimes', () => {
   test('keeps the filtered array stable when the clock ticks with no newly reachable row', () => {
     const times = [Date.UTC(2026, 5, 10) / 1000, Date.UTC(2027, 0, 1) / 1000];

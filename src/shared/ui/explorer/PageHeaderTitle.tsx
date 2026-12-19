@@ -1,7 +1,13 @@
 import type { ComponentType, ReactNode } from 'react';
 import { PageIconMark } from './PageIconMark';
 
-export type PageFact = { value: string; label: string; tone?: 'warn' | 'good' };
+export type PageFact = {
+  value: string;
+  label: string;
+  tone?: 'warn' | 'good';
+  /** Longer explanation shown in a tooltip on hover or focus. */
+  hint?: string;
+};
 
 type Props = {
   title: string;

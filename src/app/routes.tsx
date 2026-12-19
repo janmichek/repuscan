@@ -87,10 +87,15 @@ const agentRoute = createRoute({
   beforeLoad: ({ params }) => chainGuard(params.slug, 'agents'),
 });
 
+const feedbackDetailSearchSchema = z.object({
+  client: z.string().optional(),
+});
+
 const feedbackDetailRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/agents/$slug/$id/feedback/$index',
   component: FeedbackDetailPage,
+  validateSearch: feedbackDetailSearchSchema,
   beforeLoad: ({ params }) => chainGuard(params.slug, 'agents'),
 });
 

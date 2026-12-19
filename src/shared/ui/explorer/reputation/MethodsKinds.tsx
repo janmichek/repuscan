@@ -4,6 +4,7 @@ import { PanelTable } from '../PanelTable';
 export function MethodsKinds({ rep }: { rep: ReputationReport }) {
   return (
     <PanelTable
+      className="methods-kinds"
       title="What counts"
       subtitle="only ratings enter the score"
       head={
@@ -15,7 +16,11 @@ export function MethodsKinds({ rep }: { rep: ReputationReport }) {
       }
     >
       {rep.byKind.map((entry) => (
-        <tr key={entry.kind}>
+        <tr
+          key={entry.kind}
+          data-empty={entry.rows === 0 || undefined}
+          data-rating={entry.kind === 'rating' || undefined}
+        >
           <td>{entry.label}</td>
           <td className="num">{entry.rows}</td>
           <td className="muted">

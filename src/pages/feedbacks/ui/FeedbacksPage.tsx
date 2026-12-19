@@ -1,10 +1,19 @@
 import { MessageSquareText } from 'lucide-react';
 import { useFeedbacks, useScope } from '../../../shared/lib/explorer';
-import { PageHeader, PAGE_SIZE_OPTIONS, Pagination, useTable } from '../../../shared/ui';
+import {
+  PageHeader,
+  PAGE_SIZE_OPTIONS,
+  Pagination,
+  useFeedbackOpen,
+  useTable,
+} from '../../../shared/ui';
 import { FeedbacksContent } from './FeedbacksContent';
-import { FeedbacksStatus } from './FeedbacksStatus';
-import { feedbackColumns, feedbackFacts, feedbackNote } from './feedbacksFacts';
-import { useFeedbackOpen } from './useFeedbackOpen';
+import {
+  feedbackColumns,
+  feedbackFacts,
+  feedbackNote,
+  feedbackStatusFacts,
+} from './feedbacksFacts';
 import { useFeedbackSearch } from './useFeedbackSearch';
 
 export function FeedbacksPage() {
@@ -16,14 +25,23 @@ export function FeedbacksPage() {
   const indexMode = list.source === 'index';
   const open = useFeedbackOpen(slug);
 
-  const facts = feedbackFacts({
-    items: list.items,
-    loaded: list.loaded,
-    sampled: list.sampled,
-    total: list.total,
-    agents: list.agents,
-    reviewers: list.reviewers,
-  });
+  const facts = [
+    ...feedbackStatusFacts({
+      failed: list.failed,
+      loaded: list.loaded,
+      sampled: list.sampled,
+      stale: list.stale,
+      staleSeconds: list.staleSeconds,
+    }),
+    ...feedbackFacts({
+      items: list.items,
+      loaded: list.loaded,
+      sampled: list.sampled,
+      total: list.total,
+      agents: list.agents,
+      reviewers: list.reviewers,
+    }),
+  ];
 
   const note = feedbackNote(list.since, list.source === 'live');
   const columns = feedbackColumns(scope.all);
@@ -38,13 +56,6 @@ export function FeedbacksPage() {
         facts={facts}
         note={note}
         loading={list.loading && !list.loaded}
-      />
-      <FeedbacksStatus
-        failed={list.failed}
-        loaded={list.loaded}
-        sampled={list.sampled}
-        stale={list.stale}
-        staleSeconds={list.staleSeconds}
       />
       <div className="table-zone">
         <FeedbacksContent

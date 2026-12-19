@@ -84,7 +84,7 @@ export function createNetworksRoutes(store: NetworkStore, health: NetworkHealthS
       c,
       () => health.getHealth(chainId),
       'GET /networks/:chainId/health failed',
-      'Network health is unavailable'
+      'Network is unavailable'
     );
   });
 

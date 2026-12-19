@@ -1,4 +1,3 @@
-import { Wallet } from 'lucide-react';
 import type { OwnerEntry } from '../../../shared/lib/explorer';
 import { EmptyState, TableSkeleton } from '../../../shared/ui';
 import { OwnersPager } from './OwnersPager';
@@ -68,7 +67,6 @@ export function OwnersResults({
     return (
       <div className="table-zone">
         <EmptyState
-          icon={Wallet}
           title={page > 0 ? 'No owners on this page' : 'No owners found'}
           hint={
             page > 0

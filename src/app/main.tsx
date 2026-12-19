@@ -7,6 +7,7 @@ import '../shared/lib/explorer/styles/chrome.css';
 import '../shared/lib/explorer/styles/data.css';
 import '../shared/lib/explorer/styles/content.css';
 import '../shared/lib/explorer/styles/typography.css';
+import '../shared/lib/explorer/styles/tabs.css';
 import { App } from './App';
 import { PrivyBoundary } from './PrivyBoundary';
 

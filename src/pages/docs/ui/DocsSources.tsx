@@ -17,8 +17,8 @@ export function DocsSources() {
           The agent0 public subgraphs and RPC, used only as a fallback before a chain is synced.
         </li>
         <li>
-          8004scan’s public API, used for the Raw on-chain hint, the comparison tile and the “vs
-          8004scan” tab.
+          8004scan’s public API, used for the Raw on-chain hint, the comparison tile and the Compare
+          tab.
         </li>
       </ul>
       <p className="docs-note">

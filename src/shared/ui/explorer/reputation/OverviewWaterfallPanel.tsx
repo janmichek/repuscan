@@ -15,41 +15,47 @@ function netOf(steps: Steps): number | null {
   return last.average - first.average;
 }
 
+function rowsText(rows: number | undefined): string {
+  return rows === undefined ? '—' : rows.toLocaleString('en-US');
+}
+
 export function OverviewWaterfallPanel({ rep }: { rep: ReputationReport }) {
   const steps = rep.waterfall;
   const first = steps[0];
   const last = steps[steps.length - 1];
   const net = netOf(steps);
-  const maxDelta = Math.max(0.01, ...steps.map((step) => Math.abs(step.delta ?? 0)));
 
   return (
-    <section className="panel score-panel score-build">
-      <header className="score-build-head">
-        <h3>
-          How the score is built
-          <SectionInfoLink hash="score" label="How the score is built" />
-        </h3>
-        <div className="score-build-summary">
-          <div className="score-build-score">
-            <span className="score-build-start">{formatNumber(first?.average)}</span>
-            <span className="score-build-arrow" aria-hidden="true">
-              →
-            </span>
-            <strong className="score-build-final">{formatNumber(last?.average)}</strong>
-            <span className={`${deltaClass(net)} score-build-net`}>{formatSigned(net)}</span>
-          </div>
+    <section className="panel tab-panel score-panel score-build">
+      <h3>
+        How the score is built
+        <SectionInfoLink hash="score" label="How the score is built" />
+      </h3>
+      <div className="score-build-summary">
+        <div className="score-build-stat">
+          <span className="score-build-stat-label">Raw average</span>
+          <strong className="score-build-stat-value">{formatNumber(first?.average)}</strong>
+        </div>
+        <span className="score-build-arrow" aria-hidden="true">
+          →
+        </span>
+        <div className="score-build-stat main">
+          <span className="score-build-stat-label">Filtered score</span>
+          <strong className="score-build-stat-value">{formatNumber(last?.average)}</strong>
+        </div>
+        <div className="score-build-tail">
+          <span className={`${deltaClass(net)} score-build-net`}>{formatSigned(net)}</span>
           <span className="score-build-rows">
-            {first?.rows ?? '—'} → {last?.rows ?? '—'} rows
+            {rowsText(first?.rows)} → {rowsText(last?.rows)} rows
           </span>
         </div>
-      </header>
+      </div>
       <ol className="score-steps">
         {steps.map((step, index) => (
           <ScoreStepRow
             key={step.id}
             step={step}
             index={index}
-            maxDelta={maxDelta}
             final={index === steps.length - 1}
           />
         ))}

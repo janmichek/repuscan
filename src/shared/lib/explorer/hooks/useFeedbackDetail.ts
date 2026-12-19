@@ -6,10 +6,10 @@ import { resolveAgentURI } from '../data/metadata';
 import { useAsync } from './useAsync';
 import type { RegistrationFile } from '../data/types';
 
-export function useFeedbackDetail(slug: string, id: string, index: string) {
+export function useFeedbackDetail(slug: string, id: string, index: string, client?: string) {
   const chain = findChainBySlug(slug);
   const tokenId = /^\d+$/.test(id) ? BigInt(id) : undefined;
-  const rowIndex = /^\d+$/.test(index) ? Number(index) : undefined;
+  const position = /^\d+$/.test(index) ? Number(index) : undefined;
   const agentQuery = useAsync(async () => {
     if (!chain || tokenId === undefined) return null;
     const { source } = await sourceFor(chain);
@@ -34,6 +34,13 @@ export function useFeedbackDetail(slug: string, id: string, index: string) {
   }, [agentQuery.data]);
 
   const agent = agentQuery.data;
+  const matchedIndex =
+    client && position !== undefined && agent
+      ? agent.feedback.findIndex(
+          (entry) => entry.client.toLowerCase() === client.toLowerCase() && entry.index === position
+        )
+      : -1;
+  const rowIndex = client ? (matchedIndex >= 0 ? matchedIndex : undefined) : position;
   const row = rowIndex === undefined ? undefined : agent?.feedback[rowIndex];
   const stats =
     agent && file !== undefined

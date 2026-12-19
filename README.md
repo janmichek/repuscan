@@ -54,7 +54,7 @@ Deploying code ahead of its schema makes the affected endpoints return 503.
 | Page    | Route               | What it shows                                                       |
 | ------- | ------------------- | ------------------------------------------------------------------- |
 | Agents  | `/agents/all`       | Ranked roster, filter, search, `rep-1.0` score and confidence       |
-| Agent   | `/agents/$slug/$id` | `rep-1.0` report, feedback, reviewers, identity, vs 8004scan        |
+| Agent   | `/agents/$slug/$id` | `rep-1.0` report, feedback, reviewers, identity, Compare            |
 | Network | `/network/$slug`    | Totals from the index, indexed block height, loaded feedback window |
 | Starred | `/starred`          | Pinned agents, owners and reviewers with owned scores               |
 | Docs    | `/docs`             | Formula, API, calibration, limits and glossary                      |

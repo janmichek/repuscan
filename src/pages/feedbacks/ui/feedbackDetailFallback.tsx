@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { SearchX } from 'lucide-react';
 import type { ChainInfo } from '../../../shared/lib/explorer';
 import type { AgentDetail } from '../../../shared/lib/explorer';
 import type { useFeedbackDetail } from '../../../shared/lib/explorer';
@@ -37,7 +36,6 @@ function missingAgent(chain: ChainInfo, id: string): ReactNode {
   return (
     <EmptyState
       titleLevel={1}
-      icon={SearchX}
       title={`Agent #${id} not found`}
       hint={
         <>
