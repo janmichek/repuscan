@@ -200,6 +200,16 @@ describe('ActivityGrid daily counts', () => {
     expect(facts).toContain('Last 30 days 4');
     expect(facts).toContain('Last feedback 2026-06-15');
   });
+
+  test('counts the boundary day bucket that straddles the 30-day cutoff', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(now * 1000);
+
+    const boundaryDay = Math.floor((now - 30 * 86400) / 86400) * 86400;
+    const { container } = render(<ActivityGrid daily={[{ day: boundaryDay, count: 3 }]} />);
+
+    expect(factsOf(container)).toContain('Last 30 days 3');
+  });
 });
 
 describe('usePastTimes', () => {

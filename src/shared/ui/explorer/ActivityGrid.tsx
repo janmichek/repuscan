@@ -186,7 +186,8 @@ export function ActivityGrid({
 
   const recent30 =
     past.filter((time) => time >= now - 30 * DAY).length +
-    pastDays.reduce((sum, entry) => sum + (entry.day >= now - 30 * DAY ? entry.count : 0), 0);
+    /* A day bucket starts at UTC midnight, so keep it when any part of it is inside the window. */
+    pastDays.reduce((sum, entry) => sum + (entry.day + DAY > now - 30 * DAY ? entry.count : 0), 0);
 
   return (
     <section className="panel tab-panel activity">
