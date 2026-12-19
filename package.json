@@ -93,6 +93,9 @@
     "@coinbase/cdp-sdk": {
       "zod": "^4.6.7"
     },
+    "@reown/appkit": {
+      "semver": "^7.8.6"
+    },
     "@reown/appkit-wallet": {
       "zod": "^4.6.7"
     },
