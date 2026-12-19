@@ -18,7 +18,7 @@ test('reports the placeholder as no selection', () => {
 test('reports the picked value', () => {
   const onChange = vi.fn();
   renderWithProviders(
-    <ClearableSelect label="Make" placeholder="Select make" value="TOY" onChange={onChange}>
+    <ClearableSelect label="Make" placeholder="Select make" value={undefined} onChange={onChange}>
       <option value="TOY">Toyota</option>
     </ClearableSelect>
   );

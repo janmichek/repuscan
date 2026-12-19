@@ -31,6 +31,18 @@ const SUBPAGES: Subpage[] = [
   { name: 'agents on Base', path: '/agents/base', section: 'agents' },
   { name: 'agent #1 on Base', path: '/agents/base/1', section: 'agents' },
   {
+    name: 'agents on Ethereum Sepolia',
+    path: '/agents/sepolia',
+    section: 'agents',
+    env: 'testnet',
+  },
+  {
+    name: 'agent #1 on Base Sepolia',
+    path: '/agents/base-sepolia/1',
+    section: 'agents',
+    env: 'testnet',
+  },
+  {
     name: 'feedback #0 for agent #1 on Base',
     path: '/agents/base/1/feedback/0',
     section: 'agents',
@@ -255,7 +267,34 @@ async function expectNavSection(page: Page, section: string | null) {
   }
 }
 
+async function expectEnvironment(page: Page, subpage: Subpage) {
+  const env = subpage.env ?? 'mainnet';
+  const label = env === 'testnet' ? 'Testnet' : 'Mainnet';
+  const scope = page.locator('header.topbar .scope-env');
+
+  // Detail and non-agent routes show the scope switch; agent lists show the env switch.
+
+  if ((await scope.count()) > 0) {
+    await expect(scope).toHaveAttribute('data-env', env);
+    await expect(scope).toHaveText(label);
+
+    return;
+  }
+
+  await expect(page.locator('header.topbar .env-switch .select-value')).toHaveText(label);
+}
+
+/** Let queries and late effects finish so a crash after data settles cannot hide. */
+async function settlePage(page: Page) {
+  await page.waitForLoadState('networkidle');
+  // networkidle is 500 ms of quiet; one more quiet window catches effects that
+  // throw shortly after mount, such as a deferred render error.
+  await page.waitForTimeout(500);
+}
+
 async function expectSubpage(page: Page, subpage: Subpage) {
+  await settlePage(page);
+
   await expectUsableShell(page);
   await expectNoCrash(page);
   await expect.poll(() => new URL(page.url()).pathname).toBe(subpage.path);
@@ -267,9 +306,7 @@ async function expectSubpage(page: Page, subpage: Subpage) {
   }
 
   await expectNavSection(page, subpage.section);
-
-  // Let late effects settle before holding the page to "no uncaught exception".
-  await page.waitForLoadState('networkidle');
+  await expectEnvironment(page, subpage);
 }
 
 function subpageTest(subpage: Subpage) {
@@ -321,46 +358,52 @@ test('unknown scopes fall back to the all-networks list', async ({ page }) => {
 });
 
 test('a random walk through internal links stays in the app', async ({ page }) => {
+  test.setTimeout(60_000);
   const seed = seedFromEnv();
-  const source = mulberry32(seed + 1);
+  const source = mulberry32(seed);
   const pageErrors = collectPageErrors(page);
 
   await stubDataSources(page);
 
-  const frontier = ['/agents/base'];
-  const visited = new Set<string>();
-  const limit = 20;
+  await test.step(`random walk (seed ${seed})`, async () => {
+    const frontier = ['/agents/base'];
+    const visited = new Set<string>();
+    const limit = 20;
 
-  while (frontier.length > 0 && visited.size < limit) {
-    const next = frontier.splice(Math.floor(source() * frontier.length), 1)[0];
+    while (frontier.length > 0 && visited.size < limit) {
+      const next = frontier.splice(Math.floor(source() * frontier.length), 1)[0];
 
-    if (next === undefined || visited.has(next)) continue;
+      if (next === undefined || visited.has(next)) continue;
 
-    await page.goto(next);
-    await expectUsableShell(page);
-    await expectNoCrash(page);
-    await expect(page.getByRole('heading', { name: 'Page not found' })).toHaveCount(0);
+      await test.step(`walk to ${next} (seed ${seed})`, async () => {
+        await page.goto(next);
+        await settlePage(page);
+        await expectUsableShell(page);
+        await expectNoCrash(page);
+        await expect(page.getByRole('heading', { name: 'Page not found' })).toHaveCount(0);
 
-    // A guard may redirect; the destination is the page that must hold the invariants.
-    const landed = new URL(page.url()).pathname;
-    const section = landed.split('/')[1] ?? '';
+        // A guard may redirect; the destination is the page that must hold the invariants.
+        const landed = new URL(page.url()).pathname;
+        const section = landed.split('/')[1] ?? '';
 
-    visited.add(next);
-    visited.add(landed);
-    await expectNavSection(page, NAV_SECTIONS.has(section) ? section : null);
+        visited.add(next);
+        visited.add(landed);
+        await expectNavSection(page, NAV_SECTIONS.has(section) ? section : null);
 
-    const hrefs = await page
-      .locator('a[href^="/"]')
-      .evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute('href') ?? ''));
+        const hrefs = await page
+          .locator('a[href^="/"]')
+          .evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute('href') ?? ''));
 
-    for (const href of hrefs) {
-      const path = new URL(href, 'http://127.0.0.1').pathname;
+        for (const href of hrefs) {
+          const path = new URL(href, 'http://127.0.0.1').pathname;
 
-      if (!visited.has(path) && !frontier.includes(path)) frontier.push(path);
+          if (!visited.has(path) && !frontier.includes(path)) frontier.push(path);
+        }
+      });
     }
-  }
 
-  // The walk must actually traverse the app, not stop at the first page.
-  expect(visited.size).toBeGreaterThan(5);
-  expect(pageErrors).toEqual([]);
+    // The walk must actually traverse the app, not stop at the first page.
+    expect(visited.size).toBeGreaterThan(5);
+    expect(pageErrors).toEqual([]);
+  });
 });

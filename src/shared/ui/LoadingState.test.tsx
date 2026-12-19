@@ -12,6 +12,8 @@ describe('LoadingState', () => {
   test('falls back to a plain loading label', () => {
     render(<LoadingState />);
 
-    expect(screen.getByText('Loading')).toBeTruthy();
+    // BrandLoader marks an explicitly supplied label as visible; if LoadingState
+    // dropped its fallback, BrandLoader's own default would render it sr-only.
+    expect(screen.getByText('Loading').className).toBe('brand-loader-label');
   });
 });
