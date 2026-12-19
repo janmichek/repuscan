@@ -8,4 +8,10 @@ describe('LoadingState', () => {
 
     expect(screen.getByText('Loading agents')).toBeTruthy();
   });
+
+  test('falls back to a plain loading label', () => {
+    render(<LoadingState />);
+
+    expect(screen.getByText('Loading')).toBeTruthy();
+  });
 });
