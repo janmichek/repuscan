@@ -4,9 +4,9 @@ import { formatNumber } from '../../../lib/explorer';
 
 export function MethodsParameters({ rep }: { rep: ReputationReport }) {
   return (
-    <section className="panel">
+    <section className="panel tab-panel methods-parameters">
       <h3>Parameters</h3>
-      <dl className="metric-list">
+      <dl className="metric-list methods-facts">
         <Fragment>
           <dt>Unit window</dt>
           <dd>{rep.params.unitWindowDays} days</dd>

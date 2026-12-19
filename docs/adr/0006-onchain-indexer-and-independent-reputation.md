@@ -24,7 +24,7 @@ scored deterministically, so every primary view can read owned data.
 - Serve `/api/agents`, `/api/agents/{chainId}/{tokenId}`, the reputation endpoint,
   `/api/networks` and `/api/networks/{chainId}/stats` from the owned stores.
 - Keep 8004scan only as a live comparison value: the score or reachability in the Raw on-chain
-  tile hint, the comparison tile on the agent detail page and the “vs 8004scan” tab.
+  tile hint, the comparison tile on the agent detail page and the Compare tab.
 - Run the API on the Vercel Node.js runtime so `postgres.js` can use `DATABASE_URL`.
 
 ## Consequences

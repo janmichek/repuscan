@@ -1,10 +1,10 @@
-import { formatDate } from '../../../shared/lib/explorer';
 import type { ChainInfo } from '../../../shared/lib/explorer';
 import type { NetworkStats, VolumeBucket } from '../../../shared/lib/explorer';
-import { StatTiles, TabBar, type Tab } from '../../../shared/ui';
+import { ActivityGrid, StatTiles, TabBar, type Tab } from '../../../shared/ui';
 import { NetworkAgents } from './NetworkAgents';
 import { NetworkCharts } from './NetworkCharts';
 import { NetworkLatest } from './NetworkLatest';
+import { NetworkLoadNote } from './NetworkLoadNote';
 import { NetworkLookalikes } from './NetworkLookalikes';
 import { NetworkSuspects } from './NetworkSuspects';
 import { networkTiles } from './networkTiles';
@@ -80,19 +80,15 @@ export function NetworkWindow({ chain, stats, volume, loading, olderFailed, load
   return (
     <>
       <StatTiles tiles={networkTiles(stats)} />
-      <p className="muted note">
-        {stats.rows.toLocaleString()} feedback rows
-        {stats.from ? ` since ${formatDate(stats.from)}` : ''}.{' '}
-        {loading ? 'Reading older feedback…' : null}
-        {olderFailed ? (
-          <>
-            Could not read older feedback.{' '}
-            <button type="button" onClick={() => void load()}>
-              Retry
-            </button>
-          </>
-        ) : null}
-      </p>
+      <NetworkLoadNote loading={loading} olderFailed={olderFailed} onRetry={() => void load()} />
+      <ActivityGrid
+        label="Activity"
+        daily={volume.map((bucket) => ({
+          day: bucket.day,
+          count: bucket.clean + bucket.revoked,
+        }))}
+        lastAt={stats.to}
+      />
       <NetworkCharts volume={volume} stats={stats} />
       <TabBar tabs={tabs} label="Network views" />
     </>

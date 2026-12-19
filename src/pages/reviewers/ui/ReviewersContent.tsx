@@ -1,4 +1,3 @@
-import { Users } from 'lucide-react';
 import type { ReviewerSummary } from '../../../shared/lib/explorer';
 import { EmptyState, PAGE_SIZE_OPTIONS, Pagination, type TableColumn } from '../../../shared/ui';
 import { ReviewersTable } from './ReviewersTable';
@@ -37,11 +36,7 @@ export function ReviewersContent({
   return (
     <>
       {rows.length === 0 ? (
-        <EmptyState
-          icon={Users}
-          title="No reviewers"
-          hint="No reviewer appears in the loaded feedback."
-        />
+        <EmptyState title="No reviewers" hint="No reviewer appears in the loaded feedback." />
       ) : (
         <ReviewersTable
           rows={rows}

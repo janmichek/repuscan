@@ -62,6 +62,56 @@ function feedbackRow(address: string, tokenId: string, agentName: string, value:
   };
 }
 
+test('opens a feedback row on its detail page', async ({ page }) => {
+  await page.route('**/*', (route) => {
+    const url = new URL(route.request().url());
+
+    if (url.pathname === '/api/networks') {
+      return route.fulfill({
+        json: [
+          {
+            code: 'BASE',
+            name: 'Base',
+            shortName: 'Base',
+            slug: 'base',
+            symbol: 'B',
+            color: 'blue',
+            chainId: 8453,
+            testnet: false,
+            lastIndexedBlock: 10_000,
+            syncStatus: 'ok',
+            syncedAt: now - 3_600,
+            headBlock: 10_100,
+            lagBlocks: 100,
+            indexed: true,
+          },
+        ],
+      });
+    }
+
+    if (url.pathname === '/api/feedbacks') {
+      return route.fulfill({
+        json: {
+          items: [feedbackRow('0x1111111111111111111111111111111111111111', '1', 'Alpha', 90)],
+          hasMore: false,
+          total: 1,
+          agents: 1,
+          reviewers: 1,
+        },
+      });
+    }
+
+    if (url.hostname === '127.0.0.1' || url.hostname === 'localhost') return route.continue();
+
+    return route.fulfill({ status: 404, json: { error: 'not mocked' } });
+  });
+
+  await page.goto('/feedbacks/base');
+  await page.getByRole('link', { name: 'Open Alpha' }).click();
+
+  await expect(page).toHaveURL(/\/agents\/base\/1\/feedback\/0\?client=0x111/);
+});
+
 test('pages the index one page at a time with full-history stats', async ({ page }) => {
   const requests: string[] = [];
 
@@ -115,7 +165,12 @@ test('pages the index one page at a time with full-history stats', async ({ page
   await page.goto('/feedbacks/base');
 
   await expect(page.getByRole('cell', { name: /Alpha/ })).toBeVisible();
-  await expect(page.getByText(/The index last synced 1h ago/)).toBeVisible();
+  const stalePill = page.locator('.page-fact.tone-warn').filter({ hasText: 'Index stale' });
+
+  await expect(page.locator('.page-fact').first()).toContainText('Index stale');
+  await expect(stalePill).toContainText('1h ago');
+  await stalePill.hover();
+  await expect(page.getByRole('tooltip')).toContainText(/The index last synced 1h ago/);
 
   // The header counts come with the page, so they describe the whole index even
   // though only one page of rows is in the browser.

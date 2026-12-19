@@ -1,6 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
 import { BookOpen, Gauge, GitCompareArrows, IdCard, MessageSquare, Users } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { ChainInfo } from '../../../lib/explorer';
 import type { AgentDetail, RegistrationFile } from '../../../lib/explorer/data/types';
@@ -35,13 +34,13 @@ type Ctx = {
   navigate: ReturnType<typeof useNavigate>;
 };
 
-function emptyTab(icon: LucideIcon, title: string, hint: string) {
-  return <EmptyState compact icon={icon} title={title} hint={hint} />;
+function emptyTab(title: string, hint: string) {
+  return <EmptyState compact title={title} hint={hint} />;
 }
 
 function overviewPanel({ agent, overviewTop, view }: Ctx) {
   if (agent.feedback.length === 0) {
-    return emptyTab(Gauge, 'No feedback yet', 'Nothing to score until the first feedback row.');
+    return emptyTab('No feedback yet', 'Nothing to score until the first feedback row.');
   }
 
   return (
@@ -61,11 +60,7 @@ function overviewPanel({ agent, overviewTop, view }: Ctx) {
 
 function feedbackPanel({ agent, chain, view, navigate }: Ctx) {
   if (agent.feedback.length === 0) {
-    return emptyTab(
-      MessageSquare,
-      'No feedback yet',
-      'No wallet has left feedback for this agent.'
-    );
+    return emptyTab('No feedback yet', 'No wallet has left feedback for this agent.');
   }
 
   const openDetail = (index: number) => {
@@ -88,7 +83,7 @@ function feedbackPanel({ agent, chain, view, navigate }: Ctx) {
 
 function reviewersPanel({ agent, chain, view }: Ctx) {
   if (agent.feedback.length === 0) {
-    return emptyTab(Users, 'No reviewers yet', 'No wallet has reviewed this agent.');
+    return emptyTab('No reviewers yet', 'No wallet has reviewed this agent.');
   }
 
   return (
@@ -98,7 +93,7 @@ function reviewersPanel({ agent, chain, view }: Ctx) {
 
 function methodsPanel({ agent, view }: Ctx) {
   if (agent.feedback.length === 0) {
-    return emptyTab(BookOpen, 'No method run', 'The score methods need at least one feedback row.');
+    return emptyTab('No method run', 'The score methods need at least one feedback row.');
   }
 
   return <MethodsTab rep={view.rep} feedback={agent.feedback} />;
@@ -106,11 +101,7 @@ function methodsPanel({ agent, view }: Ctx) {
 
 function comparePanel({ agent, chain, view }: Ctx) {
   if (agent.feedback.length === 0) {
-    return emptyTab(
-      GitCompareArrows,
-      'Nothing to compare',
-      'The comparison needs at least one feedback row.'
-    );
+    return emptyTab('Nothing to compare', 'The comparison needs at least one feedback row.');
   }
 
   return (
@@ -158,7 +149,7 @@ function tabsFor(ctx: Ctx, identity: ReactNode): Tab[] {
     { id: 'methods', label: 'Methods', icon: BookOpen, panel: methodsPanel(ctx) },
     {
       id: 'compare',
-      label: 'vs 8004scan',
+      label: 'Compare',
       icon: GitCompareArrows,
       panel: comparePanel(ctx),
     },

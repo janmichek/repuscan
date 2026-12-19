@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { DocsAnchor } from '../../lib/explorer/data/docsAnchors';
 
 export type TileMeter =
@@ -8,7 +9,7 @@ export type TileMeter =
 type TileBase = {
   label: string;
   value: string;
-  hint?: string | undefined;
+  hint?: ReactNode;
   tone?: 'main' | 'good' | 'warn' | 'bad' | 'quiet' | undefined;
   word?: boolean | undefined;
   loading?: boolean | undefined;

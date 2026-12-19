@@ -12,6 +12,7 @@ export function ScanAgentHead({ agent, id, scanUrl }: Props) {
 
   return (
     <EntityHead
+      kicker="Agent"
       mark={
         <AgentAvatar
           large

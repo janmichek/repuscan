@@ -1,4 +1,3 @@
-import { MessageSquare } from 'lucide-react';
 import type { FeedbackEvent } from '../../../shared/lib/explorer';
 import { EmptyState, SortHeaderRow, TableWrap, type TableColumn } from '../../../shared/ui';
 import { FeedbacksTableRow } from './FeedbacksTableRow';
@@ -15,13 +14,7 @@ type Props = {
 
 export function FeedbacksTable({ rows, columns, all, slug, sortState, toggle, onOpen }: Props) {
   if (rows.length === 0)
-    return (
-      <EmptyState
-        icon={MessageSquare}
-        title="No feedback found"
-        hint="These networks have no feedback yet."
-      />
-    );
+    return <EmptyState title="No feedback found" hint="These networks have no feedback yet." />;
 
   return (
     <TableWrap>

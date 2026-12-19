@@ -1,3 +1,4 @@
+import { Hint } from './Hint';
 import { Skeleton } from './Skeleton';
 import type { PageFact } from './PageHeaderTitle';
 
@@ -25,11 +26,27 @@ export function PageHeaderFacts({ facts, note, loading }: Props) {
       {loading ? factsSkeleton() : null}
       {!loading && facts.length > 0 ? (
         <ul className="page-header-facts">
-          {facts.map((fact) => (
-            <li key={fact.label} className={`page-fact${fact.tone ? ` tone-${fact.tone}` : ''}`}>
-              <b>{fact.value}</b> {fact.label}
-            </li>
-          ))}
+          {facts.map((fact) => {
+            const key = `${fact.value}:${fact.label}`;
+
+            const item = (
+              <li
+                key={key}
+                className={`page-fact${fact.tone ? ` tone-${fact.tone}` : ''}`}
+                tabIndex={fact.hint ? 0 : undefined}
+              >
+                <b>{fact.value}</b> {fact.label}
+              </li>
+            );
+
+            return fact.hint ? (
+              <Hint key={key} text={fact.hint} plain>
+                {item}
+              </Hint>
+            ) : (
+              item
+            );
+          })}
         </ul>
       ) : null}
       {note ? <p className="page-header-note">{note}</p> : null}

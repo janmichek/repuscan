@@ -171,5 +171,5 @@ compliance and momentum dimensions. `rep-1.0` is deliberately narrower:
 - The formula, parameters, waterfall, interval, findings and canonical inputs are published and
   downloadable.
 
-8004scan remains on the agent page as a live comparison tile, the “vs 8004scan” tab, and the Raw
+8004scan remains on the agent page as a live comparison tile, the Compare tab, and the Raw
 on-chain tile hint (its 0–100 score, or that it is unreachable).

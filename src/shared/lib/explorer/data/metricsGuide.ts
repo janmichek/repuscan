@@ -231,7 +231,7 @@ export const METRIC_GROUPS = [
         summary:
           'The raw rating mean minus the filtered score. A large positive gap means the rules removed weight the raw average counts in full.',
         rule: 'inflation = rawRatings − filtered score. Only rating rows enter rawRatings, so this is not the same as the registry’s all-row average.',
-        where: 'Methods tab alternative tiles; “vs filtered” in the Raw on-chain tile.',
+        where: 'Methods tab alternative tiles; “gap” in the Raw on-chain tile.',
       },
       {
         id: 'cost-to-fake',
@@ -411,7 +411,7 @@ export const METRIC_GROUPS = [
         name: '8004scan score',
         summary: 'A second opinion read live from 8004scan’s public API.',
         rule: 'The overall score and its feedback average, side by side with this explorer’s numbers.',
-        where: 'Raw on-chain hint; 8004scan tile; “vs 8004scan” tab.',
+        where: 'Raw on-chain hint; 8004scan tile; Compare tab.',
         caveat:
           '8004scan is a comparison, not a dependency. If its API is unreachable the tile and the Raw on-chain hint say so and nothing else changes.',
       },
@@ -419,7 +419,7 @@ export const METRIC_GROUPS = [
   },
   {
     id: 'network',
-    title: 'Network health',
+    title: 'Network',
     intro:
       'The network page works on the whole feedback history of a chain. It finds the habits that are invisible on a single agent’s page.',
     metrics: [
@@ -427,7 +427,7 @@ export const METRIC_GROUPS = [
         id: 'network-average',
         name: 'Network average',
         summary: 'The mean of normalised rating rows only, 0–100, with no weighting.',
-        where: 'Network health header.',
+        where: 'Network header.',
         caveat:
           'It is a description of the feed, not a ranking. One agent with many reviews moves it more than many small agents.',
       },
@@ -435,7 +435,7 @@ export const METRIC_GROUPS = [
         id: 'perfect-share',
         name: 'Perfect share',
         summary: 'The share of rating rows at 99 or above after normalisation.',
-        where: 'Network health header.',
+        where: 'Network header.',
         caveat:
           'A high perfect share can be genuine enthusiasm or a sign of coordinated reviews; the suspect list is the follow-up.',
       },
@@ -445,14 +445,14 @@ export const METRIC_GROUPS = [
         summary:
           'Reviewers carrying at least one reviewer label, ranked by how many warnings they collect.',
         rule: 'Suspicion score: warning labels count 2, informational labels count 1. Only labelled reviewers appear.',
-        where: 'Network health suspect table.',
+        where: 'Network suspect table.',
       },
       {
         id: 'lookalikes',
         name: 'Lookalike agents',
         summary: 'Groups of agents whose reviewer sets nearly coincide.',
         rule: 'Two agents are linked when their reviewer sets have a Jaccard similarity of 0.8 or more and share at least two reviewers; groups are the connected components.',
-        where: 'Network health lookalikes panel.',
+        where: 'Network lookalikes panel.',
         caveat:
           'A shared reviewer is not proof of collusion. Popular agents can legitimately share reviewers.',
       },

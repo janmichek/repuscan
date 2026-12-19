@@ -106,23 +106,23 @@ function riskTile(stats: View['stats']): Tile {
 function scanHint(scan: Scan): string {
   if (scan.data) return `8004scan ${formatNumber(scan.data.total)}`;
 
-  return scan.error ? '8004scan unreachable' : '';
+  return scan.error ? '8004scan down' : '';
 }
 
 function rawCount(agent: AgentDetail, view: View): string {
   const onchain = agent.reputation;
   const total = onchain?.count ?? view.stats.coverage.total;
 
-  return `n = ${total}${onchain?.capped ? ' (capped)' : ''}`;
+  return `n=${total}${onchain?.capped ? ' capped' : ''}`;
 }
 
 function rawHint(agent: AgentDetail, view: View, scan: Scan, rawValue: number | null) {
   const gap = rawValue !== null && view.rep.score !== null ? rawValue - view.rep.score : null;
   const parts = [rawCount(agent, view)];
 
-  if (gap !== null && gap > 0.5) parts.push(`+${formatNumber(gap)} vs filtered`);
+  if (gap !== null && gap > 0.5) parts.push(`+${formatNumber(gap)} gap`);
 
-  if (view.rep.counts.unknown) parts.push(`${view.rep.counts.unknown} unclassified not scored`);
+  if (view.rep.counts.unknown) parts.push(`${view.rep.counts.unknown} unknown`);
 
   const scanText = scanHint(scan);
 

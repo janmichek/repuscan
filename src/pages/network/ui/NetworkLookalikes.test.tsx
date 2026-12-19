@@ -29,13 +29,13 @@ describe('NetworkLookalikes', () => {
     );
 
     expect(screen.getByText('12 agents')).toBeTruthy();
-    expect(container.querySelectorAll('.lookalike-agents a.chip')).toHaveLength(8);
+    expect(container.querySelectorAll('.lookalike-agents a.lookalike-agent')).toHaveLength(8);
     expect(container.querySelectorAll('.lookalike-reviewers a')).toHaveLength(4);
     expect(screen.getByRole('button', { name: 'Show all 12' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Show the remaining 4 agents' }));
 
-    expect(container.querySelectorAll('.lookalike-agents a.chip')).toHaveLength(12);
+    expect(container.querySelectorAll('.lookalike-agents a.lookalike-agent')).toHaveLength(12);
     expect(container.querySelectorAll('.lookalike-reviewers a')).toHaveLength(6);
     expect(screen.getByRole('button', { name: 'Show fewer' })).toBeTruthy();
   });

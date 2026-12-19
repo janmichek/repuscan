@@ -1,3 +1,5 @@
+import { EmptyState } from './explorer/EmptyState';
+
 type Props = {
   title: string;
   note?: string | undefined;
@@ -5,11 +7,10 @@ type Props = {
 
 export function PlaceholderState({ title, note }: Props) {
   return (
-    <section className="state">
-      <h1>{title}</h1>
-      <p className="muted">
-        {note ?? 'Porting the classic explorer onto the template — this view is next.'}
-      </p>
-    </section>
+    <EmptyState
+      titleLevel={1}
+      title={title}
+      hint={note ?? 'Porting the classic explorer onto the template — this view is next.'}
+    />
   );
 }

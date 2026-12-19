@@ -18,6 +18,8 @@ export { UnknownNetworkState } from './UnknownNetworkState';
 
 export { AgentAvatar } from './marks/AgentAvatar';
 
+export { AgentCell } from './explorer/AgentCell';
+
 export { AddressIdenticon } from './marks/AddressIdenticon';
 
 export { BrandMark } from './marks/BrandMark';
@@ -36,13 +38,13 @@ export { WalletScope } from './wallet/WalletScope';
 
 export { ActivityGrid } from './explorer/ActivityGrid';
 
+export { SummaryCard, type SummaryRow } from './explorer/SummaryCard';
+
 export { ChainName } from './explorer/ChainName';
 
 export { EntityHead } from './explorer/EntityHead';
 
 export { ColumnChart } from './explorer/ColumnChart';
-
-export { CountUp } from './explorer/CountUp';
 
 export { Disclosure } from './explorer/Disclosure';
 
@@ -51,6 +53,8 @@ export { FeedbackList } from './explorer/FeedbackList';
 export { FeedbackNote } from './explorer/FeedbackNote';
 
 export { FeedbackTab } from './explorer/FeedbackTab';
+
+export { useFeedbackOpen } from './explorer/useFeedbackOpen';
 
 export { FlagChip } from './explorer/FlagChip';
 

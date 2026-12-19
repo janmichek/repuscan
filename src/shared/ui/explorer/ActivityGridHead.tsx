@@ -1,4 +1,3 @@
-import { CalendarDays } from 'lucide-react';
 import { EmptyState } from './EmptyState';
 
 type Props = {
@@ -39,12 +38,7 @@ export function ActivityGridHead({ year, years, page, label, onChange }: Props) 
         ) : null}
       </div>
       {years.length === 0 ? (
-        <EmptyState
-          compact
-          icon={CalendarDays}
-          title="No activity to plot"
-          hint="No dated feedback yet."
-        />
+        <EmptyState compact title="No activity to plot" hint="No dated feedback yet." />
       ) : null}
     </>
   );

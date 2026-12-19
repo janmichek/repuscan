@@ -105,6 +105,12 @@ test('keeps using a stale index and labels its age', async ({ page }) => {
   await expect(page.getByRole('cell', { name: /0x1111/ })).toBeVisible();
   await expect(page.getByText(/^37,844 reviewers$/)).toBeVisible();
   await expect(page.getByText(/^80,410 feedback rows$/)).toBeVisible();
-  await expect(page.getByText(/The index last synced 1h ago/)).toBeVisible();
+
+  const stalePill = page.locator('.page-fact.tone-warn').filter({ hasText: 'Index stale' });
+
+  await expect(page.locator('.page-fact').first()).toContainText('Index stale');
+  await expect(stalePill).toContainText('1h ago');
+  await stalePill.hover();
+  await expect(page.getByRole('tooltip')).toContainText(/The index last synced 1h ago/);
   expect(requests).toHaveLength(1);
 });
