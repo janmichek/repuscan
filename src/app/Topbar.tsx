@@ -48,7 +48,7 @@ export function Topbar({
       >
         <BrandMark size={28} decorative />
         <span className="brand-word" aria-hidden="true">
-          repu<span>scan</span>
+          epuscan
         </span>
       </Link>
       <TopbarNav section={section} activeSlug={activeSlug} listSlug={listSlug} />

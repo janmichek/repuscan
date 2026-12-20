@@ -1,39 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
   <defs>
-    <clipPath id="tile">
-      <rect x="0.5" y="0.5" width="31" height="31" rx="8"/>
-    </clipPath>
-    <linearGradient id="base" x1="4" y1="2" x2="26" y2="30" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#0c2637"/>
-      <stop offset="1" stop-color="#071a2a"/>
-    </linearGradient>
-    <linearGradient id="lit" x1="12" y1="14" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#113349"/>
-      <stop offset="1" stop-color="#0d2a3e"/>
-    </linearGradient>
-    <linearGradient id="mono" x1="9" y1="8" x2="23" y2="24" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#f2fcff"/>
-      <stop offset="1" stop-color="#bde9f4"/>
-    </linearGradient>
+    <mask id="star-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+      <rect width="24" height="24" fill="#fff"/>
+      <path d="M11.1 4.7 L12.13 7.38 L15 7.53 L12.76 9.34 L13.51 12.12 L11.1 10.55 L8.69 12.12 L9.44 9.34 L7.2 7.53 L10.07 7.38 Z" fill="#000"/>
+    </mask>
   </defs>
-  <g clip-path="url(#tile)">
-    <rect x="0.5" y="0.5" width="31" height="31" fill="url(#base)"/>
-    <path d="M0.5 20.5 20.5 0.5H31.5V31.5H0.5Z" fill="url(#lit)"/>
-    <g fill="#dcf1fb">
-      <circle cx="22.5" cy="3.2" r="0.3" opacity="0.3"/>
-      <circle cx="24.4" cy="2.0" r="0.52" opacity="0.72"/>
-      <circle cx="26.5" cy="4.4" r="0.34" opacity="0.4"/>
-      <circle cx="28.7" cy="2.2" r="0.56" opacity="0.78"/>
-      <circle cx="30.8" cy="4.9" r="0.4" opacity="0.52"/>
-      <circle cx="23.7" cy="6.5" r="0.3" opacity="0.3"/>
-      <circle cx="26.1" cy="7.5" r="0.4" opacity="0.46"/>
-      <circle cx="28.4" cy="9.3" r="0.3" opacity="0.3"/>
-      <circle cx="30.5" cy="7.4" r="0.5" opacity="0.66"/>
-      <circle cx="31.0" cy="10.5" r="0.34" opacity="0.4"/>
-      <circle cx="27.0" cy="11.2" r="0.3" opacity="0.3"/>
-      <circle cx="29.5" cy="13.4" r="0.3" opacity="0.28"/>
-    </g>
-    <path d="M16 7.9 17.94 13.03 23.42 13.29 19.14 16.72 20.58 22.01 16 19 11.42 22.01 12.86 16.72 8.58 13.29 14.06 13.03Z" fill="url(#mono)"/>
-    <circle cx="32" cy="32" r="8.2" fill="#10b4d3"/>
+  <rect width="24" height="24" rx="6" fill="#0b1c2c"/>
+  <g transform="matrix(1.05 0 0 1.05 -1.382 -0.705)">
+    <path d="M4.2 3.2 H13.2 A5.4 5.4 0 0 1 16.12 13.14 L21.29 21 H16.5 L11.89 14 H8 V21 H4.2 Z" fill="#e6f0f2" mask="url(#star-cut)"/>
   </g>
 </svg>
