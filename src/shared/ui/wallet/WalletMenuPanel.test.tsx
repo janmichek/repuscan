@@ -23,8 +23,12 @@ describe('WalletMenuPanel', () => {
     view.rerenderRouter();
 
     expect(screen.getByText('Base')).toBeTruthy();
-    expect(screen.getByRole('menuitem', { name: 'My agents' })).toBeTruthy();
-    expect(screen.getByRole('menuitem', { name: 'My reviews' })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: 'My agents' }).getAttribute('href')).toBe(
+      `/owners/all/${WALLET}`
+    );
+    expect(screen.getByRole('menuitem', { name: 'My reviews' }).getAttribute('href')).toBe(
+      `/reviewers/base/${WALLET}`
+    );
 
     fireEvent.click(screen.getByRole('menuitem', { name: 'Starred' }));
     expect(onClose).toHaveBeenCalledOnce();

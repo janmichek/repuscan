@@ -12,7 +12,6 @@ export function ScanAgentHead({ agent, id, scanUrl }: Props) {
 
   return (
     <EntityHead
-      kicker="Agent"
       mark={
         <AgentAvatar
           large
@@ -33,22 +32,24 @@ export function ScanAgentHead({ agent, id, scanUrl }: Props) {
               {protocol}
             </span>
           ))}
-          <span className="meta-actions">
-            <StarButton
-              kind="agent"
-              chainId={agent.chainId}
-              id={agent.tokenId}
-              label={name}
-              image={agent.imageUrl}
-            />
-            <a href={scanUrl} target="_blank" rel="noopener noreferrer">
-              View on 8004scan
-              <span className="ext-arrow" aria-hidden="true">
-                {' '}
-                ↗
-              </span>
-            </a>
-          </span>
+        </>
+      }
+      actions={
+        <>
+          <StarButton
+            kind="agent"
+            chainId={agent.chainId}
+            id={agent.tokenId}
+            label={name}
+            image={agent.imageUrl}
+          />
+          <a href={scanUrl} target="_blank" rel="noopener noreferrer">
+            View on 8004scan
+            <span className="ext-arrow" aria-hidden="true">
+              {' '}
+              ↗
+            </span>
+          </a>
         </>
       }
     />

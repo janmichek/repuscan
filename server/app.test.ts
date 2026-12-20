@@ -1,19 +1,15 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { buildReputationReport } from '../shared/reputation';
 import {
   agentDetailResponseSchema,
   agentPageSchema,
-  agentReputationResponseSchema,
   feedbackPageSchema,
   networkSchema,
   networkHealthSchema,
   networkStatsSchema,
   ownerDirectorySchema,
-  reputationSpecSchema,
   reviewerPageSchema,
   type AgentDetailResponse,
   type AgentPage,
-  type AgentReputationResponse,
   type FeedbackPagePayload,
   type Network,
   type NetworkHealthPayload,
@@ -81,38 +77,6 @@ const detail: AgentDetailResponse = agentDetailResponseSchema.parse({
   testnet: false,
   tagScales: {},
   feedback: [],
-});
-
-const reputation: AgentReputationResponse = agentReputationResponseSchema.parse({
-  chainId: 8453,
-  tokenId: '42',
-  formulaVersion: 'rep-1.0',
-  computedAt: 1_700_000_000,
-  contentHash: `0x${'ab'.repeat(32)}`,
-  tagScales: { starred: { scale: 'five', span: 5 } },
-  report: (() => {
-    const report = buildReputationReport([], { now: 1_700_000_000 });
-
-    return {
-      score: report.score,
-      interval: report.interval,
-      confidence: report.confidence,
-      unrated: report.unrated,
-      raw: report.raw,
-      rawRatings: report.rawRatings,
-      inflation: report.inflation,
-      cost: report.cost,
-      funnel: report.funnel,
-      concentration: report.concentration,
-      contributions: report.contributions,
-      waterfall: report.waterfall,
-      counts: report.counts,
-      byKind: report.byKind,
-      telemetry: report.telemetry,
-      findings: report.findings,
-      responsiveness: report.responsiveness,
-    };
-  })(),
 });
 
 const networks: Network[] = [
@@ -229,7 +193,7 @@ function fakeAgentStore(overrides: Partial<AgentStore> = {}): AgentStore {
       return detail;
     },
     async getAgentReputation() {
-      return reputation;
+      return null;
     },
     ...overrides,
   };
@@ -592,40 +556,6 @@ describe('GET /api/agents/:chainId/:tokenId', () => {
   });
 });
 
-describe('GET /api/agents/:chainId/:tokenId/reputation', () => {
-  test('returns the published rep-1.0 response', async () => {
-    const app = testApp();
-    const response = await app.request('/api/agents/8453/42/reputation');
-    const body = agentReputationResponseSchema.parse(await response.json());
-
-    expect(response.status).toBe(200);
-    expect(body.formulaVersion).toBe('rep-1.0');
-    expect(body.contentHash).toHaveLength(66);
-  });
-
-  test('returns 404, 400 and 503 for the failure modes', async () => {
-    const missing = testApp({
-      agentStore: fakeAgentStore({
-        async getAgentReputation() {
-          return null;
-        },
-      }),
-    });
-
-    const failing = testApp({
-      agentStore: fakeAgentStore({
-        async getAgentReputation() {
-          throw new Error('db down');
-        },
-      }),
-    });
-
-    expect((await missing.request('/api/agents/8453/42/reputation')).status).toBe(404);
-    expect((await missing.request('/api/agents/x/42/reputation')).status).toBe(400);
-    expect((await failing.request('/api/agents/8453/42/reputation')).status).toBe(503);
-  });
-});
-
 describe('network routes', () => {
   test('lists networks', async () => {
     const response = await testApp().request('/api/networks');
@@ -708,18 +638,6 @@ describe('network routes', () => {
   });
 });
 
-describe('GET /api/reputation/spec', () => {
-  test('serves the published formula with a long cache', async () => {
-    const response = await testApp().request('/api/reputation/spec');
-    const body = reputationSpecSchema.parse(await response.json());
-
-    expect(response.status).toBe(200);
-    expect(body.formulaVersion).toBe('rep-1.0');
-    expect(body.steps.map((step) => step.id)).toContain('prior');
-    expect(response.headers.get('cache-control')).toContain('stale-while-revalidate');
-  });
-});
-
 describe('without a database', () => {
   test('answers 503 on every primary route', async () => {
     const previous = process.env['DATABASE_URL'];
@@ -749,7 +667,7 @@ describe('with a database URL', () => {
 
     try {
       const app = testApp();
-      const response = await app.request('/api/reputation/spec');
+      const response = await app.request('/api/agents');
 
       expect(response.status).toBe(200);
     } finally {

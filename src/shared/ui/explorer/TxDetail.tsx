@@ -1,37 +1,30 @@
-import { sourceFor, type ChainInfo } from '../../lib/explorer';
+import type { ChainInfo } from '../../lib/explorer';
 import type { FeedbackStats } from '../../lib/explorer/data/feedbackStats';
 import { buildReputationReport } from '../../lib/explorer/data/reputation/report';
-import { evaluateTxDetail } from '../../lib/explorer/data/txChecks';
-import { loadTxFacts } from '../../lib/explorer/data/txDetail';
-import type { AgentDetail, Feedback } from '../../lib/explorer/data/types';
-import { useAsync } from '../../lib/explorer/hooks/useAsync';
+import { evaluateTxDetail, type TxDetailFacts } from '../../lib/explorer/data/txChecks';
+import type { AgentDetail } from '../../lib/explorer/data/types';
 import { TxDetailBand } from './TxDetailBand';
 import { TxDetailGroups } from './TxDetailGroups';
-import { TxDetailHead } from './TxDetailHead';
 import { TxDetailSkeleton } from './TxDetailSkeleton';
 import { txContext } from './txDetailView';
+
+type FactsState = {
+  data?: TxDetailFacts | null | undefined;
+  error?: string | undefined;
+  loading: boolean;
+  reload: () => void;
+};
 
 type Props = {
   chain: ChainInfo;
   agent: AgentDetail;
-  row: Feedback;
-  index: number;
-  stats: FeedbackStats;
+  index?: number | undefined;
+  stats?: FeedbackStats | undefined;
+  facts: FactsState;
 };
 
-export function TxDetail({ chain, agent, row, index, stats }: Props) {
-  const facts = useAsync(async () => {
-    const { source, rpcClient } = await sourceFor(chain);
-
-    return loadTxFacts({
-      chain,
-      client: rpcClient,
-      source,
-      tokenId: agent.tokenId,
-      row,
-      feedback: agent.feedback,
-    });
-  }, [chain.chainId, agent.tokenId, index]);
+export function TxDetail({ chain, agent, index, stats, facts }: Props) {
+  if (index === undefined || !stats) return null;
 
   const self = [agent.owner, agent.agentWallet].filter(
     (address): address is NonNullable<typeof address> => address != null
@@ -45,7 +38,9 @@ export function TxDetail({ chain, agent, row, index, stats }: Props) {
 
   return (
     <section className="tx-detail" aria-label="Tx detail">
-      <TxDetailHead chain={chain} facts={facts.data} />
+      <div className="tx-detail-head">
+        <h2>Tx detail</h2>
+      </div>
       {facts.error ? (
         <p className="tx-detail-state">
           Could not load the tx detail: {facts.error}{' '}

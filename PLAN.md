@@ -1,8 +1,7 @@
 # Independent ERC-8004 Indexer & Published `rep-1.0` Reputation
 
 > **Status: implemented.** This is the original implementation checklist, kept for history. The
-> shipped architecture is recorded in [ADR 0006](docs/adr/0006-onchain-indexer-and-independent-reputation.md)
-> and the published formula in [`docs/reputation-spec-v1.md`](docs/reputation-spec-v1.md).
+> shipped architecture is recorded in [ADR 0006](docs/adr/0006-onchain-indexer-and-independent-reputation.md).
 
 ## Implementation Checklist
 
@@ -11,7 +10,7 @@
 - [x] **Phase 3**: Implement reorg-safe event indexer (`eventDecoder`, adaptive `chunker`, `reorg` handler, `syncChain`), SSRF-safe `metadataWorker`, `rep-1.0` materializer (`scorer`), and CLI worker entrypoint with unit tests
 - [x] **Phase 4**: Replace `server/scanAgents.ts` proxy with PostgreSQL stores, update `shared/schemas.ts` and OpenAPI, add `/api/reputation/spec`, `/api/agents/:chainId/:tokenId/reputation`, and `/api/networks/:chainId/stats`, switch Vercel output to Node runtime
 - [x] **Phase 5**: Migrate frontend (`AgentsPage`, `NetworkPage`, `Starred`/`Pinned`, `AgentPage`) to owned API + `rep-1.0` scores while keeping 8004scan strictly for the comparison tile and `CompareTab`; prune unused 8004scan fetchers
-- [x] **Phase 6**: Publish `docs/reputation-spec-v1.md`, ADR 0006 superseding ADR 0005, update `/docs` pages and `README.md`
+- [x] **Phase 6**: Record ADR 0006 superseding ADR 0005, update `/docs` pages and `README.md`
 - [x] **Phase 7**: Run `bun run validate`, Postgres integration tests, Playwright E2E, and verify 8004scan is never called on primary list/network paths
 
 ---
@@ -215,7 +214,6 @@ Switch every primary UI view from 8004scan data/scores to our own API & `rep-1.0
 
 ## Phase 6: Publish Formula Specification, Docs & ADR
 
-- Create [docs/reputation-spec-v1.md](docs/reputation-spec-v1.md).
 - Create [docs/adr/0006-onchain-indexer-and-independent-reputation.md](docs/adr/0006-onchain-indexer-and-independent-reputation.md) superseding [docs/adr/0005-agent-list-proxy.md](docs/adr/0005-agent-list-proxy.md).
 - Update `/docs` pages and `README.md`.
 

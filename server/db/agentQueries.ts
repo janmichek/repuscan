@@ -43,6 +43,11 @@ export function listFilters(query: AgentsQuery): Where {
     params.push(query.chain);
   }
 
+  if (query.owner) {
+    clauses.push(`a.owner = $${params.length + 1}`);
+    params.push(query.owner.toLowerCase());
+  }
+
   if (query.q) {
     const at = params.length + 1;
     clauses.push(

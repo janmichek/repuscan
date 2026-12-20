@@ -35,7 +35,7 @@ describe('FeedbackDetailSummary', () => {
       />
     );
 
-    const link = screen.getByRole('link', { name: 'Atlas Broker ↗' });
+    const link = screen.getByRole('link', { name: 'Atlas Broker' });
 
     expect(link.getAttribute('href')).toBe('/agents/base/123');
   });

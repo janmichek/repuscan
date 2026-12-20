@@ -1,4 +1,6 @@
 import {
+  shortAddress,
+  txExplorerUrl,
   useDocumentTitle,
   type AgentDetail,
   type ChainInfo,
@@ -11,9 +13,10 @@ type Props = {
   chain: ChainInfo;
   agent: AgentDetail;
   row: Feedback;
+  txHash?: string | undefined;
 };
 
-export function FeedbackDetailHeader({ name, chain, agent, row }: Props) {
+export function FeedbackDetailHeader({ name, chain, agent, row, txHash }: Props) {
   const heading = row.index !== undefined ? `Feedback #${row.index}` : 'Feedback detail';
   useDocumentTitle(`${heading} · ${name} · ${chain.name}`);
 
@@ -27,6 +30,18 @@ export function FeedbackDetailHeader({ name, chain, agent, row }: Props) {
         </>
       }
       meta={row.revoked ? <span className="chip">revoked</span> : null}
+      actions={
+        txHash ? (
+          <a
+            href={txExplorerUrl(chain, txHash)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mono"
+          >
+            {shortAddress(txHash)} ↗
+          </a>
+        ) : undefined
+      }
     />
   );
 }

@@ -35,27 +35,6 @@ const feedbackSchema = z.object({
   responses: z.array(feedbackResponseSchema),
 });
 
-export const reputationSpecSchema = z.object({
-  formulaVersion: z.literal('rep-1.0'),
-  params: z.object({
-    alpha0: z.number(),
-    mu0: z.number(),
-    unitWindowDays: z.number(),
-    halfLifeDays: z.number(),
-    fakeTarget: z.number(),
-  }),
-  confidenceRules: z.object({
-    thinWeight: z.number(),
-    thinWallets: z.number(),
-    strongWeight: z.number(),
-    strongNeff: z.number(),
-    dominantShare: z.number(),
-  }),
-  kinds: z.array(z.object({ kind: kindSchema, label: z.string(), rule: z.string() })),
-  steps: z.array(z.object({ id: z.string(), label: z.string(), rule: z.string() })),
-  specUrl: z.string(),
-});
-
 const reputationReportSchema = z.object({
   score: z.number().nullable(),
   interval: z.tuple([z.number(), z.number()]).nullable(),
@@ -170,8 +149,6 @@ export const agentDetailResponseSchema = z.object({
   tagScales: tagScalesSchema,
   feedback: z.array(feedbackSchema),
 });
-
-export type ReputationSpec = z.infer<typeof reputationSpecSchema>;
 
 export type AgentReputationResponse = z.infer<typeof agentReputationResponseSchema>;
 

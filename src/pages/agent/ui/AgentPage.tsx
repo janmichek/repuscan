@@ -55,8 +55,8 @@ export function AgentPage() {
   const overviewTop = fileLoading ? (
     <div className="skeleton-stack description" aria-busy="true">
       <span className="sr-only">Loading registration file</span>
-      <Skeleton block width="88%" />
-      <Skeleton block width="64%" />
+      <Skeleton block width="88%" height="1.5em" />
+      <Skeleton block width="64%" height="1.5em" />
     </div>
   ) : file?.description ? (
     <section className="agent-description" aria-label="Agent description">
@@ -74,7 +74,6 @@ export function AgentPage() {
   return (
     <>
       <EntityHead
-        kicker="Agent"
         mark={
           <AgentAvatar
             large
@@ -84,7 +83,7 @@ export function AgentPage() {
             seed={`${chain.chainId}:${agent.tokenId.toString()}`}
           />
         }
-        title={fileLoading ? <Skeleton width="12em" height="1.2em" /> : name}
+        title={fileLoading ? <Skeleton width="10em" height="1.1em" /> : name}
         subtitle={`#${agent.tokenId.toString()}`}
         meta={
           <>

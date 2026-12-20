@@ -8,12 +8,12 @@ function agentCountLabel(
 ) {
   if (unindexed) return <span className="agents-count">not indexed yet</span>;
 
-  if (loading) return <Skeleton width="7em" height="0.8em" />;
+  if (loading) return <Skeleton width="7em" height="22px" radius="999px" />;
 
   if (total === undefined) {
     if (readingLive) return null;
 
-    return <Skeleton width="7em" height="0.8em" />;
+    return <Skeleton width="7em" height="22px" radius="999px" />;
   }
 
   return <span className="agents-count">AGENTS ({total.toLocaleString()})</span>;

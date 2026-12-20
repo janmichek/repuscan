@@ -136,9 +136,8 @@ Environment: `DATABASE_URL`, optional `INDEXER_CHAINS` / `INDEXER_PRIMARY_CHAINS
 
 ## Reputation
 
-The published specification is [`docs/reputation-spec-v1.md`](docs/reputation-spec-v1.md) and
-[ADR 0006](docs/adr/0006-onchain-indexer-and-independent-reputation.md). The implementation is
-`shared/reputation/`; the indexer and the browser run the same code:
+The score is described in [ADR 0006](docs/adr/0006-onchain-indexer-and-independent-reputation.md).
+The implementation is `shared/reputation/`; the indexer and the browser run the same code:
 
 - ratings only; telemetry, outcomes, metrics and unknown tags never enter the score;
 - self-reviews from owner or agent wallet are excluded;

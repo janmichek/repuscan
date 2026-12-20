@@ -4,14 +4,12 @@ export { fetchNetworkHealth, type NetworkHealth } from './networkHealth';
 
 export {
   fetchAgentDetail,
-  fetchAgentReputation,
   fetchAgents,
   fetchFeedbacks,
   fetchNetworks,
   fetchNetworkStats,
   fetchOwnerDirectory,
   fetchOwners,
-  fetchReputationSpec,
   fetchReviewers,
   type AgentListQuery,
   type AgentsQuery,

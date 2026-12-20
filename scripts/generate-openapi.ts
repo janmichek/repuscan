@@ -6,7 +6,6 @@ import {
   agentDetailResponseSchema,
   agentPageSchema,
   agentQueryFields,
-  agentReputationResponseSchema,
   feedbackPageSchema,
   feedbackQueryFields,
   fetchJsonQueryFields,
@@ -17,7 +16,6 @@ import {
   ownerDirectorySchema,
   ownerQueryFields,
   probeResultSchema,
-  reputationSpecSchema,
   reviewerPageSchema,
   reviewerQueryFields,
   starListSchema,
@@ -100,13 +98,6 @@ const document = {
         responses: { 200: ok('Indexed agent', agentDetailResponseSchema) },
       },
     },
-    '/api/agents/{chainId}/{tokenId}/reputation': {
-      get: {
-        operationId: 'getAgentReputation',
-        parameters: [path('chainId'), path('tokenId')],
-        responses: { 200: ok('rep-1.0 report', agentReputationResponseSchema) },
-      },
-    },
     '/api/stars/{address}': {
       get: {
         operationId: 'listStars',
@@ -148,12 +139,6 @@ const document = {
         operationId: 'getNetworkHealth',
         parameters: [path('chainId')],
         responses: { 200: ok('Network health', networkHealthSchema) },
-      },
-    },
-    '/api/reputation/spec': {
-      get: {
-        operationId: 'getReputationSpec',
-        responses: { 200: ok('Published rep-1.0 specification', reputationSpecSchema) },
       },
     },
     '/api/probe': {

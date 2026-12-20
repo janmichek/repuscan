@@ -120,9 +120,6 @@
   {:from :shared.ui.explorer.TxDetailSkeleton,
    :to :shared.ui.explorer.Skeleton,
    :kind :dependency}
-  {:from :shared.ui.explorer.TxDetail,
-   :to :shared.ui.explorer.TxDetailHead,
-   :kind :dependency}
   {:from :shared.ui.explorer.reputation.MethodsTab,
    :to :shared.lib.explorer.data.reputation.report,
    :kind :dependency}
@@ -168,6 +165,7 @@
    :to :shared.lib.explorer.format,
    :kind :dependency}
   {:from :pages.owner.ui.OwnerClonePanel, :to :at.tanstack, :kind :dependency}
+  {:from :pages.owner.ui.useOwnerAllChains, :to :shared.lib.explorer, :kind :dependency}
   {:from :shared.ui.explorer.reputation.ReputationPanel,
    :to :at.tanstack,
    :kind :dependency}
@@ -189,6 +187,7 @@
   {:from :pages.reviewer.ui.ReviewerTabs,
    :to :pages.reviewer.ui.ReviewerOverview,
    :kind :dependency}
+  {:from :shared.lib.explorer, :to :shared.lib.explorer.data.txDetail, :kind :dependency}
   {:from :pages.owners.ui.OwnerRow,
    :to :pages.owners.ui.OwnerNetworksCell,
    :kind :dependency}
@@ -199,6 +198,11 @@
    :kind :dependency}
   {:from :shared.ui.explorer.reputation.OverviewCharts,
    :to :shared.lib.explorer.data.reputation.report,
+   :kind :dependency}
+  {:from :pages.owner.ui.OwnerPage, :to :pages.owner.ui.OwnerAllPage, :kind :dependency}
+  {:from :pages.owner.ui.OwnerAllPage, :to :react, :kind :dependency}
+  {:from :shared.ui.marks.avatarComet,
+   :to :shared.ui.marks.avatarHalftoneArt,
    :kind :dependency}
   {:from :shared.ui.explorer.PageIconMark,
    :to :shared.ui.marks.geometry,
@@ -345,6 +349,7 @@
    :to :shared.lib.explorer.stars.useStars,
    :kind :dependency}
   {:from :app.PrivyBoundary, :to :react, :kind :dependency}
+  {:from :shared.ui.marks.AvatarHalftone, :to :react, :kind :dependency}
   {:from :shared.ui.explorer.reputation.ReviewerWalletCell,
    :to :shared.lib.explorer.data.reviewerInsights,
    :kind :dependency}
@@ -368,9 +373,6 @@
    :kind :dependency}
   {:from :shared.ui.explorer.PanelTable,
    :to :shared.ui.explorer.TableWrap,
-   :kind :dependency}
-  {:from :pages.owner.ui.OwnerPage,
-   :to :pages.owner.ui.useOwnerClones,
    :kind :dependency}
   {:from :pages.feedbacks.ui.FeedbacksContent, :to :shared.ui, :kind :dependency}
   {:from :pages.agents.ui.AgentRow,
@@ -408,6 +410,7 @@
    :kind :dependency}
   {:from :pages.reviewer.ui.ReviewerHabitSignals, :to :react, :kind :dependency}
   {:from :app.Topbar, :to :at.tanstack, :kind :dependency}
+  {:from :pages.owner.ui.OwnerAllPage, :to :at.tanstack, :kind :dependency}
   {:from :shared.lib.explorer.hooks.useScanScore,
    :to :shared.lib.explorer.hooks.useAsync,
    :kind :dependency}
@@ -483,6 +486,9 @@
    :to :pages.docs.ui.DocsSectionHead,
    :kind :dependency}
   {:from :shared.ui.explorer.reputation.ReputationPanel, :to :react, :kind :dependency}
+  {:from :pages.owner.ui.OwnerAllPage,
+   :to :pages.owner.ui.useOwnerAllChains,
+   :kind :dependency}
   {:from :shared.lib.explorer.data.metricsGuide,
    :to :shared.lib.explorer.data.ownerScale,
    :kind :dependency}
@@ -499,7 +505,6 @@
   {:from :pages.owner.ui.AgentRow,
    :to :pages.owner.ui.AgentServicesCell,
    :kind :dependency}
-  {:from :pages.docs.ui.CalibrationTable, :to :shared.ui, :kind :dependency}
   {:from :pages.docs.ui.DocsPage, :to :at.tanstack, :kind :dependency}
   {:from :shared.ui.marks.ChainIcon, :to :shared.ui.marks.hash, :kind :dependency}
   {:from :shared.ui.explorer.StatTiles,
@@ -543,6 +548,9 @@
   {:from :pages.reviewer.ui.ReviewerFundingNote,
    :to :shared.lib.explorer,
    :kind :dependency}
+  {:from :pages.owner.ui.OwnerChainSection,
+   :to :pages.owner.ui.ownerSearch,
+   :kind :dependency}
   {:from :pages.reviewers.ui.ReviewersPage, :to :shared.lib.explorer, :kind :dependency}
   {:from :shared.lib.explorer.data.reviewerLabelDocs,
    :to :shared.lib.explorer.data.docsAnchors,
@@ -563,6 +571,9 @@
    :kind :dependency}
   {:from :pages.network.ui.LookalikeAgentLinks, :to :shared.ui, :kind :dependency}
   {:from :shared.lib.explorer.hooks.useAsync, :to :react, :kind :dependency}
+  {:from :pages.owner.ui.OwnerChainPage,
+   :to :pages.owner.ui.useOwnerAgents,
+   :kind :dependency}
   {:from :pages.reviewer.ui.ReviewerTabs, :to :shared.lib.explorer, :kind :dependency}
   {:from :pages.feedbacks.ui.feedbackDetailFallback, :to :react, :kind :dependency}
   {:from :shared.ui.explorer.ColumnChart,
@@ -586,10 +597,10 @@
    :kind :dependency}
   {:from :pages.owner.ui.OwnerPager, :to :shared.ui, :kind :dependency}
   {:from :pages.owner.ui.AgentRow, :to :at.tanstack, :kind :dependency}
-  {:from :shared.ui, :to :shared.ui.explorer.PageHeader, :kind :dependency}
-  {:from :shared.ui.explorer.TxDetail,
-   :to :shared.lib.explorer.data.txDetail,
+  {:from :shared.ui.marks.AgentAvatarGlyph,
+   :to :shared.ui.marks.avatarArt,
    :kind :dependency}
+  {:from :shared.ui, :to :shared.ui.explorer.PageHeader, :kind :dependency}
   {:from :app.PrivyWalletBridge, :to :shared.lib.explorer, :kind :dependency}
   {:from :shared.ui.explorer.reputation.ReviewerElsewhereCell,
    :to :shared.ui.explorer.Hint,
@@ -601,7 +612,6 @@
   {:from :shared.ui.explorer.feedbackListTypes,
    :to :shared.lib.explorer.data.feedbackStats,
    :kind :dependency}
-  {:from :pages.docs.ui.DocsPage, :to :pages.docs.ui.DocsApi, :kind :dependency}
   {:from :shared.ui.explorer.reputation.ScoreStepRow,
    :to :shared.ui.explorer.Hint,
    :kind :dependency}
@@ -630,6 +640,7 @@
   {:from :shared.ui.explorer.reputation.ReviewersTable,
    :to :shared.lib.explorer,
    :kind :dependency}
+  {:from :pages.feedbacks.ui.FeedbackDetailPage, :to :react, :kind :dependency}
   {:from :shared.ui.explorer.reputation.OverviewCharts,
    :to :shared.lib.explorer.data.types,
    :kind :dependency}
@@ -643,9 +654,11 @@
   {:from :pages.reviewer.ui.ReviewerTabs,
    :to :pages.reviewer.ui.ReviewerAgentsTable,
    :kind :dependency}
-  {:from :pages.owner.ui.OwnerPage, :to :shared.ui, :kind :dependency}
   {:from :shared.ui.explorer.AgentHeadSkeleton,
    :to :shared.ui.explorer.Skeleton,
+   :kind :dependency}
+  {:from :shared.ui.marks.AgentAvatarGlyph,
+   :to :shared.ui.marks.AvatarSpecks,
    :kind :dependency}
   {:from :shared.lib.explorer,
    :to :shared.lib.explorer.data.reputation.score,
@@ -714,8 +727,12 @@
   {:from :pages.reviewers.ui.ReviewersPage,
    :to :pages.reviewers.ui.ReviewersContent,
    :kind :dependency}
+  {:from :pages.owner.ui.OwnerChainPage, :to :shared.ui, :kind :dependency}
   {:from :pages.starred.ui.StarLink, :to :shared.lib.explorer, :kind :dependency}
   {:from :pages.agents.ui.useAgentsFeed, :to :react, :kind :dependency}
+  {:from :shared.ui.marks.AvatarHalftone,
+   :to :shared.ui.marks.avatarHalftoneArt,
+   :kind :dependency}
   {:from :pages.owner.ui.OwnerAgentsTable,
    :to :pages.owner.ui.AgentRow,
    :kind :dependency}
@@ -750,12 +767,13 @@
   {:from :shared.ui.explorer.reputation.ReviewerElsewhereCell,
    :to :shared.lib.explorer,
    :kind :dependency}
+  {:from :shared.ui.marks.avatarArt, :to :shared.ui.marks.hash, :kind :dependency}
   {:from :shared.ui.explorer.CopyNoteButton, :to :react, :kind :dependency}
   {:from :shared.lib.explorer.data.subgraph,
    :to :shared.lib.explorer.chains,
    :kind :dependency}
-  {:from :pages.owner.ui.OwnerPage,
-   :to :pages.owner.ui.OwnerClonePanel,
+  {:from :pages.owner.ui.OwnerAllPage,
+   :to :pages.owner.ui.useOwnerSearch,
    :kind :dependency}
   {:from :shared.ui, :to :shared.ui.explorer.tableColumns, :kind :dependency}
   {:from :pages.feedbacks.ui.FeedbacksReviewerCell, :to :at.tanstack, :kind :dependency}
@@ -826,9 +844,13 @@
    :to :pages.network.ui.NetworkBody,
    :kind :dependency}
   {:from :shared.ui.explorer.TileBox, :to :shared.ui.explorer.Hint, :kind :dependency}
+  {:from :pages.owner.ui.OwnerAllPage,
+   :to :pages.owner.ui.OwnerChainSection,
+   :kind :dependency}
   {:from :pages.network.ui.NetworkPage, :to :shared.lib.explorer, :kind :dependency}
   {:from :pages.network.ui.NetworkCharts, :to :shared.lib.explorer, :kind :dependency}
   {:from :shared.ui.marks.AgentAvatar, :to :react, :kind :dependency}
+  {:from :pages.owner.ui.useOwnerAllChains, :to :shared.api, :kind :dependency}
   {:from :shared.ui.explorer.FeedbackValueCell,
    :to :shared.lib.explorer.data.types,
    :kind :dependency}
@@ -958,6 +980,9 @@
    :kind :dependency}
   {:from :pages.agents.ui.AgentList, :to :shared.ui, :kind :dependency}
   {:from :pages.docs.ui.DocsPage, :to :pages.docs.ui.DocsRules, :kind :dependency}
+  {:from :pages.owner.ui.OwnerChainPage,
+   :to :pages.owner.ui.OwnerClonePanel,
+   :kind :dependency}
   {:from :shared.lib.explorer.hooks.useNetworksStatus,
    :to :shared.api,
    :kind :dependency}
@@ -967,10 +992,17 @@
   {:from :shared.ui.explorer.reputation.MethodsAlternatives,
    :to :shared.ui.explorer.StatTiles,
    :kind :dependency}
+  {:from :pages.owner.ui.OwnerChainPage,
+   :to :pages.owner.ui.useOwnerClones,
+   :kind :dependency}
   {:from :shared.ui.explorer.reputation.ReputationPanel,
    :to :shared.ui.explorer.StatTiles,
    :kind :dependency}
+  {:from :pages.owner.ui.OwnerChainSection, :to :shared.ui, :kind :dependency}
   {:from :app.routes, :to :app.Layout, :kind :dependency}
+  {:from :pages.owner.ui.OwnerChainSection,
+   :to :pages.owner.ui.useOwnerAllChains,
+   :kind :dependency}
   {:from :shared.ui.explorer.reputation.ReviewersTab,
    :to :shared.lib.explorer.hooks.useReviewerInsights,
    :kind :dependency}
@@ -987,7 +1019,13 @@
   {:from :shared.ui.explorer.reputation.ReviewerRowView,
    :to :shared.ui.explorer.reputation.reviewerRow,
    :kind :dependency}
+  {:from :pages.owner.ui.OwnerChainPage,
+   :to :pages.owner.ui.OwnerHead,
+   :kind :dependency}
   {:from :pages.feedbacks.ui.FeedbacksAgentCell, :to :shared.ui, :kind :dependency}
+  {:from :shared.ui.marks.AgentAvatar,
+   :to :shared.ui.marks.AvatarCometMark,
+   :kind :dependency}
   {:from :pages.owners.ui.OwnersPage, :to :shared.ui, :kind :dependency}
   {:from :app.routes, :to :zod, :kind :dependency}
   {:from :shared.ui.AddressEntityHead, :to :shared.lib.explorer, :kind :dependency}
@@ -1090,8 +1128,8 @@
   {:from :shared.ui.explorer.reputation.MethodsResponsiveness,
    :to :react,
    :kind :dependency}
-  {:from :pages.docs.ui.DocsCalibration,
-   :to :pages.docs.ui.DocsSectionHead,
+  {:from :shared.ui.marks.AvatarSpecks,
+   :to :shared.ui.marks.avatarArt,
    :kind :dependency}
   {:from :pages.owners, :to :pages.owners.ui.ownersSearch, :kind :dependency}
   {:from :pages.reviewer.ui.useReviewerFeed, :to :react, :kind :dependency}
@@ -1173,12 +1211,18 @@
    :to :shared.lib.explorer.data.types,
    :kind :dependency}
   {:from :shared.ui, :to :shared.ui.explorer.FeedbackList, :kind :dependency}
+  {:from :shared.ui.marks.AgentAvatarGlyph,
+   :to :shared.ui.marks.AvatarCometMark,
+   :kind :dependency}
   {:from :shared.lib.explorer.hooks.useReviewerInsights, :to :react, :kind :dependency}
   {:from :pages.owner.ui.useOwnerAgents,
    :to :pages.owner.ui.useOwnerList,
    :kind :dependency}
   {:from :shared.ui.explorer.EntityHead, :to :react, :kind :dependency}
   {:from :pages.reviewer.ui.ReviewerContent, :to :react, :kind :dependency}
+  {:from :pages.owner.ui.useOwnerAllChains,
+   :to :pages.owner.ui.ownerSearch,
+   :kind :dependency}
   {:from :shared.ui, :to :shared.ui.marks.AgentAvatar, :kind :dependency}
   {:from :pages.reviewers.ui.ReviewersContent,
    :to :pages.reviewers.ui.ReviewersTable,
@@ -1321,6 +1365,9 @@
   {:from :shared.ui.explorer.reputation.ReviewerWalletCell,
    :to :shared.ui.explorer.Hint,
    :kind :dependency}
+  {:from :pages.owner.ui.OwnerPage,
+   :to :pages.owner.ui.OwnerChainPage,
+   :kind :dependency}
   {:from :shared.lib.explorer.hooks.useFeedbacks,
    :to :shared.lib.explorer.format,
    :kind :dependency}
@@ -1348,6 +1395,9 @@
   {:from :shared.ui.explorer.txDetailView,
    :to :shared.lib.explorer.data.txChecks,
    :kind :dependency}
+  {:from :shared.ui.marks.avatarHalftoneArt,
+   :to :shared.ui.marks.hash,
+   :kind :dependency}
   {:from :shared.ui.explorer.Hint, :to :react-dom, :kind :dependency}
   {:from :shared.ui.explorer.ColumnChart,
    :to :shared.ui.explorer.palette,
@@ -1359,9 +1409,6 @@
   {:from :pages.agents.ui.useAgentsSearchState, :to :at.tanstack, :kind :dependency}
   {:from :pages.agent.ui.AgentIdentityTab, :to :shared.ui, :kind :dependency}
   {:from :pages.agents.ui.cells.AgentChainCell, :to :shared.ui, :kind :dependency}
-  {:from :shared.ui.explorer.TxDetail,
-   :to :shared.lib.explorer.hooks.useAsync,
-   :kind :dependency}
   {:from :pages.docs.ui.DocsMetricCard, :to :pages.docs.ui.docsTypes, :kind :dependency}
   {:from :shared.ui.explorer.reputation.MethodsTab,
    :to :shared.ui.explorer.reputation.MethodsAlternatives,
@@ -1380,6 +1427,9 @@
    :kind :dependency}
   {:from :pages.network.ui.networkTiles, :to :shared.ui, :kind :dependency}
   {:from :shared.api, :to :shared.api.stars, :kind :dependency}
+  {:from :pages.owner.ui.OwnerChainPage,
+   :to :pages.owner.ui.OwnerTiles,
+   :kind :dependency}
   {:from :shared.ui.explorer.ReviewerChip,
    :to :shared.lib.explorer.data.reviewerProfile,
    :kind :dependency}
@@ -1412,9 +1462,6 @@
   {:from :shared.ui.explorer.reputation.OverviewTab,
    :to :shared.lib.explorer.data.reputation.report,
    :kind :dependency}
-  {:from :pages.docs.ui.DocsCalibration,
-   :to :pages.docs.ui.CalibrationTable,
-   :kind :dependency}
   {:from :pages.agents.ui.AgentRow, :to :shared.lib.explorer, :kind :dependency}
   {:from :shared.lib.explorer.hooks.usePinnedAgents,
    :to :shared.lib.explorer.useNetworkEnv,
@@ -1428,6 +1475,9 @@
    :kind :implements}
   {:from :shared.ui.explorer.TxDetail,
    :to :shared.ui.explorer.TxDetailSkeleton,
+   :kind :dependency}
+  {:from :pages.owner.ui.OwnerChainPage,
+   :to :pages.owner.ui.OwnerStatus,
    :kind :dependency}
   {:from :pages.docs.ui.DocsMetricGroup,
    :to :pages.docs.ui.DocsMetricCard,
@@ -1524,6 +1574,9 @@
    :kind :dependency}
   {:from :pages.owners.ui.OwnerLatestCell, :to :shared.ui, :kind :dependency}
   {:from :pages.agent.ui.AgentPage, :to :shared.lib.explorer, :kind :dependency}
+  {:from :shared.ui.marks.AvatarCometMark,
+   :to :shared.ui.marks.avatarComet,
+   :kind :dependency}
   {:from :pages.reviewer.ui.FundingAttribution,
    :to :shared.lib.explorer,
    :kind :dependency}
@@ -1534,12 +1587,15 @@
   {:from :shared.lib.explorer.hooks.useFeedbacks,
    :to :shared.lib.explorer.hooks.useScope,
    :kind :dependency}
-  {:from :shared.ui.explorer.TxDetailHead, :to :shared.lib.explorer, :kind :dependency}
+  {:from :pages.owner.ui.OwnerChainSection,
+   :to :pages.owner.ui.OwnerAgentsTable,
+   :kind :dependency}
   {:from :shared.ui.explorer.TxDetail,
    :to :shared.ui.explorer.TxDetailBand,
    :kind :dependency}
   {:from :shared.ui, :to :shared.ui.explorer.ChainName, :kind :dependency}
   {:from :pages.owner.ui.OwnerTiles, :to :shared.lib.explorer, :kind :dependency}
+  {:from :shared.ui.marks.AgentAvatar, :to :shared.ui.marks.avatarArt, :kind :dependency}
   {:from :pages.reviewer.ui.ReviewerAgentsTable,
    :to :pages.reviewer.ui.ReviewerTablePanel,
    :kind :dependency}
@@ -1632,10 +1688,10 @@
   {:from :pages.owners.ui.OwnerRow, :to :shared.ui, :kind :dependency}
   {:from :shared.lib.explorer.stars, :to :shared.api, :kind :dependency}
   {:from :shared.ui.wallet.SignInPrompt, :to :react, :kind :dependency}
-  {:from :pages.owner.ui.OwnerPage, :to :pages.owner.ui.OwnerHead, :kind :dependency}
   {:from :shared.ui.explorer.FeedbackRepliesCell,
    :to :shared.ui.explorer.Hint,
    :kind :dependency}
+  {:from :shared.ui.marks.avatarArt, :to :shared.ui.marks.avatarComet, :kind :dependency}
   {:from :shared.ui.explorer.TileMeterView,
    :to :shared.ui.explorer.TileGauge,
    :kind :dependency}
@@ -1710,6 +1766,7 @@
    :to :shared.lib.explorer.data.reputation.report,
    :kind :dependency}
   {:from :shared.lib.explorer.stars.useStars, :to :react, :kind :dependency}
+  {:from :pages.owner.ui.OwnerAllPage, :to :pages.owner.ui.OwnerHead, :kind :dependency}
   {:from :shared.api.client, :to :shared.api.http, :kind :dependency}
   {:from :shared.lib.explorer.data.feedbackStats,
    :to :shared.lib.explorer.data.scores,
@@ -1758,7 +1815,9 @@
    :to :shared.lib.explorer,
    :kind :dependency}
   {:from :shared.api.client, :to :zod, :kind :dependency}
-  {:from :pages.owner.ui.OwnerPage, :to :pages.owner.ui.OwnerTiles, :kind :dependency}
+  {:from :shared.ui.marks.AgentAvatarGlyph,
+   :to :shared.ui.marks.AvatarHalftone,
+   :kind :dependency}
   {:from :shared.ui.explorer.reputation.MethodsDownload,
    :to :shared.ui.explorer.reputation.methodsDownloadData,
    :kind :dependency}
@@ -1768,7 +1827,6 @@
   {:from :shared.lib.explorer.hooks.useReviewerInsights,
    :to :shared.lib.explorer.data.funding,
    :kind :dependency}
-  {:from :pages.docs.ui.DocsPage, :to :pages.docs.ui.DocsCalibration, :kind :dependency}
   {:from :pages.network.ui.NetworkLatestRow, :to :shared.lib.explorer, :kind :dependency}
   {:from :pages.reviewer.ui.ReviewerOverview,
    :to :pages.reviewer.ui.ReviewerHabitSignals,
@@ -1851,6 +1909,7 @@
   {:from :shared.ui.explorer.FeedbackTagsCell,
    :to :shared.lib.explorer.data.types,
    :kind :dependency}
+  {:from :pages.owner.ui.OwnerPage, :to :at.tanstack, :kind :dependency}
   {:from :pages.docs.ui.DocsMetrics,
    :to :pages.docs.ui.DocsMetricGroup,
    :kind :dependency}
@@ -1862,7 +1921,6 @@
   {:from :shared.ui.explorer.FeedbackWhenCell,
    :to :shared.lib.explorer,
    :kind :dependency}
-  {:from :pages.owner.ui.OwnerPage, :to :pages.owner.ui.OwnerStatus, :kind :dependency}
   {:from :shared.ui.explorer.FeedbackReviewerCell,
    :to :shared.lib.explorer,
    :kind :dependency}
@@ -1921,7 +1979,6 @@
   {:from :features.env-switch.ui.EnvSwitch, :to :shared.ui, :kind :dependency}
   {:from :pages.reviewers, :to :pages.reviewers.ui.ReviewersPage, :kind :dependency}
   {:from :pages.docs.ui.DocsOwnerScale, :to :shared.lib.explorer, :kind :dependency}
-  {:from :shared.ui.marks.AgentAvatar, :to :shared.ui.marks.hash, :kind :dependency}
   {:from :shared.ui.explorer.FeedbackList,
    :to :shared.ui.explorer.EmptyState,
    :kind :dependency}
@@ -1989,6 +2046,7 @@
   {:from :shared.lib.explorer.data.txDetail,
    :to :shared.lib.explorer.chains,
    :kind :dependency}
+  {:from :pages.owner.ui.OwnerPage, :to :shared.lib.explorer, :kind :dependency}
   {:from :shared.ui.marks.identiconArt, :to :shared.ui.marks.hash, :kind :dependency}
   {:from :shared.lib.explorer.hooks.useReviewers,
    :to :shared.lib.explorer.hooks.useScope,
@@ -1999,6 +2057,9 @@
    :kind :dependency}
   {:from :pages.agent.ui.AgentPage, :to :shared.ui, :kind :dependency}
   {:from :pages.network.ui.NetworkLatest, :to :shared.lib.explorer, :kind :dependency}
+  {:from :shared.ui.marks.avatarArt,
+   :to :shared.ui.marks.avatarHalftoneArt,
+   :kind :dependency}
   {:from :shared.ui.explorer.TxDetail,
    :to :shared.lib.explorer.data.feedbackStats,
    :kind :dependency}
@@ -2080,6 +2141,7 @@
   {:from :shared.ui.explorer.reputation.CompareTab, :to :react, :kind :dependency}
   {:from :pages.agents.ui.cells.AgentScoreCell, :to :react, :kind :dependency}
   {:from :shared.ui.explorer.FeedbackList, :to :shared.lib.explorer, :kind :dependency}
+  {:from :shared.ui.marks.avatarComet, :to :shared.ui.marks.hash, :kind :dependency}
   {:from :pages.starred.ui.StarredPage,
    :to :pages.starred.ui.useStarStats,
    :kind :dependency}
@@ -2108,9 +2170,7 @@
    :to :pages.agents.ui.agentsSearch,
    :kind :dependency}
   {:from :pages.owner.ui.OwnerResults, :to :pages.owner.ui.OwnerPager, :kind :dependency}
-  {:from :shared.ui.explorer.TxDetailHead,
-   :to :shared.lib.explorer.data.txChecks,
-   :kind :dependency}
+  {:from :pages.owner.ui.OwnerAllPage, :to :shared.ui, :kind :dependency}
   {:from :shared.ui.explorer.reputation.ReviewerRowView,
    :to :shared.ui.explorer.reputation.ReviewerElsewhereCell,
    :kind :dependency}
@@ -2245,9 +2305,6 @@
    :to :shared.lib.explorer.data.directory,
    :kind :dependency}
   {:from :shared.api, :to :shared.api.networkHealth, :kind :dependency}
-  {:from :pages.owner.ui.OwnerPage,
-   :to :pages.owner.ui.useOwnerAgents,
-   :kind :dependency}
   {:from :shared.ui.explorer.reputation.ReputationPanel,
    :to :shared.ui.explorer.EmptyState,
    :kind :dependency}
@@ -2463,6 +2520,9 @@
   {:from :shared.ui.explorer.reputation.OverviewSignals,
    :to :shared.ui.explorer.EmptyState,
    :kind :dependency}
+  {:from :shared.ui.marks.AgentAvatar,
+   :to :shared.ui.marks.AvatarSpecks,
+   :kind :dependency}
   {:from :shared.ui.explorer.reputation.ReviewerFlagsCell,
    :to :shared.ui.explorer.FlagChip,
    :kind :dependency}
@@ -2478,9 +2538,6 @@
    :to :shared.ui.explorer.reputation.MethodsKinds,
    :kind :dependency}
   {:from :pages.owner.ui.useOwnerScores, :to :shared.lib.explorer, :kind :dependency}
-  {:from :shared.ui.explorer.TxDetailHead,
-   :to :shared.ui.marks.AddressIdenticon,
-   :kind :dependency}
   {:from :shared.ui.explorer.reputation.OverviewCharts,
    :to :shared.ui.explorer.palette,
    :kind :dependency}
@@ -2507,7 +2564,6 @@
    :to :shared.lib.explorer.hooks.useScope,
    :kind :dependency}
   {:from :pages.owner.ui.AgentRow, :to :react, :kind :dependency}
-  {:from :pages.docs.ui.DocsApi, :to :pages.docs.ui.DocsSectionHead, :kind :dependency}
   {:from :pages.reviewer.ui.ReviewerPage,
    :to :pages.reviewer.ui.useReviewerFeed,
    :kind :dependency}
@@ -2517,6 +2573,9 @@
    :to :shared.lib.explorer.hooks.useScope,
    :kind :dependency}
   {:from :pages.owner.ui.AgentFeedbackCell, :to :shared.lib.explorer, :kind :dependency}
+  {:from :shared.ui.marks.AgentAvatar,
+   :to :shared.ui.marks.AvatarHalftone,
+   :kind :dependency}
   {:from :shared.lib.explorer.hooks.usePinnedAgents,
    :to :shared.lib.explorer.stars,
    :kind :dependency}
@@ -2541,6 +2600,7 @@
   {:from :shared.ui.explorer.reputation.ReviewerRowView,
    :to :shared.ui.marks.AddressIdenticon,
    :kind :dependency}
+  {:from :pages.network.ui.NetworkLoading, :to :react, :kind :dependency}
   {:from :shared.lib.explorer.data.reviewerInsights,
    :to :shared.lib.explorer.data.funding,
    :kind :dependency}
@@ -2859,27 +2919,6 @@
    :level 4,
    :lang :typescript,
    :id :pages.docs}
-  {:ns "repuscan.pages.docs.ui.CalibrationTable",
-   :name "CalibrationTable",
-   :file "src/pages/docs/ui/CalibrationTable.tsx",
-   :ops [{:name "CalibrationTable", :text "CalibrationTable"}],
-   :level 4,
-   :lang :typescript,
-   :id :pages.docs.ui.CalibrationTable}
-  {:ns "repuscan.pages.docs.ui.DocsApi",
-   :name "DocsApi",
-   :file "src/pages/docs/ui/DocsApi.tsx",
-   :ops [{:name "DocsApi", :text "DocsApi"}],
-   :level 4,
-   :lang :typescript,
-   :id :pages.docs.ui.DocsApi}
-  {:ns "repuscan.pages.docs.ui.DocsCalibration",
-   :name "DocsCalibration",
-   :file "src/pages/docs/ui/DocsCalibration.tsx",
-   :ops [{:name "DocsCalibration", :text "DocsCalibration"}],
-   :level 4,
-   :lang :typescript,
-   :id :pages.docs.ui.DocsCalibration}
   {:ns "repuscan.pages.docs.ui.DocsConfidence",
    :name "DocsConfidence",
    :file "src/pages/docs/ui/DocsConfidence.tsx",
@@ -3343,6 +3382,27 @@
    :level 4,
    :lang :typescript,
    :id :pages.owner.ui.OwnerAgentsTable}
+  {:ns "repuscan.pages.owner.ui.OwnerAllPage",
+   :name "OwnerAllPage",
+   :file "src/pages/owner/ui/OwnerAllPage.tsx",
+   :ops [{:name "OwnerAllPage", :text "OwnerAllPage"}],
+   :level 4,
+   :lang :typescript,
+   :id :pages.owner.ui.OwnerAllPage}
+  {:ns "repuscan.pages.owner.ui.OwnerChainPage",
+   :name "OwnerChainPage",
+   :file "src/pages/owner/ui/OwnerChainPage.tsx",
+   :ops [{:name "OwnerChainPage", :text "OwnerChainPage"}],
+   :level 4,
+   :lang :typescript,
+   :id :pages.owner.ui.OwnerChainPage}
+  {:ns "repuscan.pages.owner.ui.OwnerChainSection",
+   :name "OwnerChainSection",
+   :file "src/pages/owner/ui/OwnerChainSection.tsx",
+   :ops [{:name "OwnerChainSection", :text "OwnerChainSection"}],
+   :level 4,
+   :lang :typescript,
+   :id :pages.owner.ui.OwnerChainSection}
   {:ns "repuscan.pages.owner.ui.OwnerClonePanel",
    :name "OwnerClonePanel",
    :file "src/pages/owner/ui/OwnerClonePanel.tsx",
@@ -3418,6 +3478,13 @@
    :level 4,
    :lang :typescript,
    :id :pages.owner.ui.useOwnerAgents}
+  {:ns "repuscan.pages.owner.ui.useOwnerAllChains",
+   :name "UseOwnerAllChains",
+   :file "src/pages/owner/ui/useOwnerAllChains.ts",
+   :ops [{:name "useOwnerAllChains", :text "useOwnerAllChains"}],
+   :level 4,
+   :lang :typescript,
+   :id :pages.owner.ui.useOwnerAllChains}
   {:ns "repuscan.pages.owner.ui.useOwnerClones",
    :name "UseOwnerClones",
    :file "src/pages/owner/ui/useOwnerClones.ts",
@@ -3809,9 +3876,7 @@
     {:name "fetchOwnerDirectory", :text "fetchOwnerDirectory"}
     {:name "fetchNetworks", :text "fetchNetworks"}
     {:name "fetchAgentDetail", :text "fetchAgentDetail"}
-    {:name "fetchAgentReputation", :text "fetchAgentReputation"}
-    {:name "fetchNetworkStats", :text "fetchNetworkStats"}
-    {:name "fetchReputationSpec", :text "fetchReputationSpec"}],
+    {:name "fetchNetworkStats", :text "fetchNetworkStats"}],
    :level 0,
    :lang :typescript,
    :id :shared.api.client}
@@ -3833,14 +3898,12 @@
     {:name "fetchNetworkHealth", :text "fetchNetworkHealth"}
     {:name "NetworkHealth", :text "NetworkHealth"}
     {:name "fetchAgentDetail", :text "fetchAgentDetail"}
-    {:name "fetchAgentReputation", :text "fetchAgentReputation"}
     {:name "fetchAgents", :text "fetchAgents"}
     {:name "fetchFeedbacks", :text "fetchFeedbacks"}
     {:name "fetchNetworks", :text "fetchNetworks"}
     {:name "fetchNetworkStats", :text "fetchNetworkStats"}
     {:name "fetchOwnerDirectory", :text "fetchOwnerDirectory"}
     {:name "fetchOwners", :text "fetchOwners"}
-    {:name "fetchReputationSpec", :text "fetchReputationSpec"}
     {:name "fetchReviewers", :text "fetchReviewers"}
     {:name "AgentListQuery", :text "AgentListQuery"}
     {:name "AgentsQuery", :text "AgentsQuery"}
@@ -4404,6 +4467,7 @@
     {:name "ReviewerSummary", :text "ReviewerSummary"}
     {:name "LABEL_DOCS", :text "LABEL_DOCS"}
     {:name "MIN_NONCE", :text "MIN_NONCE"}
+    {:name "loadTxFacts", :text "loadTxFacts"}
     {:name "dailyColumns", :text "dailyColumns"}
     {:name "valueHistogram", :text "valueHistogram"}
     {:name "volumeColumns", :text "volumeColumns"}
@@ -5099,13 +5163,6 @@
    :level 0,
    :lang :typescript,
    :id :shared.ui.explorer.TxDetailGroups}
-  {:ns "repuscan.shared.ui.explorer.TxDetailHead",
-   :name "TxDetailHead",
-   :file "src/shared/ui/explorer/TxDetailHead.tsx",
-   :ops [{:name "TxDetailHead", :text "TxDetailHead"}],
-   :level 0,
-   :lang :typescript,
-   :id :shared.ui.explorer.TxDetailHead}
   {:ns "repuscan.shared.ui.explorer.TxDetailSkeleton",
    :name "TxDetailSkeleton",
    :file "src/shared/ui/explorer/TxDetailSkeleton.tsx",
@@ -5591,6 +5648,27 @@
    :level 0,
    :lang :typescript,
    :id :shared.ui.marks.AgentAvatarGlyph}
+  {:ns "repuscan.shared.ui.marks.AvatarCometMark",
+   :name "AvatarCometMark",
+   :file "src/shared/ui/marks/AvatarCometMark.tsx",
+   :ops [{:name "AvatarCometMark", :text "AvatarCometMark"}],
+   :level 0,
+   :lang :typescript,
+   :id :shared.ui.marks.AvatarCometMark}
+  {:ns "repuscan.shared.ui.marks.AvatarHalftone",
+   :name "AvatarHalftone",
+   :file "src/shared/ui/marks/AvatarHalftone.tsx",
+   :ops [{:name "AvatarHalftone", :text "AvatarHalftone"}],
+   :level 0,
+   :lang :typescript,
+   :id :shared.ui.marks.AvatarHalftone}
+  {:ns "repuscan.shared.ui.marks.AvatarSpecks",
+   :name "AvatarSpecks",
+   :file "src/shared/ui/marks/AvatarSpecks.tsx",
+   :ops [{:name "AvatarSpecks", :text "AvatarSpecks"}],
+   :level 0,
+   :lang :typescript,
+   :id :shared.ui.marks.AvatarSpecks}
   {:ns "repuscan.shared.ui.marks.BrandMark",
    :name "BrandMark",
    :file "src/shared/ui/marks/BrandMark.tsx",
@@ -5605,10 +5683,36 @@
    :level 0,
    :lang :typescript,
    :id :shared.ui.marks.ChainIcon}
+  {:ns "repuscan.shared.ui.marks.avatarArt",
+   :name "AvatarArt",
+   :file "src/shared/ui/marks/avatarArt.ts",
+   :ops
+   [{:name "AVATAR_SHADE", :text "AVATAR_SHADE"}
+    {:name "buildAvatarArt", :text "buildAvatarArt"}],
+   :level 0,
+   :lang :typescript,
+   :id :shared.ui.marks.avatarArt}
+  {:ns "repuscan.shared.ui.marks.avatarComet",
+   :name "AvatarComet",
+   :file "src/shared/ui/marks/avatarComet.ts",
+   :ops
+   [{:name "halftoneCorner", :text "halftoneCorner"}
+    {:name "buildAvatarComet", :text "buildAvatarComet"}
+    {:name "clearOfComet", :text "clearOfComet"}],
+   :level 0,
+   :lang :typescript,
+   :id :shared.ui.marks.avatarComet}
+  {:ns "repuscan.shared.ui.marks.avatarHalftoneArt",
+   :name "AvatarHalftoneArt",
+   :file "src/shared/ui/marks/avatarHalftoneArt.ts",
+   :ops [{:name "buildAvatarHalftone", :text "buildAvatarHalftone"}],
+   :level 0,
+   :lang :typescript,
+   :id :shared.ui.marks.avatarHalftoneArt}
   {:ns "repuscan.shared.ui.marks.geometry",
    :name "Geometry",
    :file "src/shared/ui/marks/geometry.ts",
-   :ops [{:name "arcPath", :text "arcPath"}],
+   :ops [{:name "starPath", :text "starPath"} {:name "arcPath", :text "arcPath"}],
    :level 0,
    :lang :typescript,
    :id :shared.ui.marks.geometry}

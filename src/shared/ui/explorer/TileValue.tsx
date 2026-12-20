@@ -6,7 +6,7 @@ export function TileValue({ tile }: { tile: Tile }) {
 
   return (
     <div className={classes}>
-      {tile.loading ? <Skeleton width="3.2em" height="1.25em" /> : tile.value}
+      {tile.loading ? <Skeleton width="3.2em" height="1em" /> : tile.value}
     </div>
   );
 }

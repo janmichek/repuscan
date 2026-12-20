@@ -1,8 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { CHAIN_CATALOG } from '../../shared/chains';
-import { discoveryLinkHeader, SITE_FILES } from './agentSurface';
-import { llmsTxt } from './llms';
-import { llmsFullTxt } from './llmsFull';
+import { SITE_FILES } from './agentSurface';
 import { SITE_ORIGIN } from './origin';
 import { robotsTxt } from './robots';
 import { sitemapXml } from './sitemap';
@@ -25,51 +23,8 @@ describe('robotsTxt', () => {
     expect(body).toContain('Disallow: /api/fetch-json');
     expect(body).toContain('Disallow: /api/probe');
     expect(body).toContain('Disallow: /api/stars');
-    expect(body).toContain(`${SITE_ORIGIN}/llms.txt`);
-  });
-});
-
-describe('llmsTxt', () => {
-  test('names the documents an agent should read first', () => {
-    const body = llmsTxt(ORIGIN);
-
-    expect(body.startsWith('# repuscan')).toBe(true);
-    expect(body).toContain(`[OpenAPI 3.1 document](${ORIGIN}/openapi.json)`);
-    expect(body).toContain(`[rep-1.0 specification](${ORIGIN}/api/reputation/spec)`);
-    expect(body).toContain(`[Full agent guide](${ORIGIN}/llms-full.txt)`);
-  });
-
-  test('lists the read endpoints and the paging cap', () => {
-    const body = llmsTxt();
-
-    expect(body).toContain(`${SITE_ORIGIN}/api/agents`);
-    expect(body).toContain('pageSize');
-    expect(body).toContain('unrated');
-  });
-});
-
-describe('llmsFullTxt', () => {
-  test('documents the agent query parameters and the score fields', () => {
-    const body = llmsFullTxt(ORIGIN);
-
-    expect(body).toContain(`Base URL: ${ORIGIN}`);
-
-    for (const field of ['ciLow', 'ciHigh', 'confidence', 'rawAverage', 'ratedRows']) {
-      expect(body).toContain(field);
-    }
-
-    for (const param of ['ratedOnly', 'tokenId', 'hasMore']) {
-      expect(body).toContain(param);
-    }
-  });
-
-  test('documents errors, caching and politeness', () => {
-    const body = llmsFullTxt();
-
-    expect(body).toContain('"error": "Agent not indexed"');
-    expect(body).toContain('cache-control');
-    expect(body).toContain('No rate limit is enforced');
-    expect(body).toContain('`pageSize=100`');
+    expect(body).not.toContain('llms.txt');
+    expect(body).not.toContain('openapi.json');
   });
 });
 
@@ -95,16 +50,10 @@ describe('sitemapXml', () => {
 });
 
 describe('SITE_FILES', () => {
-  test('has one entry per machine-readable path', () => {
+  test('only publishes robots and the sitemap', () => {
     const paths = SITE_FILES.map((file) => file.path);
 
-    expect(paths).toEqual([
-      '/robots.txt',
-      '/llms.txt',
-      '/llms-full.txt',
-      '/sitemap.xml',
-      '/openapi.json',
-    ]);
+    expect(paths).toEqual(['/robots.txt', '/sitemap.xml']);
   });
 
   test('every body is non-empty and has a declared type', () => {
@@ -113,15 +62,5 @@ describe('SITE_FILES', () => {
       expect(file.contentType).toMatch(/^(text\/plain|application\/(json|xml))/);
       expect(file.cacheControl).toContain('s-maxage');
     }
-  });
-});
-
-describe('discoveryLinkHeader', () => {
-  test('names the contract, the docs and the formula', () => {
-    const header = discoveryLinkHeader(ORIGIN);
-
-    expect(header).toContain(`<${ORIGIN}/openapi.json>; rel="service-desc"`);
-    expect(header).toContain(`<${ORIGIN}/docs>; rel="help"`);
-    expect(header).toContain(`<${ORIGIN}/api/reputation/spec>; rel="describedby"`);
   });
 });

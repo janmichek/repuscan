@@ -21,6 +21,12 @@ describe('PageHeaderTitle', () => {
 
     expect(plate?.querySelector('.page-header-icon-art')).toBeTruthy();
     expect(plate?.querySelector('.page-header-icon-glyph')).toBeTruthy();
+
+    const stars = [...(plate?.querySelectorAll('.page-header-icon-art path') ?? [])].filter(
+      (path) => path.getAttribute('d')?.match(/[ML]/g)?.length === 10
+    );
+
+    expect(stars).toHaveLength(4);
     expect(screen.getByRole('button', { name: 'All networks' })).toBeTruthy();
   });
 

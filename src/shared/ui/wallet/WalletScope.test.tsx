@@ -55,7 +55,9 @@ describe('WalletScope', () => {
     view.rerenderRouter();
 
     expect(screen.getByText('Your wallet')).toBeTruthy();
-    expect(screen.getByRole('link', { name: /My agents/ })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /My agents/ }).getAttribute('href')).toBe(
+      '/owners/all/0x84ca6e56675ad9322956048af71f6179e0dd0806'
+    );
     expect(screen.getByRole('link', { name: /My reviews/ })).toBeTruthy();
     expect(screen.getByRole('link', { name: /Starred/ })).toBeTruthy();
   });

@@ -186,15 +186,6 @@ export const METRIC_GROUPS = [
         caveat:
           'The hash proves the file was not edited after download. It does not prove the on-chain rows were honest.',
       },
-      {
-        id: 'calibration',
-        name: 'Calibration',
-        summary: 'How much the ranking moves when the score parameters change.',
-        rule: 'Runs the same agents under seven parameter sets and reports tier counts plus Spearman rank correlation against the current defaults. `bun run calibrate [export.json]`.',
-        where: 'Docs calibration section; `bun run calibrate`.',
-        caveat:
-          'The bundled demo is synthetic and shows the method. Run it on a real export before treating a threshold as stable.',
-      },
     ],
   },
   {

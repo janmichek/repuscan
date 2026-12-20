@@ -17,8 +17,8 @@ export function ReviewerHabitSignals({ labels, footer }: Props) {
 
   return (
     <SummaryCard
-      title="What its habits say"
-      ariaLabel="Reviewer habits, by severity"
+      title="Summary"
+      ariaLabel="Reviewer summary"
       rows={rows}
       className="reviewer-habits"
       empty={

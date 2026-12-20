@@ -2,7 +2,15 @@ import { readFile } from 'node:fs/promises';
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { createApp } from './app';
+import type { AgentStore } from './db/agentStore';
 import { CONTENT_SECURITY_POLICY, SECURITY_HEADERS } from './securityHeaders';
+
+/** A store with no agents, so the JSON path does not depend on DATABASE_URL. */
+const emptyAgents: AgentStore = {
+  listAgents: () => Promise.resolve({ items: [], total: 0, hasMore: false }),
+  getAgentDetail: () => Promise.resolve(null),
+  getAgentReputation: () => Promise.resolve(null),
+};
 
 const vercelConfigSchema = z.object({
   headers: z.array(
@@ -15,7 +23,7 @@ const vercelConfigSchema = z.object({
 
 describe('security headers', () => {
   test('applies the policy to API responses', async () => {
-    const response = await createApp().request('/api/reputation/spec');
+    const response = await createApp({ agentStore: emptyAgents }).request('/api/agents');
 
     expect(response.status).toBe(200);
     expect(response.headers.get('content-security-policy')).toBe(CONTENT_SECURITY_POLICY);

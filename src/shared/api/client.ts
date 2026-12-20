@@ -3,16 +3,13 @@ import { z } from 'zod';
 import {
   agentDetailResponseSchema,
   agentPageSchema,
-  agentReputationResponseSchema,
   feedbackPageSchema,
   networkSchema,
   networkStatsSchema,
   ownerDirectorySchema,
-  reputationSpecSchema,
   type Agent,
   type AgentDetailResponse,
   type AgentPage,
-  type AgentReputationResponse,
   type AgentsQuery,
   type FeedbackEventRow,
   type FeedbackPagePayload,
@@ -20,7 +17,6 @@ import {
   type NetworkTotals,
   type OwnerDirectory as OwnerDirectoryPayload,
   type OwnerEntryRow,
-  type ReputationSpec,
 } from '@shared/schemas';
 import type { OwnerEntry } from '../lib/explorer/data/directory';
 import type { IndexedAgent, IndexedAgentPage } from '../lib/explorer/data/indexed';
@@ -209,19 +205,6 @@ export async function fetchAgentDetail(
   return agentDetailResponseSchema.parse(data);
 }
 
-export async function fetchAgentReputation(
-  chainId: number,
-  tokenId: string
-): Promise<AgentReputationResponse> {
-  const { data, response } = await client.GET('/api/agents/{chainId}/{tokenId}/reputation', {
-    params: { path: { chainId: String(chainId), tokenId } },
-  });
-
-  if (!response.ok) throw requestFailed(response);
-
-  return agentReputationResponseSchema.parse(data);
-}
-
 export async function fetchNetworkStats(chainId: number): Promise<NetworkTotals> {
   const { data, response } = await client.GET('/api/networks/{chainId}/stats', {
     params: { path: { chainId: String(chainId) } },
@@ -230,14 +213,6 @@ export async function fetchNetworkStats(chainId: number): Promise<NetworkTotals>
   if (!response.ok) throw requestFailed(response);
 
   return networkStatsSchema.parse(data);
-}
-
-export async function fetchReputationSpec(): Promise<ReputationSpec> {
-  const { data, response } = await client.GET('/api/reputation/spec');
-
-  if (!response.ok) throw requestFailed(response);
-
-  return reputationSpecSchema.parse(data);
 }
 
 export type { AgentsQuery };

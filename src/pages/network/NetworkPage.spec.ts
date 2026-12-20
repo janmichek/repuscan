@@ -122,7 +122,7 @@ test('takes the health analysis from the index and shows the latest feedback', a
   ]);
 
   await page.getByRole('cell', { name: /Atlas/ }).click();
-  await expect(page).toHaveURL(/\/agents\/base\/7\/feedback\/0\?client=0x2222/);
+  await expect(page).toHaveURL(/\/feedbacks\/base\/7\/0\?client=0x2222/);
 });
 
 test('shows a retry when the health analysis fails', async ({ page }) => {

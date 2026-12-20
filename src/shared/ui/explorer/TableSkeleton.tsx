@@ -1,11 +1,16 @@
 import { BrandLoader } from './BrandLoader';
 
-type Props = { label: string; headers: string[]; numeric?: string[] };
+type Props = {
+  label: string;
+  headers: string[];
+  numeric?: string[];
+  tableClassName?: string | undefined;
+};
 
-export function TableSkeleton({ label, headers, numeric = [] }: Props) {
+export function TableSkeleton({ label, headers, numeric = [], tableClassName }: Props) {
   return (
     <div className="table-wrap" aria-busy="true">
-      <table aria-hidden="true">
+      <table className={tableClassName} aria-hidden="true">
         <thead>
           <tr>
             {headers.map((header) => (

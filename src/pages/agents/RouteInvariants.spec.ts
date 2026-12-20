@@ -44,14 +44,19 @@ const SUBPAGES: Subpage[] = [
   },
   {
     name: 'feedback #0 for agent #1 on Base',
-    path: '/agents/base/1/feedback/0',
-    section: 'agents',
+    path: '/feedbacks/base/1/0',
+    section: 'feedbacks',
   },
   { name: 'owners across every network', path: '/owners/all', section: 'owners' },
   { name: 'owners on Ethereum', path: '/owners/ethereum', section: 'owners' },
   {
     name: `owner ${shortAddress(ADDRESS)} on Ethereum`,
     path: `/owners/ethereum/${ADDRESS}`,
+    section: 'owners',
+  },
+  {
+    name: `owner ${shortAddress(ADDRESS)} across every network`,
+    path: `/owners/all/${ADDRESS}`,
     section: 'owners',
   },
   { name: 'reviewers across every network', path: '/reviewers/all', section: 'reviewers' },
@@ -168,8 +173,11 @@ function humanizePath(path: string, chainName: string): string {
       return `reviewer ${shortAddress(id)} on ${chainName}`;
     }
 
-    case 'feedbacks':
-      return `feedbacks on ${chainName}`;
+    case 'feedbacks': {
+      if (id === undefined) return `feedbacks on ${chainName}`;
+
+      return `feedback #${segments[4]} for agent #${id} on ${chainName}`;
+    }
 
     case 'network':
       return `network health on ${chainName}`;
@@ -187,7 +195,7 @@ function randomRoutePool(slug: string, source: () => number) {
   return [
     { section: 'agents', path: `/agents/${slug}` },
     { section: 'agents', path: `/agents/${slug}/${token}` },
-    { section: 'agents', path: `/agents/${slug}/${token}/feedback/${feedback}` },
+    { section: 'feedbacks', path: `/feedbacks/${slug}/${token}/${feedback}` },
     { section: 'owners', path: `/owners/${slug}` },
     { section: 'owners', path: `/owners/${slug}/${address}` },
     { section: 'reviewers', path: `/reviewers/${slug}` },

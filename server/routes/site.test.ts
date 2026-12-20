@@ -2,9 +2,15 @@ import { describe, expect, test } from 'vitest';
 import { createApp } from '../app';
 import type { AgentStore } from '../db/agentStore';
 import { SITE_FILES } from '../site/agentSurface';
-import { SITE_ORIGIN } from '../site/origin';
 
 const app = createApp();
+
+/** A store with no agents, so the JSON path does not depend on DATABASE_URL. */
+const emptyAgents: AgentStore = {
+  listAgents: () => Promise.resolve({ items: [], total: 0, hasMore: false }),
+  getAgentDetail: () => Promise.resolve(null),
+  getAgentReputation: () => Promise.resolve(null),
+};
 
 /** A store that always fails, so the 503 path does not depend on DATABASE_URL. */
 const unavailableAgents: AgentStore = {
@@ -32,13 +38,6 @@ describe('site documents', () => {
     expect(response.status).toBe(200);
     expect(await response.text()).toBe('');
   });
-
-  test('serves the OpenAPI document the API check generates', async () => {
-    const body = await (await app.request('/openapi.json')).text();
-
-    expect(body).toContain('"openapi": "3.1.0"');
-    expect(body).toContain('"/api/agents"');
-  });
 });
 
 describe('read CORS', () => {
@@ -52,26 +51,25 @@ describe('read CORS', () => {
     expect(response.headers.get('access-control-allow-origin')).toBe('*');
     expect(response.headers.get('access-control-allow-methods')).toBe('GET, HEAD, OPTIONS');
     expect(response.headers.get('access-control-allow-methods')).not.toContain('POST');
-    expect(response.headers.get('access-control-expose-headers')).toBe('Link');
+    expect(response.headers.get('access-control-expose-headers')).toBeNull();
     expect(response.headers.get('access-control-max-age')).toBe('86400');
   });
 
-  test('adds the CORS and discovery headers to a JSON response', async () => {
-    const response = await app.request('/api/reputation/spec', {
+  test('adds CORS headers to a JSON response', async () => {
+    const response = await createApp({ agentStore: emptyAgents }).request('/api/agents', {
       headers: { origin: 'https://example.test' },
     });
 
     expect(response.status).toBe(200);
     expect(response.headers.get('access-control-allow-origin')).toBe('*');
-    expect(response.headers.get('link')).toContain(`<${SITE_ORIGIN}/openapi.json>`);
+    expect(response.headers.get('link')).toBeNull();
   });
 
-  test('keeps the discovery headers when a store is unavailable', async () => {
+  test('keeps CORS headers when a store is unavailable', async () => {
     const failing = createApp({ agentStore: unavailableAgents });
     const response = await failing.request('/api/agents');
 
     expect(response.status).toBe(503);
     expect(response.headers.get('access-control-allow-origin')).toBe('*');
-    expect(response.headers.get('link')).toContain('rel="service-desc"');
   });
 });

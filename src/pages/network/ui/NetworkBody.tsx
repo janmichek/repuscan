@@ -42,8 +42,8 @@ export function NetworkBody({
           titleLevel={2}
         />
       ) : null}
-      {!error && !stats ? <NetworkLoading /> : null}
-      {!error && stats ? (
+      {!error && (loading || !stats) ? <NetworkLoading /> : null}
+      {!error && stats && !loading ? (
         <NetworkWindow
           chain={chain}
           stats={stats}

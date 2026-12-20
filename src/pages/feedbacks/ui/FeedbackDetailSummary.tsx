@@ -4,10 +4,10 @@ import {
   formatScore,
   formatTimeline,
   shortAddress,
-  txExplorerUrl,
+  toDisplayUrl,
 } from '../../../shared/lib/explorer';
 import type { ChainInfo, Feedback } from '../../../shared/lib/explorer';
-import { AddressIdenticon, FeedbackNote, Hint } from '../../../shared/ui';
+import { AddressIdenticon, AgentAvatar, FeedbackNote, Hint } from '../../../shared/ui';
 import { evidenceUrl } from '../../../shared/ui';
 import { FeedbackRepliesList } from './FeedbackRepliesList';
 
@@ -23,28 +23,36 @@ function tagsRow(row: Feedback) {
   if (!row.tag1 && !row.tag2) return null;
 
   return (
-    <>
+    <div className="identity-row">
       <dt>Tags</dt>
       <dd>
         {row.tag1 ? <span className="chip">{row.tag1}</span> : null}
         {row.tag2 ? <span className="chip">{row.tag2}</span> : null}
       </dd>
-    </>
+    </div>
   );
 }
 
 function endpointRow(endpoint: string | undefined) {
   if (!endpoint) return null;
 
+  const url = toDisplayUrl(endpoint);
+
   return (
-    <>
+    <div className="identity-row">
       <dt>Endpoint</dt>
       <dd>
         <Hint text={endpoint} plain>
-          <span className="ellipsis">{endpoint}</span>
+          {url ? (
+            <a href={url} target="_blank" rel="noopener noreferrer" className="ellipsis">
+              {endpoint}
+            </a>
+          ) : (
+            <span className="ellipsis">{endpoint}</span>
+          )}
         </Hint>
       </dd>
-    </>
+    </div>
   );
 }
 
@@ -60,68 +68,68 @@ function whenValue(createdAt: number | undefined) {
   );
 }
 
-function transactionValue(chain: ChainInfo, row: Feedback) {
-  if (!row.txHash) return <span className="muted">not known for this row</span>;
-
-  return (
-    <a
-      href={txExplorerUrl(chain, row.txHash)}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="mono"
-    >
-      {shortAddress(row.txHash)} ↗
-    </a>
-  );
-}
-
 export function FeedbackDetailSummary({ slug, agentId, agentName, chain, row }: Props) {
   return (
-    <section className="panel feedback-detail-summary">
-      <dl>
-        <dt>Agent</dt>
-        <dd>
-          <Link to="/agents/$slug/$id" params={{ slug, id: agentId }}>
-            {agentName} ↗
-          </Link>
-        </dd>
-        <dt>Reviewer</dt>
-        <dd>
-          <Hint text={row.client} plain>
+    <section className="panel tab-panel feedback-detail-summary">
+      <dl className="identity-list">
+        <div className="identity-row">
+          <dt>Agent</dt>
+          <dd>
             <Link
-              to="/reviewers/$slug/$address"
-              params={{ slug, address: row.client }}
-              className="address-mark mono"
+              to="/agents/$slug/$id"
+              params={{ slug, id: agentId }}
+              className="address-mark feedback-agent-link"
             >
-              <AddressIdenticon address={row.client} />
-              {shortAddress(row.client)}
+              <span aria-hidden="true">
+                <AgentAvatar label={agentName} seed={`${chain.chainId}:${agentId}`} />
+              </span>
+              {agentName}
             </Link>
-          </Hint>
-        </dd>
-        <dt>Value</dt>
-        <dd>
-          <b>{formatScore(row.value)}</b>
-        </dd>
+          </dd>
+        </div>
+        <div className="identity-row">
+          <dt>Reviewer</dt>
+          <dd>
+            <Hint text={row.client} plain>
+              <Link
+                to="/reviewers/$slug/$address"
+                params={{ slug, address: row.client }}
+                className="address-mark mono"
+              >
+                <AddressIdenticon address={row.client} />
+                {shortAddress(row.client)}
+              </Link>
+            </Hint>
+          </dd>
+        </div>
+        <div className="identity-row">
+          <dt>Value</dt>
+          <dd>
+            <b>{formatScore(row.value)}</b>
+          </dd>
+        </div>
         {tagsRow(row)}
-        <dt>Received</dt>
-        <dd>{whenValue(row.createdAt)}</dd>
+        <div className="identity-row">
+          <dt>Received</dt>
+          <dd>{whenValue(row.createdAt)}</dd>
+        </div>
         {endpointRow(row.endpoint)}
-        <dt>Feedback file</dt>
-        <dd>
-          {row.feedbackURI ? (
-            <FeedbackNote uri={row.feedbackURI} />
-          ) : (
-            <span className="muted">none</span>
-          )}
-          {evidenceUrl(row.feedbackURI) ? (
-            <a href={evidenceUrl(row.feedbackURI)} target="_blank" rel="noopener noreferrer">
-              {' '}
-              · open ↗
-            </a>
-          ) : null}
-        </dd>
-        <dt>Transaction</dt>
-        <dd>{transactionValue(chain, row)}</dd>
+        <div className="identity-row">
+          <dt>Feedback file</dt>
+          <dd>
+            {row.feedbackURI ? (
+              <FeedbackNote uri={row.feedbackURI} />
+            ) : (
+              <span className="muted">none</span>
+            )}
+            {evidenceUrl(row.feedbackURI) ? (
+              <a href={evidenceUrl(row.feedbackURI)} target="_blank" rel="noopener noreferrer">
+                {' '}
+                · open ↗
+              </a>
+            ) : null}
+          </dd>
+        </div>
       </dl>
       {row.responses?.length ? <FeedbackRepliesList chain={chain} replies={row.responses} /> : null}
     </section>

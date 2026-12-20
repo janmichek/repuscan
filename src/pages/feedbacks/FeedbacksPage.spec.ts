@@ -109,7 +109,7 @@ test('opens a feedback row on its detail page', async ({ page }) => {
   await page.goto('/feedbacks/base');
   await page.getByRole('link', { name: 'Open Alpha' }).click();
 
-  await expect(page).toHaveURL(/\/agents\/base\/1\/feedback\/0\?client=0x111/);
+  await expect(page).toHaveURL(/\/feedbacks\/base\/1\/0\?client=0x111/);
 });
 
 test('pages the index one page at a time with full-history stats', async ({ page }) => {

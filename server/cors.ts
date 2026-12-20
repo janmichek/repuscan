@@ -13,7 +13,6 @@ const PREFLIGHT_MAX_AGE = '86400';
 export function allowReadCors(app: Hono): void {
   app.use('/api/*', async (c, next) => {
     c.header('access-control-allow-origin', '*');
-    c.header('access-control-expose-headers', 'Link');
 
     if (c.req.method === 'OPTIONS') {
       c.header('access-control-allow-methods', ALLOWED_METHODS);

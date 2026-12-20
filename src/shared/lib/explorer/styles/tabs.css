@@ -138,20 +138,22 @@
   box-shadow: none;
 }
 
-/* Reviewer tables: the table sits inside the same padded card as other tabs. */
+/* Reviewer tables: plain table surfaces that match the other list tables. */
 
 .reviewer-table-panel .table-wrap {
-  overflow-x: auto;
+  overflow-x: hidden;
+}
+
+.reviewer-table-panel table {
+  width: 100%;
+  table-layout: fixed;
 }
 
 .reviewer-table-panel th,
 .reviewer-table-panel td {
   padding: 9px 12px;
-}
-
-.reviewer-table-panel th:last-child,
-.reviewer-table-panel td:last-child {
-  padding-right: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .reviewer-table-panel tbody td {
@@ -160,6 +162,74 @@
 
 .reviewer-table-panel tbody tr:last-child td {
   border-bottom: 0;
+}
+
+.reviewer-table-panel .agent-cell {
+  min-width: 0;
+}
+
+.reviewer-table-panel .agent-title,
+.reviewer-table-panel .agent-name small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reviewer-table-panel .text-cell {
+  overflow: hidden;
+}
+
+.reviewer-table-panel .text-cell .feedback-note {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+
+.reviewer-table-panel .text-cell .feedback-note > .ellipsis {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.reviewer-feedback-table th:nth-child(1) {
+  width: 30%;
+}
+
+.reviewer-feedback-table th:nth-child(2) {
+  width: 9%;
+}
+
+.reviewer-feedback-table th:nth-child(3) {
+  width: 11%;
+}
+
+.reviewer-feedback-table th:nth-child(4) {
+  width: 29%;
+}
+
+.reviewer-feedback-table th:nth-child(5) {
+  width: 8%;
+}
+
+.reviewer-feedback-table th:nth-child(6) {
+  width: 13%;
+}
+
+.reviewer-agents-table th:nth-child(1) {
+  width: 46%;
+}
+
+.reviewer-agents-table th:nth-child(2) {
+  width: 16%;
+}
+
+.reviewer-agents-table th:nth-child(3) {
+  width: 20%;
+}
+
+.reviewer-agents-table th:nth-child(4) {
+  width: 18%;
 }
 
 /* Identity: two record cards above full-width services. ------------------- */
@@ -173,14 +243,14 @@
 .tab-panel .identity-list,
 .tab-panel .registration-checks,
 .tab-panel .service-list {
-  border-top: 1px solid color-mix(in srgb, var(--line) 52%, transparent);
+  border-top: 0;
 }
 
 .tab-panel .identity-row,
 .tab-panel .registration-checks li,
 .tab-panel .service-row {
   padding: 10px 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--line) 32%, transparent);
+  border-bottom: 0;
 }
 
 .tab-panel .identity-row:last-child,
@@ -459,7 +529,7 @@
   display: grid;
   margin: 0;
   padding: 0;
-  border-top: 1px solid color-mix(in srgb, var(--line) 52%, transparent);
+  border: 0;
   list-style: none;
 }
 
@@ -469,7 +539,7 @@
   gap: 10px;
   align-items: start;
   padding: 10px 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--line) 32%, transparent);
+  border-bottom: 0;
   font-size: 12.5px;
   line-height: 1.45;
 }
@@ -494,8 +564,8 @@
   flex-direction: column;
   gap: 8px;
   margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid color-mix(in srgb, var(--line) 32%, transparent);
+  padding-top: 4px;
+  border-top: 0;
 }
 
 .summary-panel .summary-footer .note {

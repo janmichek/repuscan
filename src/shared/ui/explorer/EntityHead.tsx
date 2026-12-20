@@ -22,8 +22,12 @@ export function EntityHead({ mark, kicker, title, subtitle, meta, actions, child
       <div className="entity-head-body">
         {kicker ? <p className="entity-head-kicker">{kicker}</p> : null}
         <h1>{title}</h1>
-        {subtitle ? <p className="entity-head-sub mono">{subtitle}</p> : null}
-        {meta ? <div className="meta">{meta}</div> : null}
+        {subtitle || meta ? (
+          <div className="entity-head-sub-row">
+            {subtitle ? <p className="entity-head-sub">{subtitle}</p> : null}
+            {meta ? <div className="meta">{meta}</div> : null}
+          </div>
+        ) : null}
         {children ? <div className="entity-head-extra">{children}</div> : null}
       </div>
       {actions ? <div className="entity-head-actions">{actions}</div> : null}

@@ -60,6 +60,8 @@ export { LABEL_DOCS } from './data/reviewerLabelDocs';
 
 export { MIN_NONCE } from './data/txChecks';
 
+export { loadTxFacts } from './data/txDetail';
+
 export { dailyColumns, valueHistogram, volumeColumns } from './data/chartData';
 
 export type { FeedWindow } from './data/feed';

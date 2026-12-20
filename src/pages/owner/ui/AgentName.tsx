@@ -13,8 +13,8 @@ export function AgentName({ agent, file }: Props) {
     <div className="agent-name">
       {file === undefined ? (
         <>
-          <Skeleton width="9em" />
-          <Skeleton width="14em" height="0.65em" />
+          <Skeleton width="9em" height="18px" />
+          <Skeleton width="14em" height="15px" />
         </>
       ) : (
         <>

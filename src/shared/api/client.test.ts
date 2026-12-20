@@ -1,16 +1,12 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { REP_SPEC, buildReputationReport } from '@shared/reputation';
-import { reputationSpecSchema } from '@shared/schemas';
 import {
   fetchAgentDetail,
-  fetchAgentReputation,
   fetchAgents,
   fetchFeedbacks,
   fetchNetworks,
   fetchNetworkStats,
   fetchOwnerDirectory,
   fetchOwners,
-  fetchReputationSpec,
   fetchReviewers,
 } from './client';
 import { fetchNetworkHealth } from './networkHealth';
@@ -83,38 +79,6 @@ const detail = {
   feedback: [],
 };
 
-function reputation() {
-  const report = buildReputationReport([], { now: 1_700_000_000 });
-
-  return {
-    chainId: 8453,
-    tokenId: '42',
-    formulaVersion: 'rep-1.0',
-    computedAt: 1_700_000_000,
-    contentHash: `0x${'ab'.repeat(32)}`,
-    tagScales: {},
-    report: {
-      score: report.score,
-      interval: report.interval,
-      confidence: report.confidence,
-      unrated: report.unrated,
-      raw: report.raw,
-      rawRatings: report.rawRatings,
-      inflation: report.inflation,
-      cost: report.cost,
-      funnel: report.funnel,
-      concentration: report.concentration,
-      contributions: report.contributions,
-      waterfall: report.waterfall,
-      counts: report.counts,
-      byKind: report.byKind,
-      telemetry: report.telemetry,
-      findings: report.findings,
-      responsiveness: report.responsiveness,
-    },
-  };
-}
-
 test('fetchAgents throws when the response is not ok', async () => {
   vi.stubGlobal(
     'fetch',
@@ -178,25 +142,19 @@ test('fetchNetworks returns parsed networks', async () => {
   await expect(fetchNetworks()).resolves.toEqual([network]);
 });
 
-test('fetchAgentDetail and fetchAgentReputation call the owned endpoints', async () => {
+test('fetchAgentDetail calls the owned endpoint', async () => {
   const paths: string[] = [];
   vi.stubGlobal(
     'fetch',
     vi.fn(async (request: Request) => {
-      const url = new URL(request.url);
-      paths.push(url.pathname);
+      paths.push(new URL(request.url).pathname);
 
-      return url.pathname.endsWith('/reputation')
-        ? Response.json(reputation())
-        : Response.json(detail);
+      return Response.json(detail);
     })
   );
 
   await expect(fetchAgentDetail(8453, '42')).resolves.toEqual(detail);
-  await expect(fetchAgentReputation(8453, '42')).resolves.toMatchObject({
-    formulaVersion: 'rep-1.0',
-  });
-  expect(paths).toEqual(['/api/agents/8453/42', '/api/agents/8453/42/reputation']);
+  expect(paths).toEqual(['/api/agents/8453/42']);
 });
 
 test('fetchAgentDetail throws on a missing agent', async () => {
@@ -206,7 +164,6 @@ test('fetchAgentDetail throws on a missing agent', async () => {
   );
 
   await expect(fetchAgentDetail(8453, '404')).rejects.toThrow('Request failed: 404');
-  await expect(fetchAgentReputation(8453, '404')).rejects.toThrow('Request failed: 404');
 });
 
 test('fetchNetworkStats reads the chain totals', async () => {
@@ -232,28 +189,13 @@ test('fetchNetworkStats reads the chain totals', async () => {
   await expect(fetchNetworkStats(8453)).resolves.toEqual(body);
 });
 
-test('fetchNetworkStats and fetchReputationSpec surface failures', async () => {
+test('fetchNetworkStats surfaces failures', async () => {
   vi.stubGlobal(
     'fetch',
     vi.fn(async () => new Response(null, { status: 503 }))
   );
 
   await expect(fetchNetworkStats(8453)).rejects.toThrow('Request failed: 503');
-  await expect(fetchReputationSpec()).rejects.toThrow('Request failed: 503');
-});
-
-test('fetchReputationSpec reads the published spec', async () => {
-  const spec = reputationSpecSchema.parse(REP_SPEC);
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (request: Request) => {
-      expect(new URL(request.url).pathname).toBe('/api/reputation/spec');
-
-      return Response.json(spec);
-    })
-  );
-
-  await expect(fetchReputationSpec()).resolves.toEqual(spec);
 });
 
 test('fetchFeedbacks forwards paging and maps the row for the explorer', async () => {
