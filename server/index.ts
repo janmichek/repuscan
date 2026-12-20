@@ -1,4 +1,4 @@
-import { serveStatic } from 'hono/bun';
+import { serveStatic } from '@hono/bun';
 import type { AgentPage } from '../shared/schemas';
 import { createApp } from './app';
 import { createTtlCache } from './cache';
