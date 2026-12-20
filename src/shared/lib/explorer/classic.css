@@ -4848,8 +4848,8 @@ main {
 }
 
 .brand {
-  align-items: center;
-  gap: 10px;
+  align-items: baseline;
+  gap: 0;
   font-size: 19px;
   letter-spacing: -0.03em;
 }
@@ -4859,19 +4859,23 @@ main {
   display: none;
 }
 
+/* The R is the capital initial of the wordmark, sized to Outfit's cap height. */
 .brand .brand-mark {
+  flex: none;
+  width: 0.675em;
+  height: 0.703em;
+  color: #f4fdff;
   overflow: visible;
   filter: none;
 }
 
 .brand .brand-word {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0;
+  display: inline-block;
   color: transparent;
   font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+  line-height: 1;
   background: linear-gradient(
     100deg,
     #fff 0%,
@@ -4882,11 +4886,6 @@ main {
   );
   -webkit-background-clip: text;
   background-clip: text;
-}
-
-.brand .brand-word span {
-  display: inline;
-  color: inherit;
 }
 
 .brand:hover {
@@ -9949,6 +9948,7 @@ textarea,
 .brand-loader-mark .brand-mark {
   position: relative;
   z-index: 1;
+  color: var(--text);
   filter: drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 26%, transparent));
   animation: brand-loader-pulse 1.8s ease-in-out infinite;
 }
