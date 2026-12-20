@@ -74,6 +74,7 @@
    :to :shared.lib.explorer.data.feedbackStats,
    :kind :dependency}
   {:from :app.Layout, :to :app.useTableScrollFocus, :kind :dependency}
+  {:from :pages.agents.ui.AgentsError, :to :shared.ui, :kind :dependency}
   {:from :shared.ui, :to :shared.ui.ClearableSelect, :kind :dependency}
   {:from :pages.owners.ui.OwnersTable, :to :shared.lib.explorer, :kind :dependency}
   {:from :pages.feedbacks.ui.FeedbacksReviewerCell, :to :shared.ui, :kind :dependency}
@@ -107,6 +108,9 @@
    :kind :dependency}
   {:from :pages.reviewers.ui.ReviewersPage, :to :at.tanstack, :kind :dependency}
   {:from :pages.owners.ui.useOwnersWindow, :to :shared.api, :kind :dependency}
+  {:from :shared.ui.explorer.ErrorState,
+   :to :shared.ui.explorer.EmptyState,
+   :kind :dependency}
   {:from :pages.starred.ui.StarredPage,
    :to :pages.starred.ui.StarredGroup,
    :kind :dependency}
@@ -283,7 +287,6 @@
   {:from :shared.lib.explorer,
    :to :shared.lib.explorer.hooks.usePinnedAgents,
    :kind :dependency}
-  {:from :pages.feedbacks.ui.FeedbackDetailHeader, :to :at.tanstack, :kind :dependency}
   {:from :shared.lib.explorer,
    :to :shared.lib.explorer.data.reputation.units,
    :kind :dependency}
@@ -509,6 +512,7 @@
   {:from :pages.owner.ui.useOwnerAgents,
    :to :pages.owner.ui.useOwnerScores,
    :kind :dependency}
+  {:from :shared.ui.explorer.StatTiles, :to :react, :kind :dependency}
   {:from :pages.feedbacks.ui.FeedbacksTableRow,
    :to :pages.feedbacks.ui.FeedbacksAgentCell,
    :kind :dependency}
@@ -660,6 +664,7 @@
    :kind :dependency}
   {:from :shared.ui.explorer.PageHeader, :to :react, :kind :dependency}
   {:from :pages.owner.ui.OwnerPager, :to :at.tanstack, :kind :dependency}
+  {:from :shared.ui, :to :shared.ui.explorer.ErrorState, :kind :dependency}
   {:from :shared.ui, :to :shared.ui.explorer.OwnerScaleChip, :kind :dependency}
   {:from :app.routes, :to :shared.lib.explorer, :kind :dependency}
   {:from :shared.lib.explorer.stars, :to :shared.lib.explorer.wallet, :kind :dependency}
@@ -973,6 +978,9 @@
    :to :shared.ui.explorer.EmptyState,
    :kind :dependency}
   {:from :features.scope-switch.ui.ScopeSwitch, :to :react, :kind :dependency}
+  {:from :shared.ui.UnknownNetworkState,
+   :to :shared.ui.explorer.EmptyState,
+   :kind :dependency}
   {:from :pages.agents.ui.AgentsPage, :to :shared.ui, :kind :dependency}
   {:from :pages.starred.ui.starName, :to :shared.lib.explorer, :kind :dependency}
   {:from :shared.ui, :to :shared.ui.explorer.palette, :kind :dependency}
@@ -1068,6 +1076,7 @@
   {:from :shared.ui.marks.AgentAvatar, :to :shared.ui.marks.geometry, :kind :dependency}
   {:from :pages.docs.ui.DocsMetricCard, :to :shared.ui, :kind :dependency}
   {:from :pages.reviewer.ui.ReviewerPage, :to :shared.ui, :kind :dependency}
+  {:from :app.RouteError, :to :shared.ui, :kind :dependency}
   {:from :pages.network.ui.NetworkHead, :to :shared.ui, :kind :dependency}
   {:from :shared.lib.explorer,
    :to :shared.lib.explorer.hooks.useFeedbacks,
@@ -1219,6 +1228,7 @@
    :to :shared.lib.explorer.data.metadata,
    :kind :dependency}
   {:from :pages.owners.ui.OwnerLatestCell, :to :shared.lib.explorer, :kind :dependency}
+  {:from :pages.network.ui.NetworkBody, :to :shared.ui, :kind :dependency}
   {:from :shared.ui.wallet.SignInPrompt, :to :react-dom, :kind :dependency}
   {:from :shared.lib.explorer,
    :to :shared.lib.explorer.data.ownerScale,
@@ -1487,6 +1497,9 @@
    :kind :dependency}
   {:from :pages.network.ui.NetworkLookalikes,
    :to :pages.network.ui.LookalikeGroupCard,
+   :kind :dependency}
+  {:from :shared.ui.explorer.reputation.ReputationPanel,
+   :to :shared.ui.explorer.reputation.OverviewKinds,
    :kind :dependency}
   {:from :pages.feedbacks.ui.FeedbacksTable, :to :shared.lib.explorer, :kind :dependency}
   {:from :shared.lib.explorer.hooks.useReviewerInsights,
@@ -1998,6 +2011,9 @@
   {:from :shared.lib.explorer.pageScope,
    :to :shared.lib.explorer.chains,
    :kind :dependency}
+  {:from :shared.ui.explorer.AgentQueryError,
+   :to :shared.ui.explorer.ErrorState,
+   :kind :dependency}
   {:from :pages.owners.ui.OwnersPager, :to :shared.ui, :kind :dependency}
   {:from :shared.ui.explorer.reputation.ReviewerScoreCell,
    :to :shared.ui.explorer.Hint,
@@ -2014,9 +2030,6 @@
    :to :shared.lib.explorer.data.reviewerInsights,
    :kind :dependency}
   {:from :shared.ui, :to :shared.ui.explorer.EntityHead, :kind :dependency}
-  {:from :shared.ui.explorer.PageHeaderFacts,
-   :to :shared.ui.explorer.Skeleton,
-   :kind :dependency}
   {:from :shared.ui.explorer.reputation.OverviewTab,
    :to :shared.ui.explorer.reputation.OverviewSignals,
    :kind :dependency}
@@ -2224,9 +2237,6 @@
   {:from :pages.not-found.ui.NotFoundPage, :to :at.tanstack, :kind :dependency}
   {:from :shared.ui, :to :shared.ui.explorer.SourceBadge, :kind :dependency}
   {:from :pages.network.ui.useNetworkFeed, :to :shared.lib.explorer, :kind :dependency}
-  {:from :shared.ui.explorer.reputation.OverviewTab,
-   :to :shared.ui.explorer.reputation.OverviewKinds,
-   :kind :dependency}
   {:from :shared.lib.explorer.hooks.useFeedRows, :to :react, :kind :dependency}
   {:from :shared.lib.explorer.data.reputation.kinds,
    :to :shared.lib.explorer.data.docsAnchors,
@@ -4746,6 +4756,13 @@
    :level 0,
    :lang :typescript,
    :id :shared.ui.explorer.EntityHead}
+  {:ns "repuscan.shared.ui.explorer.ErrorState",
+   :name "ErrorState",
+   :file "src/shared/ui/explorer/ErrorState.tsx",
+   :ops [{:name "ErrorState", :text "ErrorState"}],
+   :level 0,
+   :lang :typescript,
+   :id :shared.ui.explorer.ErrorState}
   {:ns "repuscan.shared.ui.explorer.FeedbackAuthenticityCell",
    :name "FeedbackAuthenticityCell",
    :file "src/shared/ui/explorer/FeedbackAuthenticityCell.tsx",
@@ -5521,6 +5538,7 @@
     {:name "Pagination", :text "Pagination"}
     {:name "BrandLoader", :text "BrandLoader"}
     {:name "EmptyState", :text "EmptyState"}
+    {:name "ErrorState", :text "ErrorState"}
     {:name "SelectMenu", :text "SelectMenu"}
     {:name "Segmented", :text "Segmented"}
     {:name "SeverityIcon", :text "SeverityIcon"}
