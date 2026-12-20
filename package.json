@@ -44,6 +44,7 @@
     "chromatic": "chromatic --exit-zero-on-changes"
   },
   "dependencies": {
+    "@hono/bun": "^1.0.2",
     "@hono/node-server": "^2.1.11",
     "@privy-io/react-auth": "^3.52.2",
     "@sentry/react": "^11.23.0",
