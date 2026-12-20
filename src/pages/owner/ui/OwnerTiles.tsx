@@ -1,5 +1,5 @@
-import { formatScore, type ReputationSummary } from '../../../shared/lib/explorer';
-import { StatTiles, type Tile } from '../../../shared/ui';
+import { formatScore, ownerScale, type ReputationSummary } from '../../../shared/lib/explorer';
+import { OwnerScaleBadge, StatTiles, type Tile } from '../../../shared/ui';
 
 type Props = {
   owned: number;
@@ -33,11 +33,14 @@ function summarize(scores: Map<bigint, ReputationSummary> | undefined): Scored |
 }
 
 function ownedTile(owned: number, chainName: string): Tile {
+  const scale = ownerScale(owned);
+
   return {
     label: 'Owned agents',
     value: String(owned),
-    title: `Agents this address owns on ${chainName}`,
-    docs: 'entities',
+    hint: scale ? <OwnerScaleBadge scale={scale} /> : undefined,
+    title: `Agents this address owns on ${chainName}.${scale ? ` ${scale.rule}` : ''}`,
+    docs: scale ? 'owner-scale' : 'entities',
     tone: 'main',
   };
 }

@@ -22,10 +22,10 @@ export function OverviewTab({ feedback, stats, report, rep, since }: Props) {
   const undated = feedback.some((row) => row.createdAt === undefined);
 
   return (
-    <div className="overview">
+    <div className="overview tab-sheet">
+      <OverviewKinds rep={rep} />
       <OverviewSignals stats={stats} rep={rep} since={undated ? since : undefined} />
       <OverviewCharts feedback={feedback} stats={stats} rep={rep} />
-      <OverviewKinds rep={rep} />
       <OverviewWaterfall rep={rep} report={report} stats={stats} />
       <OverviewTelemetry rep={rep} />
     </div>

@@ -24,7 +24,7 @@ export function OverviewKinds({ rep }: { rep: ReputationReport }) {
   const shareOf = (rows: number) => (total > 0 ? rows / total : 0);
 
   return (
-    <section className="panel kinds-panel">
+    <section className="panel tab-panel kinds-panel">
       <header className="kinds-head">
         <h3>
           What the values mean

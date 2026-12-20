@@ -37,28 +37,32 @@ export function ReviewerOverview({
   const windowed = feed.cursor !== undefined || loadingFeed || olderFailed;
 
   return (
-    <>
+    <div className="tab-sheet reviewer-overview">
       <StatTiles tiles={reviewerTiles(profile, wallet, walletLoading)} />
 
-      <section className="panel">
-        <ReviewerHabitSignals labels={profile.labels} />
-        <ReviewerFundingNote chain={chain} wallet={wallet} loading={walletLoading} />
-        <p className="muted note">
-          Based on {profile.rows} rows
-          {feed.since && windowed ? ` since ${formatDate(feed.since)}` : ''}.{' '}
-          {loadingFeed ? 'Reading older feedback…' : null}
-          {olderFailed ? (
-            <>
-              Could not read older feedback.{' '}
-              <button type="button" onClick={onRetry}>
-                Retry
-              </button>
-            </>
-          ) : null}
-        </p>
-      </section>
+      <ReviewerHabitSignals
+        labels={profile.labels}
+        footer={
+          <>
+            <ReviewerFundingNote chain={chain} wallet={wallet} loading={walletLoading} />
+            <p className="muted note">
+              Based on {profile.rows} rows
+              {feed.since && windowed ? ` since ${formatDate(feed.since)}` : ''}.{' '}
+              {loadingFeed ? 'Reading older feedback…' : null}
+              {olderFailed ? (
+                <>
+                  Could not read older feedback.{' '}
+                  <button type="button" onClick={onRetry}>
+                    Retry
+                  </button>
+                </>
+              ) : null}
+            </p>
+          </>
+        }
+      />
 
       <ReviewerCharts ratingValues={profile.ratingValues} items={feed.items} />
-    </>
+    </div>
   );
 }

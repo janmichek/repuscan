@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { SearchX } from 'lucide-react';
-import type { ChainInfo } from '../../../shared/lib/explorer';
+import type { ChainInfo, Feedback } from '../../../shared/lib/explorer';
 import type { AgentDetail } from '../../../shared/lib/explorer';
 import type { useFeedbackDetail } from '../../../shared/lib/explorer';
 import { ChainName, EmptyState, Skeleton } from '../../../shared/ui';
@@ -37,7 +36,6 @@ function missingAgent(chain: ChainInfo, id: string): ReactNode {
   return (
     <EmptyState
       titleLevel={1}
-      icon={SearchX}
       title={`Agent #${id} not found`}
       hint={
         <>
@@ -49,11 +47,29 @@ function missingAgent(chain: ChainInfo, id: string): ReactNode {
   );
 }
 
+function missingFeedback(chain: ChainInfo, id: string, index: string): ReactNode {
+  return (
+    <EmptyState
+      titleLevel={1}
+      title={`Feedback #${index} not found`}
+      hint={
+        <>
+          Agent #{id} has no matching feedback on{' '}
+          <ChainName chainId={chain.chainId} name={chain.name} />. The link may be stale or point at
+          another source.
+        </>
+      }
+    />
+  );
+}
+
 export function feedbackDetailFallback(args: {
   query: Query;
   chain: ChainInfo | undefined;
   agent: AgentDetail | null | undefined;
+  row: Feedback | undefined;
   id: string;
+  index: string;
 }): ReactNode {
   const error = errorState(args.query);
 
@@ -64,6 +80,8 @@ export function feedbackDetailFallback(args: {
   if (!args.chain) return null;
 
   if (args.agent === null) return missingAgent(args.chain, args.id);
+
+  if (!args.row) return missingFeedback(args.chain, args.id, args.index);
 
   return undefined;
 }

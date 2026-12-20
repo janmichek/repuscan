@@ -1,4 +1,4 @@
-import { useParams } from '@tanstack/react-router';
+import { useParams, useSearch } from '@tanstack/react-router';
 import { useFeedbackDetail } from '../../../shared/lib/explorer';
 import { TxDetail } from '../../../shared/ui';
 import { FeedbackDetailHeader } from './FeedbackDetailHeader';
@@ -7,14 +7,17 @@ import { feedbackDetailFallback } from './feedbackDetailFallback';
 
 export function FeedbackDetailPage() {
   const { slug, id, index } = useParams({ from: '/agents/$slug/$id/feedback/$index' });
-  const detail = useFeedbackDetail(slug, id, index);
+  const { client } = useSearch({ from: '/agents/$slug/$id/feedback/$index' });
+  const detail = useFeedbackDetail(slug, id, index, client);
   const name = detail.file?.name ?? `Agent #${id}`;
 
   const fallback = feedbackDetailFallback({
     query: detail.agentQuery,
     chain: detail.chain,
     agent: detail.agent,
+    row: detail.row,
     id,
+    index,
   });
 
   if (fallback !== undefined) return fallback;

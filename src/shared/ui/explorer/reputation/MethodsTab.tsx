@@ -9,13 +9,13 @@ import { MethodsResponsiveness } from './MethodsResponsiveness';
 
 export function MethodsTab({ rep, feedback }: { rep: ReputationReport; feedback: Feedback[] }) {
   return (
-    <>
+    <div className="methods">
       <MethodsAlternatives rep={rep} />
       <MethodsFunnel rep={rep} />
       <MethodsKinds rep={rep} />
       <MethodsResponsiveness rep={rep} />
       <MethodsParameters rep={rep} />
       <MethodsDownload rep={rep} feedback={feedback} />
-    </>
+    </div>
   );
 }

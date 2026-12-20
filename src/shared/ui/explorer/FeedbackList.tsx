@@ -1,4 +1,3 @@
-import { MessageSquare } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { ChainInfo } from '../../lib/explorer';
 import { EmptyState } from './EmptyState';
@@ -25,7 +24,6 @@ export function FeedbackList({ rows, chain, renderReviewer, onDetail }: Props) {
   if (rows.length === 0)
     return (
       <EmptyState
-        icon={MessageSquare}
         title="No feedback match"
         hint="No row in this view matches what you are looking for."
       />

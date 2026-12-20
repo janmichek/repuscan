@@ -1,5 +1,4 @@
 import type { AgentSummary, ChainInfo, ReputationSummary } from '../../../shared/lib/explorer';
-import { Bot } from 'lucide-react';
 import { ChainName, EmptyState } from '../../../shared/ui';
 import { OwnerAgentsTable } from './OwnerAgentsTable';
 import { OwnerPager } from './OwnerPager';
@@ -27,7 +26,6 @@ export function OwnerResults(props: Props) {
     <div className="table-zone">
       {props.items.length === 0 ? (
         <EmptyState
-          icon={Bot}
           title={props.page > 0 ? 'No more agents' : 'No agents on this chain'}
           hint={
             props.page > 0 ? (

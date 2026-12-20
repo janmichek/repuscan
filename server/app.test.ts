@@ -741,6 +741,24 @@ describe('without a database', () => {
   });
 });
 
+describe('with a database URL', () => {
+  test('builds the database stores even when every route uses an injected store', async () => {
+    const previous = process.env['DATABASE_URL'];
+    // No query runs, so postgres.js never opens a connection.
+    process.env['DATABASE_URL'] = 'postgres://rep:rep@127.0.0.1:1/rep';
+
+    try {
+      const app = testApp();
+      const response = await app.request('/api/reputation/spec');
+
+      expect(response.status).toBe(200);
+    } finally {
+      if (previous === undefined) delete process.env['DATABASE_URL'];
+      else process.env['DATABASE_URL'] = previous;
+    }
+  });
+});
+
 describe('GET /api/fetch-json', () => {
   test('relays a public JSON document', async () => {
     vi.stubGlobal(

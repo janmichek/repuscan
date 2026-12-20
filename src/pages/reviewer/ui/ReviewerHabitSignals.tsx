@@ -1,38 +1,34 @@
-import { ShieldCheck } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { LABEL_INFO, type ReviewerLabel } from '../../../shared/lib/explorer';
-import { EmptyState, ReviewerChip } from '../../../shared/ui';
+import { EmptyState, ReviewerChip, SummaryCard } from '../../../shared/ui';
 
-export function ReviewerHabitSignals({ labels }: { labels: ReviewerLabel[] }) {
+type Props = {
+  labels: ReviewerLabel[];
+  footer?: ReactNode;
+};
+
+export function ReviewerHabitSignals({ labels, footer }: Props) {
+  const rows = labels.map((label) => ({
+    key: label,
+    tone: LABEL_INFO[label].tone,
+    lead: <ReviewerChip label={label} />,
+    text: LABEL_INFO[label].rule,
+  }));
+
   return (
-    <>
-      <h3>What its habits say</h3>
-      {labels.length ? (
-        <table className="signals">
-          <thead>
-            <tr>
-              <th>Label</th>
-              <th>Finding</th>
-            </tr>
-          </thead>
-          <tbody>
-            {labels.map((label) => (
-              <tr key={label} className={`level-${LABEL_INFO[label].tone}`}>
-                <td>
-                  <ReviewerChip label={label} />
-                </td>
-                <td>{LABEL_INFO[label].rule}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : (
+    <SummaryCard
+      title="What its habits say"
+      ariaLabel="Reviewer habits, by severity"
+      rows={rows}
+      className="reviewer-habits"
+      empty={
         <EmptyState
           compact
-          icon={ShieldCheck}
           title="No reviewer rule fired"
           hint="Varied values, more than one agent, no bulk days."
         />
-      )}
-    </>
+      }
+      footer={footer}
+    />
   );
 }

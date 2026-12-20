@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router';
-import { Star } from 'lucide-react';
 import {
   ALL_NETWORKS,
   canConnectWallet,
@@ -32,7 +31,6 @@ export function StarredPage() {
           <p className="meta">Saved to the wallet you connect.</p>
         </div>
         <EmptyState
-          icon={Star}
           title="Sign in to see your stars"
           hint={
             canConnectWallet()
@@ -69,7 +67,6 @@ export function StarredPage() {
 
       {starred.length === 0 ? (
         <EmptyState
-          icon={Star}
           title="Nothing starred yet"
           hint="Use “Star” on an agent, owner or reviewer page to keep it here."
           action={

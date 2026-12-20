@@ -35,7 +35,7 @@ export function ReviewerAgentsTable({ agents, slug }: Props) {
 
   return (
     <ReviewerTablePanel
-      title="Agents it rated"
+      title="Ratings"
       columns={columns}
       sortState={state}
       onToggle={onToggle}

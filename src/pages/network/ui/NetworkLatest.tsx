@@ -1,4 +1,3 @@
-import { MessageSquare } from 'lucide-react';
 import type { ChainInfo, FeedbackEvent } from '../../../shared/lib/explorer';
 import {
   EmptyState,
@@ -13,13 +12,7 @@ export function NetworkLatest({ rows, chain }: { rows: FeedbackEvent[]; chain: C
   const { sorted, state, toggle, columns } = useTable(rows, latestFeedbackColumns(true));
 
   if (rows.length === 0)
-    return (
-      <EmptyState
-        icon={MessageSquare}
-        title="No feedback"
-        hint="This chain has no feedback rows yet."
-      />
-    );
+    return <EmptyState title="No feedback" hint="This chain has no feedback rows yet." />;
 
   return (
     <TableWrap>

@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router';
-import { SearchX } from 'lucide-react';
 import {
   AgentAvatar,
   AgentHeadSkeleton,
@@ -35,7 +34,6 @@ export function AgentPage() {
     return (
       <EmptyState
       titleLevel={1}
-        icon={SearchX}
         title={`Agent #${id} not found`}
         hint={
           <>
@@ -62,7 +60,10 @@ export function AgentPage() {
       <Skeleton block width="64%" />
     </div>
   ) : file?.description ? (
-    <p className="description">{file.description}</p>
+    <section className="agent-description" aria-label="Agent description">
+      <p className="agent-description-label">Description</p>
+      <p className="agent-description-text">{file.description}</p>
+    </section>
   ) : file === null ? (
     <p className="notice">
       {agent.agentURI
@@ -74,6 +75,7 @@ export function AgentPage() {
   return (
     <>
       <EntityHead
+        kicker="Agent"
         mark={
           <AgentAvatar
             large

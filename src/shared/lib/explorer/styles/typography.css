@@ -1,0 +1,533 @@
+/* One type system: Outfit for everything readable, mono for code, labels and data. */
+
+:root {
+  --font-sans: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --type-h1: clamp(28px, 3.4vw, 40px);
+  --type-h2: clamp(22px, 2.4vw, 28px);
+  --type-h3: 16px;
+  --type-lead: 15px;
+  --type-body: 15px;
+  --type-meta: 12px;
+  --type-label: 10px;
+  --leading-body: 1.55;
+  --tracking-head: -0.03em;
+  --tracking-label: 0.12em;
+}
+
+/* Base -------------------------------------------------------------------- */
+
+html,
+body {
+  font-family: var(--font-sans);
+}
+
+body {
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+  letter-spacing: -0.004em;
+}
+
+code,
+kbd,
+samp,
+pre,
+.mono {
+  font-family: var(--font-mono);
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-size: var(--type-meta);
+  line-height: 1.55;
+}
+
+.mono {
+  font-size: 13px;
+}
+
+/* Headings ---------------------------------------------------------------- */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+strong,
+b {
+  font-weight: 600;
+}
+
+h1,
+.agents-hero h1,
+.docs h1,
+.entity-head h1,
+.page-header h1,
+.state h1 {
+  font-size: var(--type-h1);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-head);
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 18px;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.docs-section > h2,
+.docs-metrics-head h2 {
+  font-size: var(--type-h2);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.docs-group h2 {
+  font-size: 18px;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.dialog h2 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.starred-group h2 {
+  font-size: 16px;
+}
+
+.tx-detail-head h2 {
+  font-size: 14px;
+}
+
+h3,
+.docs-subhead {
+  font-size: var(--type-h3);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.docs-metric h3,
+.panel h3,
+.scores h3,
+.checks h3,
+.identity-head h3,
+.lookalike-head h4,
+.trust h4 {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+}
+
+.kinds-panel h3 {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.docs-glossary-item dt {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Leads, intros and body copy --------------------------------------------- */
+
+.agents-hero-sub,
+.docs-lead,
+.page-header-sub {
+  color: var(--muted);
+  font-size: var(--type-lead);
+  line-height: var(--leading-body);
+}
+
+.entity-head-sub {
+  color: var(--muted);
+  font-size: var(--type-meta);
+  line-height: 1.5;
+}
+
+.docs {
+  font-family: var(--font-sans);
+  font-size: var(--type-body);
+  line-height: 1.6;
+}
+
+.docs-section-intro,
+.docs-group-intro {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.docs-where,
+.docs-caveat,
+.docs-metric > .docs-where,
+.docs-metric > .docs-caveat {
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.docs-steps span,
+.docs-checks li,
+.docs-note {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.docs-steps b,
+.docs-checks b,
+.docs-limits b {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.docs-glossary-item dd {
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.docs-glossary-see {
+  font-size: var(--type-meta);
+}
+
+.docs-toc li a {
+  font-size: var(--type-meta);
+  line-height: 1.45;
+}
+
+.docs-rule {
+  font-size: var(--type-meta);
+  line-height: 1.6;
+}
+
+.docs-footer,
+footer {
+  font-size: var(--type-meta);
+  line-height: 1.5;
+}
+
+.note,
+.summary,
+.score-hint,
+.bar-note,
+.checks-note,
+.trust-reasons,
+.scan-compare p,
+.responses,
+.health-grid,
+.flag-line,
+.score-method,
+.hint,
+.chart-legend,
+.legend-list,
+.meters,
+.links .endpoint,
+.tx-detail-meta,
+.tx-count,
+.wf-rows,
+.evidence-note,
+.lookalike-meta,
+.docs-stat-note,
+.registration-detail,
+.tile-hint,
+.empty-state-hint,
+.evidence-legend li {
+  font-size: var(--type-meta);
+  line-height: 1.5;
+}
+
+.docs-stat-note {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+}
+
+small {
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.page-fact,
+.page-header-note {
+  font-size: var(--type-meta);
+  line-height: 1.5;
+}
+
+/* Labels: one mono uppercase face, size and tracking everywhere. ---------- */
+
+.tile-label,
+.docs-kicker,
+.docs-stats dt,
+.docs-toc-title,
+.docs-toc-group,
+.docs-group-count,
+.docs-where span,
+.docs-caveat span,
+.docs-chains h3,
+.section-label,
+.chart-title,
+.activity-head h3,
+.activity-facts dt,
+.identity-row dt,
+.registration-label,
+.lookalike-label,
+.wallet-menu-label,
+.select-group-label,
+.scope-env,
+.tx-group h5,
+.tx-status,
+.score-step-index,
+.score-build-rows,
+.score-step-rows,
+.kinds-total,
+.brand-loader-label,
+.score-bars > li.bar-head {
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.docs-jump-num {
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  line-height: 1.4;
+}
+
+/* Counts, statuses and addresses keep the mono face at one small size. ---- */
+
+.agents-count,
+.star-count,
+.tab-count,
+.feedback-unit,
+.pagination-range,
+.pagination-step,
+.pagination-page,
+.score-unrated,
+.wallet-addr,
+.wallet-chain,
+.kind-share,
+.chain-icon-fallback {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.wallet-menu-head code,
+.wallet-scope-id code {
+  font-family: var(--font-mono);
+  font-size: var(--type-meta);
+}
+
+/* Numeric readouts share mono, tabular figures and tight tracking. --------- */
+
+.tile-value,
+.docs-stats dd,
+.score-build-final,
+.registration-summary strong,
+.compare-value,
+.activity-facts dd,
+.chart-compact b,
+.score-value,
+.score-card .score-value,
+.score-step-score,
+.score-build-start,
+.score-build-net {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.score-step-score {
+  font-size: 13px;
+}
+
+.score-build-start,
+.score-build-net {
+  font-size: var(--type-meta);
+  line-height: 1.4;
+}
+
+.tile-value.word,
+.score-card .score-value.word,
+.score-card.verdict .score-value {
+  font-family: var(--font-mono);
+  line-height: 1.25;
+}
+
+.score-step > .bar-delta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tables: one header style and one cell size across every page. ----------- */
+
+th,
+.agents-table thead th,
+.signals th {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+td {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.agents-table .agent-title,
+.agent-title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+}
+
+.agents-table .agent-name small {
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.agents-table .score-cell .score-label {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+/* Controls: one family, one size, one weight step. ------------------------- */
+
+button,
+input,
+select,
+textarea,
+.select-trigger,
+.select-item {
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.btn,
+.wallet-btn,
+.select-trigger,
+.select-item,
+.star-link,
+.nav a,
+.tab,
+.entity-head + .tabs .tab,
+.segmented button,
+.agents-meta .select-trigger,
+.wallet-menu > a,
+.wallet-menu > button,
+.dialog button,
+.lookalike-toggle {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.entity-head + .tabs .tab-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+
+.btn,
+.wallet-btn,
+.lookalike-toggle {
+  font-weight: 600;
+}
+
+.select-trigger.compact,
+.pagination-size .select-trigger {
+  font-size: var(--type-meta);
+}
+
+.pagination-size {
+  font-size: 11px;
+}
+
+.badge,
+.chip {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.agents-meta {
+  font-size: var(--type-meta);
+}
+
+/* Dialog, form and misc copy ---------------------------------------------- */
+
+.dialog p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.dialog-no-wallet strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.wallet-menu > a,
+.wallet-menu > button {
+  font-size: 13px;
+}
+
+.trust-headline,
+.headline {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.probe-result {
+  font-size: var(--type-meta);
+  line-height: 1.5;
+}
+
+.docs-steps li::before,
+.docs-limits li::before {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Small screens keep the same scale; headings step down through the clamp. */
+
+@media (max-width: 640px) {
+  .scope-switch .select-trigger {
+    font-size: var(--type-meta);
+  }
+
+  .agents-table .agent-title {
+    font-size: 13px;
+  }
+}

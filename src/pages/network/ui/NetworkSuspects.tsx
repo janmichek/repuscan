@@ -1,4 +1,3 @@
-import { ShieldCheck } from 'lucide-react';
 import type { ChainInfo } from '../../../shared/lib/explorer';
 import { useSort, useTablePage } from '../../../shared/lib/explorer';
 import type { SuspectReviewer } from '../../../shared/lib/explorer';
@@ -32,7 +31,6 @@ export function NetworkSuspects({ rows, chain }: { rows: SuspectReviewer[]; chai
   if (rows.length === 0)
     return (
       <EmptyState
-        icon={ShieldCheck}
         title="No suspect reviewers"
         hint="No reviewer on this chain trips a reviewer rule."
       />

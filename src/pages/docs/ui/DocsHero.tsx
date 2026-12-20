@@ -68,7 +68,7 @@ export function DocsHero() {
           Browse agents
         </Link>
         <Link to="/network/$slug" params={{ slug: defaultSlug }}>
-          Network health
+          Network
         </Link>
       </nav>
     </header>

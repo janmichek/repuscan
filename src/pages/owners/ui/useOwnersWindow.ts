@@ -25,7 +25,6 @@ export function useOwnersWindow(slug: string) {
     scope,
     owners: indexedPage?.items,
     facts: view.facts,
-    note: view.note,
     headers: ownerHeaders(scope.all),
     error: directory.error ? errorMessage(directory.error) : undefined,
     loading: directory.isFetching,
@@ -71,11 +70,7 @@ function ownerView(input: {
 }) {
   const { count, scanned, all, chainCount, loaded } = input;
 
-  if (!loaded || count === undefined) {
-    const facts: PageFact[] = [];
-
-    return { facts, note: undefined };
-  }
+  if (!loaded || count === undefined) return { facts: [] };
 
   const facts: PageFact[] = [
     { value: count.toLocaleString(), label: 'owners' },
@@ -84,9 +79,7 @@ function ownerView(input: {
 
   if (all) facts.push({ value: String(chainCount), label: 'networks' });
 
-  const where = all ? 'across these networks' : 'on this network';
-
-  return { facts, note: `Built from every indexed agent ${where}, one row per owner address.` };
+  return { facts };
 }
 
 function ownerHeaders(all: boolean): string[] {

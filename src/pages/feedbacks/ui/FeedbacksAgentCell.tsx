@@ -1,12 +1,14 @@
 import type { FeedbackEvent } from '../../../shared/lib/explorer';
+import { AgentCell } from '../../../shared/ui';
 
 export function FeedbacksAgentCell({ row }: { row: FeedbackEvent }) {
-  const fallback = `Agent #${row.tokenId}`;
-  const name = row.agentName ?? fallback;
-
   return (
     <td>
-      {name} {name === fallback ? null : <small className="muted">#{row.tokenId.toString()}</small>}
+      <AgentCell
+        name={row.agentName}
+        tokenId={row.tokenId}
+        seed={`${row.chainId ?? ''}:${row.tokenId.toString()}`}
+      />
     </td>
   );
 }

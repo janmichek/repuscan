@@ -17,7 +17,7 @@ export function DocsFooter() {
         Agents
       </Link>
       <Link to="/network/$slug" params={{ slug: defaultSlug }}>
-        Network health
+        Network
       </Link>
       <a href="#metrics">Back to the metric guide</a>
       <button type="button" className="docs-top" onClick={scrollToTop}>

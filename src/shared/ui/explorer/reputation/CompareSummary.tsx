@@ -36,5 +36,12 @@ export function CompareSummary({ scan, feedback, raw, trusted }: Props) {
     },
   ];
 
-  return <StatTiles tiles={tiles} />;
+  return (
+    <section className="panel tab-panel compare-summary">
+      <h3>
+        Side by side <small className="muted">8004scan next to this explorer</small>
+      </h3>
+      <StatTiles tiles={tiles} />
+    </section>
+  );
 }

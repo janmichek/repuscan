@@ -16,6 +16,17 @@ function weekKey(week: (ActivityCell | null)[], index: number): string {
   return first ? first.date : `week-${index}`;
 }
 
+/** Keep the month row as wide as the week grid, even when the grid scrolls. */
+const MIN_CELL_PX = 7;
+const CELL_GAP_PX = 2;
+const DAY_GUTTER_PX = 28;
+
+function gridMinWidth(weeks: number): number {
+  if (weeks <= 0) return 0;
+
+  return DAY_GUTTER_PX + weeks * MIN_CELL_PX + (weeks - 1) * CELL_GAP_PX;
+}
+
 export function ActivityGridWeeks({ weeks, year, labels, scrollRef }: Props) {
   return (
     <div
@@ -25,7 +36,7 @@ export function ActivityGridWeeks({ weeks, year, labels, scrollRef }: Props) {
       aria-label="Feedback activity grid"
       tabIndex={0}
     >
-      <div className="grid-wrap">
+      <div className="grid-wrap" style={{ minWidth: gridMinWidth(weeks.length) }}>
         <div className="month-row" aria-hidden="true">
           {labels.map((month) => (
             <span
