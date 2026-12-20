@@ -264,6 +264,36 @@ describe('chunker', () => {
     expect(rpcFailure(new Error('boom'))).toMatchObject({ kind: 'fatal', message: 'boom' });
     expect(rpcFailure(42).kind).toBe('fatal');
   });
+
+  it('reads a range error hidden in the nested cause', () => {
+    expect(
+      rpcFailure({
+        code: -32_602,
+        message: 'Invalid parameters were provided to the RPC method.',
+        cause: {
+          data: 'Query returned more than 20000 results. Try with this block range [0x1, 0x2].',
+        },
+      }).kind
+    ).toBe('range');
+
+    // Tenderly reports its per-key cap the same way: outer "invalid params",
+    // real reason in cause.data.
+    expect(
+      rpcFailure({
+        code: -32_602,
+        message: 'invalid params',
+        cause: { data: 'Block range too large: maximum 1400 blocks without an access key.' },
+      }).kind
+    ).toBe('range');
+
+    expect(
+      rpcFailure({ code: -32_602, message: 'invalid params', cause: { message: 'invalid params' } })
+        .kind
+    ).toBe('fatal');
+    expect(rpcFailure({ code: -32_602, message: 'invalid params', cause: { data: 42 } }).kind).toBe(
+      'fatal'
+    );
+  });
 });
 
 type FakeStore = IndexerStore & {

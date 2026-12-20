@@ -112,10 +112,38 @@ const RPC_ERROR = z.union([
     })),
 ]);
 
+const NESTED_RPC_ERROR = z
+  .object({
+    cause: z
+      .object({
+        data: z.string().optional(),
+        message: z.string().optional(),
+      })
+      .loose()
+      .optional(),
+  })
+  .loose();
+
 function readRpcError(cause: unknown): RpcErrorFields | null {
   const parsed = RPC_ERROR.safeParse(cause);
 
   return parsed.success ? parsed.data : null;
+}
+
+/**
+ * viem keeps the provider's JSON-RPC `data` (e.g. Tenderly's
+ * "Block range too large: maximum 1400 blocks") on `cause`, while the
+ * top-level message only says "invalid params". Fold both into one message so
+ * the range patterns can see it.
+ */
+function nestedMessage(cause: unknown): string {
+  const parsed = NESTED_RPC_ERROR.safeParse(cause);
+
+  if (!parsed.success) return '';
+  const data = parsed.data.cause?.data ?? '';
+  const message = parsed.data.cause?.message ?? '';
+
+  return `${data} ${message}`.trim();
 }
 
 function isRangeFailure(error: RpcErrorFields | null, message: string): boolean {
@@ -145,7 +173,10 @@ function isTransientFailure(error: RpcErrorFields | null, message: string): bool
  */
 export function rpcFailure(cause: unknown): RpcFailure {
   const error = readRpcError(cause);
-  const message = error?.message ?? 'unknown rpc failure';
+
+  const message =
+    [error?.message, nestedMessage(cause)].filter(Boolean).join(' ') || 'unknown rpc failure';
+
   let kind: RpcFailure['kind'] = 'fatal';
 
   if (isRangeFailure(error, message)) kind = 'range';
