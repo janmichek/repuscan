@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ChainInfo, FeedWindow, ReviewerProfile } from '../../../shared/lib/explorer';
-import { BrandLoader } from '../../../shared/ui';
+import { BrandLoader, ErrorState } from '../../../shared/ui';
 import { ReviewerTabs } from './ReviewerTabs';
 import type { ReviewerWallet } from './useReviewerWallet';
 
@@ -39,12 +39,11 @@ export function ReviewerContent({
 
   if (feedError) {
     return (
-      <p className="notice">
-        Could not load its feedback: {feedError}{' '}
-        <button type="button" onClick={onRetry}>
-          Retry
-        </button>
-      </p>
+      <ErrorState
+        message={`Could not load its feedback: ${feedError}`}
+        onRetry={onRetry}
+        titleLevel={2}
+      />
     );
   }
 

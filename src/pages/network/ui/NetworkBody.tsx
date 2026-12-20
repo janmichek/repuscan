@@ -1,5 +1,6 @@
 import type { ChainInfo, FeedbackEvent } from '../../../shared/lib/explorer';
 import type { NetworkStats, VolumeBucket } from '../../../shared/lib/explorer';
+import { ErrorState } from '../../../shared/ui';
 import { NetworkLoading } from './NetworkLoading';
 import { NetworkWindow } from './NetworkWindow';
 
@@ -18,7 +19,6 @@ type Props = {
   volume: VolumeBucket[];
   loading: boolean;
   olderFailed: boolean;
-  indexed: boolean;
   load: () => Promise<void>;
   latest: NetworkLatest;
 };
@@ -30,22 +30,17 @@ export function NetworkBody({
   volume,
   loading,
   olderFailed,
-  indexed,
   load,
   latest,
 }: Props) {
   return (
     <>
-      <p className="lede">
-        Every feedback row on this chain, {indexed ? 'from the index' : 'read live'}.
-      </p>
       {error ? (
-        <p className="notice">
-          Could not load the feed: {error}{' '}
-          <button type="button" onClick={() => void load()}>
-            Retry
-          </button>
-        </p>
+        <ErrorState
+          message={`Could not load the feed: ${error}`}
+          onRetry={() => void load()}
+          titleLevel={2}
+        />
       ) : null}
       {!error && !stats ? <NetworkLoading /> : null}
       {!error && stats ? (

@@ -27,18 +27,18 @@ export function FeedbackDetailPage() {
   return (
     <>
       <FeedbackDetailHeader
-        slug={slug}
-        id={id}
         name={name}
         chain={detail.chain}
         agent={detail.agent}
         row={detail.row}
       />
-      <FeedbackDetailSummary slug={slug} chain={detail.chain} row={detail.row} />
-      <p className="meta">
-        The transaction detail section explains which validation checks passed and displays a
-        progressbar showing the overall check status.
-      </p>
+      <FeedbackDetailSummary
+        slug={slug}
+        agentId={id}
+        agentName={name}
+        chain={detail.chain}
+        row={detail.row}
+      />
       {detail.stats && detail.rowIndex !== undefined ? (
         <TxDetail
           chain={detail.chain}

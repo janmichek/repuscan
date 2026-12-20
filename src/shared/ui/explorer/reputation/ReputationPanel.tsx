@@ -10,6 +10,7 @@ import { StatTiles } from '../StatTiles';
 import { TabBar, type Tab } from '../TabBar';
 import { CompareTab } from './CompareTab';
 import { MethodsTab } from './MethodsTab';
+import { OverviewKinds } from './OverviewKinds';
 import { OverviewTab } from './OverviewTab';
 import { ReviewerLink } from './ReviewerLink';
 import { ReviewersTab } from './ReviewersTab';
@@ -46,7 +47,7 @@ function overviewPanel({ agent, overviewTop, view }: Ctx) {
   return (
     <>
       {overviewTop}
-      <StatTiles tiles={view.tiles} band />
+      <StatTiles tiles={view.tiles} band extra={<OverviewKinds rep={view.rep} />} />
       <OverviewTab
         feedback={agent.feedback}
         stats={view.stats}

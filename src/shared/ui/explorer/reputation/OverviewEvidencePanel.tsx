@@ -109,11 +109,6 @@ export function OverviewEvidencePanel({ report, stats }: Props) {
           </li>
         ))}
       </ul>
-
-      <p className="muted note evidence-note">
-        The file rung counts a <code>feedbackURI</code>, not whether its payment proof or hash
-        verifies. Those checks run per row in Tx detail.
-      </p>
     </section>
   );
 }

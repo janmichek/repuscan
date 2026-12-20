@@ -149,11 +149,6 @@
   padding: 9px 12px;
 }
 
-.reviewer-table-panel th:first-child,
-.reviewer-table-panel td:first-child {
-  padding-left: 0;
-}
-
 .reviewer-table-panel th:last-child,
 .reviewer-table-panel td:last-child {
   padding-right: 0;
@@ -232,6 +227,13 @@
 
 .compare-summary .tiles {
   margin: 0;
+}
+
+/* The tiles are cards inside a card: give them one solid, darker ground and
+   no second gradient of their own. */
+.compare-summary .tiles .tile,
+.compare-summary .tiles .tile:hover {
+  background: var(--bg);
 }
 
 /* Metric rows: label, emphasis value, muted explanation in one column. ---- */
@@ -380,7 +382,6 @@
 .methods-kinds th:first-child,
 .methods-kinds td:first-child {
   width: 22%;
-  padding-left: 0;
 }
 
 .methods-kinds th:nth-child(2),
@@ -648,7 +649,7 @@
   margin: 0 0 14px;
   padding: 12px 14px;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--surface-2) 46%, transparent);
+  background: var(--bg);
 }
 
 .score-build .score-build-stat {
@@ -1016,4 +1017,80 @@
     flex-direction: column;
     gap: 12px;
   }
+}
+
+/* Activity facts read as a footer row under the grid. -------------------- */
+
+.activity-body {
+  display: block;
+}
+
+.activity-facts {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 24px;
+  width: 100%;
+  margin: 14px 0 0;
+}
+
+@media (max-width: 800px) {
+  .activity-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Kinds strip joins the score band as its fifth card. --------------------- */
+
+.tiles-band > .kinds-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  margin: 0;
+  padding: 15px 16px 16px;
+  border: 0;
+  background: color-mix(in srgb, var(--surface-1) 92%, transparent);
+}
+
+.tiles-band > .kinds-panel .kinds-head {
+  margin: 0;
+}
+
+.tiles-band > .kinds-panel .kinds-head h3 {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tiles-band > .kinds-panel .kinds-total {
+  margin-left: auto;
+}
+
+.tiles-band > .kinds-panel .kind-track {
+  height: 8px;
+}
+
+.tiles-band > .kinds-panel .kind-legend {
+  flex-direction: column;
+  gap: 4px;
+  margin-top: auto;
+}
+
+.tiles-band > .kinds-panel .kind-legend li {
+  width: 100%;
+}
+
+.tiles-band > .kinds-panel .kind-legend .tip {
+  flex: 1;
+}
+
+.tiles-band > .kinds-panel .kind-share {
+  margin-left: auto;
+}
+
+.tiles-band > .kinds-panel .note {
+  margin: 0;
 }

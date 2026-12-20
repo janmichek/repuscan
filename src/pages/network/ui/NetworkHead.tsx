@@ -1,13 +1,15 @@
 import { addressExplorerUrl } from '../../../shared/lib/explorer';
 import type { ChainInfo } from '../../../shared/lib/explorer';
-import { ChainIcon, EntityHead } from '../../../shared/ui';
+import { ChainIcon, PageHeader } from '../../../shared/ui';
 
-export function NetworkHead({ chain }: { chain: ChainInfo }) {
+type Props = { chain: ChainInfo; indexed: boolean };
+
+export function NetworkHead({ chain, indexed }: Props) {
   return (
-    <EntityHead
-      mark={<ChainIcon chainId={chain.chainId} name={chain.name} size={64} />}
+    <PageHeader
       title={chain.name}
-      subtitle={`chain ${chain.chainId}`}
+      description={`Every feedback row on this chain, ${indexed ? 'from the index' : 'read live'}.`}
+      mark={<ChainIcon chainId={chain.chainId} name={chain.name} size={32} />}
       actions={
         <a
           href={addressExplorerUrl(chain, chain.identity)}

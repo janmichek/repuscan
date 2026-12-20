@@ -24,6 +24,17 @@ describe('PageHeaderTitle', () => {
     expect(screen.getByRole('button', { name: 'All networks' })).toBeTruthy();
   });
 
+  test('renders a custom glyph on the plate for a chain logo', () => {
+    const { container } = render(
+      <PageHeaderTitle title="Base" description="Every feedback row." mark={<span>logo</span>} />
+    );
+
+    const glyph = container.querySelector('.page-header-icon-glyph');
+
+    expect(glyph?.textContent).toBe('logo');
+    expect(container.querySelector('.page-header-icon-art')).toBeTruthy();
+  });
+
   test('renders a bare title when there is no mark, description or actions', () => {
     const { container } = render(<PageHeaderTitle title="Network" />);
 

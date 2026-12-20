@@ -1,7 +1,5 @@
+import { EmptyState } from './explorer/EmptyState';
+
 export function UnknownNetworkState() {
-  return (
-    <section className="state">
-      <h1>Unknown network</h1>
-    </section>
-  );
+  return <EmptyState titleLevel={1} title="Unknown network" />;
 }

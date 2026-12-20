@@ -1,5 +1,5 @@
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
-import { ChainName } from '../shared/ui';
+import { ChainName, EmptyState } from '../shared/ui';
 import { CHAINS } from '../shared/lib/explorer';
 import {
   sourceFor,
@@ -58,19 +58,24 @@ export function Layout() {
       />
       <main>
         {scope.unknown ? (
-          <section className="state">
-            <h1>Unknown network “{scope.slug}”</h1>
-            <p>Supported networks:</p>
-            <ul className="plain">
-              {CHAINS.map((chain) => (
-                <li key={chain.chainId}>
-                  <Link to="/agents/$slug" params={{ slug: chain.slug }}>
-                    <ChainName chainId={chain.chainId} name={chain.name} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <EmptyState
+            titleLevel={1}
+            title={`Unknown network “${scope.slug}”`}
+            hint={
+              <>
+                <p>Supported networks:</p>
+                <ul className="plain">
+                  {CHAINS.map((chain) => (
+                    <li key={chain.chainId}>
+                      <Link to="/agents/$slug" params={{ slug: chain.slug }}>
+                        <ChainName chainId={chain.chainId} name={chain.name} />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            }
+          />
         ) : (
           <div className="page">
             <Outlet />

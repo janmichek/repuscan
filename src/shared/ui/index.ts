@@ -76,6 +76,8 @@ export { BrandLoader } from './explorer/BrandLoader';
 
 export { EmptyState } from './explorer/EmptyState';
 
+export { ErrorState } from './explorer/ErrorState';
+
 export { SelectMenu } from './explorer/SelectMenu';
 
 export { Segmented } from './explorer/Segmented';

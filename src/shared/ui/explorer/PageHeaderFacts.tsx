@@ -1,21 +1,16 @@
 import { Hint } from './Hint';
-import { Skeleton } from './Skeleton';
 import type { PageFact } from './PageHeaderTitle';
 
 type Props = { facts: PageFact[]; note?: string | undefined; loading: boolean };
 
+const SKELETON_WIDTHS = ['6em', '9em', '6.5em'];
+
 function factsSkeleton() {
   return (
     <div className="page-header-facts" aria-hidden="true">
-      <span className="page-fact">
-        <Skeleton width="2.4em" height="0.75em" />
-      </span>
-      <span className="page-fact">
-        <Skeleton width="3.2em" height="0.75em" />
-      </span>
-      <span className="page-fact">
-        <Skeleton width="2em" height="0.75em" />
-      </span>
+      {SKELETON_WIDTHS.map((width) => (
+        <span key={width} className="page-fact page-fact-skeleton" style={{ width }} />
+      ))}
     </div>
   );
 }

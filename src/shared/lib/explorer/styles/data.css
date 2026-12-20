@@ -176,25 +176,6 @@
   }
 }
 
-.score-confidence-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--muted);
-}
-
-.score-confidence-dot.confidence-high {
-  background: var(--mint);
-}
-
-.score-confidence-dot.confidence-medium {
-  background: var(--warn);
-}
-
-.score-confidence-dot.confidence-low {
-  background: var(--muted);
-}
-
 @media (min-width: 761px) and (max-width: 1180px) {
   .tiles[data-count='6']:not(.tiles-band) {
     grid-template-columns: repeat(3, minmax(0, 1fr));

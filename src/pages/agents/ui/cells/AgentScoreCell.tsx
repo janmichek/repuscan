@@ -89,10 +89,6 @@ export function AgentScoreCell({ agent, live }: Props) {
         >
           <span className="score-main">
             <span className="score-label">{score.toFixed(1)}</span>
-            <span
-              className={`score-confidence-dot confidence-${agent.confidence}`}
-              aria-hidden="true"
-            />
           </span>
           <span className="score-track" aria-hidden="true">
             <span className="score-fill" style={{ width: `${score}%` }} />

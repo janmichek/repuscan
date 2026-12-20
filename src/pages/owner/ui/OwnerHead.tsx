@@ -17,10 +17,9 @@ export function OwnerHead({ address, chain }: Props) {
 
   return (
     <EntityHead
+      kicker="Owner"
       mark={<AddressIdenticon address={address} size={64} />}
-      title={label}
-      subtitle={address}
-      meta={<span className="chip">owner</span>}
+      title={<span className="mono">{address}</span>}
       actions={
         <>
           <StarButton kind="owner" chainId={chain.chainId} id={address} label={label} />

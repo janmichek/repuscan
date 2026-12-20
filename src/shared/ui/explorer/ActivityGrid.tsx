@@ -202,15 +202,15 @@ export function ActivityGrid({
         <>
           <div className="activity-body">
             <ActivityGridWeeks weeks={weeks} year={year} labels={labels} scrollRef={gridRef} />
-            <ActivityGridFacts
-              year={year}
-              total={total}
-              activeDays={activeDays}
-              recent30={recent30}
-              lastAt={lastAt}
-            />
           </div>
           <ActivityGridLegend />
+          <ActivityGridFacts
+            year={year}
+            total={total}
+            activeDays={activeDays}
+            recent30={recent30}
+            lastAt={lastAt}
+          />
         </>
       ) : null}
     </section>

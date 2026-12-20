@@ -1,5 +1,11 @@
 import type { FeedbackEvent } from '../../../shared/lib/explorer';
-import { TableSkeleton, columnLabels, numericLabels, type TableColumn } from '../../../shared/ui';
+import {
+  ErrorState,
+  TableSkeleton,
+  columnLabels,
+  numericLabels,
+  type TableColumn,
+} from '../../../shared/ui';
 import { FeedbacksTable } from './FeedbacksTable';
 
 type Props = {
@@ -29,12 +35,11 @@ export function FeedbacksContent({
 }: Props) {
   if (error) {
     return (
-      <p className="notice">
-        Could not load feedback: {error}{' '}
-        <button type="button" onClick={() => void load()}>
-          Retry
-        </button>
-      </p>
+      <ErrorState
+        message={`Could not load feedback: ${error}`}
+        onRetry={() => void load()}
+        titleLevel={2}
+      />
     );
   }
 

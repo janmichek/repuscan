@@ -1,4 +1,4 @@
-import { TableSkeleton } from '../../../shared/ui';
+import { ErrorState, TableSkeleton } from '../../../shared/ui';
 
 type Props = {
   loaded: boolean;
@@ -13,12 +13,12 @@ function indexNotice(indexError: string | undefined, onRetryIndex: () => void) {
   if (!indexError) return null;
 
   return (
-    <p className="notice">
-      Could not load the reviewer index: {indexError}{' '}
-      <button type="button" onClick={onRetryIndex}>
-        Retry
-      </button>
-    </p>
+    <ErrorState
+      message={`Could not load the reviewer index: ${indexError}`}
+      onRetry={onRetryIndex}
+      titleLevel={2}
+      compact
+    />
   );
 }
 
@@ -35,12 +35,11 @@ export function ReviewersStatus({
       {loaded ? indexNotice(indexError, onRetryIndex) : null}
 
       {error ? (
-        <p className="notice">
-          Could not load feedback: {error}{' '}
-          <button type="button" onClick={onRetry}>
-            Retry
-          </button>
-        </p>
+        <ErrorState
+          message={`Could not load feedback: ${error}`}
+          onRetry={onRetry}
+          titleLevel={2}
+        />
       ) : null}
 
       {!error && !loaded ? (
