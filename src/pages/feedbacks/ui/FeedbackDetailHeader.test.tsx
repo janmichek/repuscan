@@ -40,24 +40,14 @@ function row(index: number | undefined, revoked = false): Feedback {
 }
 
 function header(feedback: Feedback) {
-  return (
-    <FeedbackDetailHeader
-      slug={chain.slug}
-      id="123"
-      name="Atlas Broker"
-      chain={chain}
-      agent={agent}
-      row={feedback}
-    />
-  );
+  return <FeedbackDetailHeader name="Atlas Broker" chain={chain} agent={agent} row={feedback} />;
 }
 
 describe('FeedbackDetailHeader', () => {
-  test('leads with the feedback number and links the agent by name', async () => {
+  test('leads with the feedback number and names the agent in the title', async () => {
     await renderWithRouter(header(row(7)));
 
     expect(screen.getByRole('heading', { level: 1, name: 'Feedback #7' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: /Atlas Broker/ })).toBeTruthy();
     expect(document.title).toBe('Feedback #7 · Atlas Broker · Base · repuscan');
   });
 

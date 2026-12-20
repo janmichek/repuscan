@@ -94,6 +94,12 @@ test('takes the health analysis from the index and shows the latest feedback', a
 
   await page.goto('/network/base');
 
+  await expect(page.locator('.page-header h1')).toHaveText('Base');
+  await expect(page.locator('.page-header-sub')).toHaveText(
+    'Every feedback row on this chain, from the index.'
+  );
+  await expect(page.locator('.page-header-icon')).toBeVisible();
+
   // One request replaces the whole-history walk; the tiles describe every row.
   await expect(page.locator('.tile.tone-main')).toContainText('900');
   await expect(page.getByText('900 feedback rows')).toHaveCount(0);

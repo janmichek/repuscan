@@ -32,7 +32,7 @@ export function BrandMark({ size = 28, decorative }: Props) {
       <defs>
         <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
           <rect width="24" height="24" fill="#fff" />
-          <path d={STAR_CUT} fill="#000" />
+          <path className="brand-mark-star" d={STAR_CUT} fill="#000" />
         </mask>
       </defs>
       <path d={R_OUTER} fill="currentColor" mask={`url(#${maskId})`} />

@@ -25,7 +25,7 @@ export function NetworkPage() {
 
   return (
     <>
-      <NetworkHead chain={feed.chain} />
+      <NetworkHead chain={feed.chain} indexed={feed.indexed} />
       <NetworkBody
         chain={feed.chain}
         error={feed.error}
@@ -33,7 +33,6 @@ export function NetworkPage() {
         volume={feed.volume}
         loading={feed.loading}
         olderFailed={feed.olderFailed}
-        indexed={feed.indexed}
         load={feed.load}
         latest={{
           items: latest.items,

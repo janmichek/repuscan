@@ -1,5 +1,5 @@
 import type { OwnerEntry } from '../../../shared/lib/explorer';
-import { EmptyState, TableSkeleton } from '../../../shared/ui';
+import { EmptyState, ErrorState, TableSkeleton } from '../../../shared/ui';
 import { OwnersPager } from './OwnersPager';
 import { OwnersTable } from './OwnersTable';
 
@@ -32,12 +32,7 @@ export function OwnersResults({
 }: Props) {
   if (error) {
     return (
-      <p className="notice">
-        Could not load owners: {error}{' '}
-        <button type="button" onClick={onRetry}>
-          Retry
-        </button>
-      </p>
+      <ErrorState message={`Could not load owners: ${error}`} onRetry={onRetry} titleLevel={2} />
     );
   }
 

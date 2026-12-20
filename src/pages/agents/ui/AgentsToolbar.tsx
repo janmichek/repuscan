@@ -16,7 +16,7 @@ function agentCountLabel(
     return <Skeleton width="7em" height="0.8em" />;
   }
 
-  return <span className="agents-count">{total.toLocaleString()} registered</span>;
+  return <span className="agents-count">AGENTS ({total.toLocaleString()})</span>;
 }
 
 type Props = {
@@ -49,9 +49,6 @@ export function AgentsToolbar({
           {envLabel} · {network?.name ?? 'All networks'}
         </span>
         {countLabel}
-        {network && readingLive && !unindexed ? (
-          <span className="agents-count">Live read · indexing</span>
-        ) : null}
         {!network && indexedCount < networkCount ? (
           <span className="agents-count">
             {indexedCount} of {networkCount} indexed

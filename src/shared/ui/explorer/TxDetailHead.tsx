@@ -3,45 +3,55 @@ import type { ChainInfo } from '../../lib/explorer';
 import type { TxDetailFacts } from '../../lib/explorer/data/txChecks';
 import { AddressIdenticon } from '../marks/AddressIdenticon';
 
-type Props = { chain: ChainInfo; facts: TxDetailFacts | undefined; hasView: boolean };
+type Props = { chain: ChainInfo; facts: TxDetailFacts | undefined };
 
-function txMeta(chain: ChainInfo, facts: TxDetailFacts) {
+function txRows(chain: ChainInfo, facts: TxDetailFacts) {
   const tx = facts.tx;
 
   if (!tx) return null;
 
   return (
-    <span className="tx-detail-meta">
-      <a
-        href={txExplorerUrl(chain, tx.hash)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mono"
-      >
-        {shortAddress(tx.hash)} ↗
-      </a>{' '}
-      · block {tx.blockNumber.toString()} · sent by{' '}
-      <a
-        href={addressExplorerUrl(chain, tx.from)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="address-mark mono"
-      >
-        <AddressIdenticon address={tx.from} />
-        {shortAddress(tx.from)}
-      </a>
-    </span>
+    <dl className="tx-detail-rows">
+      <div>
+        <dt>Transaction</dt>
+        <dd>
+          <a
+            href={txExplorerUrl(chain, tx.hash)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mono"
+          >
+            {shortAddress(tx.hash)} ↗
+          </a>
+        </dd>
+      </div>
+      <div>
+        <dt>Block</dt>
+        <dd className="mono">{tx.blockNumber.toString()}</dd>
+      </div>
+      <div>
+        <dt>Sent by</dt>
+        <dd>
+          <a
+            href={addressExplorerUrl(chain, tx.from)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="address-mark mono"
+          >
+            <AddressIdenticon address={tx.from} />
+            {shortAddress(tx.from)}
+          </a>
+        </dd>
+      </div>
+    </dl>
   );
 }
 
-export function TxDetailHead({ chain, facts, hasView }: Props) {
+export function TxDetailHead({ chain, facts }: Props) {
   return (
     <div className="tx-detail-head">
       <h2>Tx detail</h2>
-      {facts ? txMeta(chain, facts) : null}
-      {hasView ? (
-        <span className="tx-detail-meta tx-detail-hint">hover a line for its rule</span>
-      ) : null}
+      {facts ? txRows(chain, facts) : null}
     </div>
   );
 }

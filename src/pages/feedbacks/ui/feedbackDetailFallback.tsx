@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { ChainInfo, Feedback } from '../../../shared/lib/explorer';
 import type { AgentDetail } from '../../../shared/lib/explorer';
 import type { useFeedbackDetail } from '../../../shared/lib/explorer';
-import { ChainName, EmptyState, Skeleton } from '../../../shared/ui';
+import { ChainName, EmptyState, ErrorState, Skeleton } from '../../../shared/ui';
 
 type Query = ReturnType<typeof useFeedbackDetail>['agentQuery'];
 
@@ -10,18 +10,16 @@ function errorState(query: Query): ReactNode {
   if (!query.error) return undefined;
 
   return (
-    <section className="state">
-      <p>Could not load feedback: {query.error}</p>
-      <button type="button" onClick={() => query.reload()}>
-        Retry
-      </button>
-    </section>
+    <ErrorState
+      message={`Could not load feedback: ${query.error}`}
+      onRetry={() => query.reload()}
+    />
   );
 }
 
 function loadingState(): ReactNode {
   return (
-    <section className="state" aria-busy="true" aria-live="polite">
+    <section className="state feedback-detail-loading" aria-busy="true" aria-live="polite">
       <span className="sr-only">Loading feedback</span>
       <div className="skeleton-stack">
         <Skeleton width="18em" height="1.35em" />

@@ -634,14 +634,14 @@ tr.revoked td {
 .page-header-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px 24px;
 }
 
 .page-header-text {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 14px;
   min-width: 0;
 }
@@ -696,7 +696,6 @@ tr.revoked td {
   flex: none;
   gap: 8px;
   align-items: center;
-  padding-top: 8px;
 }
 
 .page-header-foot {
@@ -1351,10 +1350,8 @@ pre {
 }
 
 .tx-detail-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 14px;
+  display: grid;
+  gap: 6px;
 }
 
 .tx-detail-head h2 {
@@ -1362,13 +1359,41 @@ pre {
   font-size: 15px;
 }
 
-.tx-detail-meta {
-  color: var(--muted);
-  font-size: 12px;
+.tx-detail-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
-.tx-detail-hint {
-  margin-left: auto;
+.tx-detail-rows > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  padding: 3px 0;
+}
+
+.tx-detail-rows dt,
+.tx-detail-rows dd {
+  padding: 0;
+  border: 0;
+}
+
+.tx-detail-rows dt {
+  color: var(--muted);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tx-detail-rows dd {
+  margin: 0;
+  min-width: 0;
+  font-size: 12.5px;
 }
 
 .tx-detail-state {
@@ -1481,8 +1506,23 @@ pre {
   color: var(--muted);
 }
 
+/* One colour per verdict, so the band reads like its legend. */
+.tx-bar .status-pass {
+  background: var(--ok);
+}
+
+.tx-bar .status-warn,
+.tx-bar .status-unknown {
+  background: var(--warn);
+}
+
+.tx-bar .status-fail,
 .tx-bar .status-missing {
-  color: var(--line);
+  background: var(--bad);
+}
+
+.tx-bar .status-info {
+  background: var(--muted);
 }
 
 @media (max-width: 640px) {
@@ -4879,9 +4919,10 @@ main {
   background: linear-gradient(
     100deg,
     #fff 0%,
-    #fff 42%,
-    var(--brand-ice) 58%,
-    var(--brand-cyan) 80%,
+    #fff 24%,
+    var(--brand-ice) 38%,
+    var(--brand-cyan) 48%,
+    #60a5fa 55%,
     #60a5fa 100%
   );
   -webkit-background-clip: text;
@@ -6460,7 +6501,7 @@ p {
 
 .brand {
   align-items: center;
-  gap: 10px;
+  gap: 0;
   font-size: 19px;
   font-weight: 600;
   letter-spacing: -0.03em;
@@ -7219,8 +7260,7 @@ input::placeholder {
 }
 
 .bar-track > span,
-.stack-bar > span,
-.tx-bar span {
+.stack-bar > span {
   background: linear-gradient(90deg, var(--mint-stroke), var(--accent));
   animation-duration: 0.5s;
 }
@@ -8005,7 +8045,7 @@ button.star-toggle:active {
 /* Banded stats: one surface, hairlines, score first. --------------------- */
 
 .tiles-band {
-  grid-template-columns: 1.45fr 1fr 1fr 1.2fr;
+  grid-template-columns: 1fr 1fr 1fr 1fr 1.5fr;
   gap: 1px;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--line) 82%, transparent);
@@ -9925,7 +9965,7 @@ textarea,
   margin-top: auto;
 }
 
-/* Brand loader: the seal, a slow pulse and one orbiting arc. ------------- */
+/* Brand loader: the seal, spinning unevenly over a long cycle. ----------- */
 
 .brand-loader {
   display: flex;
@@ -9950,26 +9990,12 @@ textarea,
   z-index: 1;
   color: var(--text);
   filter: drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 26%, transparent));
-  animation: brand-loader-pulse 1.8s ease-in-out infinite;
 }
 
-.brand-loader-arc {
-  position: absolute;
-  inset: -7px;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0turn,
-    transparent 0 62%,
-    color-mix(in srgb, var(--accent) 78%, transparent) 86%,
-    transparent 100%
-  );
-  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.2px));
-  -webkit-mask: radial-gradient(
-    farthest-side,
-    transparent calc(100% - 2px),
-    #000 calc(100% - 1.2px)
-  );
-  animation: brand-loader-spin 1.05s linear infinite;
+.brand-loader-mark .brand-mark-star {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: brand-loader-star-spin 8s linear infinite;
 }
 
 .brand-loader-label {
@@ -9984,28 +10010,51 @@ textarea,
   padding: 46px 16px;
 }
 
-@keyframes brand-loader-spin {
-  to {
-    transform: rotate(1turn);
+/* Quick snaps separated by slow crawls, so the spin never feels mechanical. */
+@keyframes brand-loader-star-spin {
+  0% {
+    transform: rotate(0turn);
   }
-}
 
-@keyframes brand-loader-pulse {
-  0%,
+  5% {
+    transform: rotate(0.32turn);
+  }
+
+  14% {
+    transform: rotate(0.36turn);
+  }
+
+  28% {
+    transform: rotate(0.39turn);
+  }
+
+  34% {
+    transform: rotate(0.76turn);
+  }
+
+  45% {
+    transform: rotate(0.8turn);
+  }
+
+  62% {
+    transform: rotate(0.83turn);
+  }
+
+  68% {
+    transform: rotate(1.16turn);
+  }
+
+  79% {
+    transform: rotate(1.2turn);
+  }
+
   100% {
-    opacity: 0.82;
-    transform: scale(0.96);
-  }
-
-  50% {
-    opacity: 1;
-    transform: scale(1.04);
+    transform: rotate(2turn);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .brand-loader-arc,
-  .brand-loader-mark .brand-mark {
+  .brand-loader-mark .brand-mark-star {
     animation: none;
   }
 }
@@ -10194,4 +10243,57 @@ textarea,
     grid-column: 2;
     justify-content: flex-start;
   }
+}
+
+/* Table and its pager read as one continuous surface. -------------------- */
+
+.table-wrap + .pagination-dock {
+  margin-top: 0;
+}
+
+.table-wrap:has(+ .pagination-dock) {
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+  background: var(--surface-1);
+}
+
+.table-wrap + .pagination-dock .pagination {
+  border-top-right-radius: 0;
+  border-top-left-radius: 0;
+  background: var(--surface-1);
+}
+
+/* Loading fact pills: one pill each, same size as the loaded pills. ------- */
+
+.page-fact.page-fact-skeleton {
+  display: inline-block;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--line) 0%,
+    color-mix(in srgb, var(--text) 16%, var(--line)) 50%,
+    var(--line) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-fact.page-fact-skeleton {
+    animation: none;
+  }
+}
+
+/* The feedback detail skeleton is only bars: no arc or dot artwork. ------- */
+
+.feedback-detail-loading {
+  background-image: none;
+}
+
+.feedback-detail-loading::before,
+.feedback-detail-loading::after {
+  content: none;
 }

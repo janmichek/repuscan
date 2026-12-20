@@ -1,4 +1,4 @@
-import { UnknownNetworkState } from '../../../shared/ui';
+import { EmptyState, UnknownNetworkState } from '../../../shared/ui';
 import { OwnerClonePanel } from './OwnerClonePanel';
 import { OwnerHead } from './OwnerHead';
 import { OwnerStatus } from './OwnerStatus';
@@ -12,10 +12,11 @@ export function OwnerPage() {
 
   if (!owner.address) {
     return (
-      <section className="state">
-        <h1>Not an address</h1>
-        <p className="muted">“{owner.rawAddress}” is not a 0x address.</p>
-      </section>
+      <EmptyState
+        titleLevel={1}
+        title="Not an address"
+        hint={`“${owner.rawAddress}” is not a 0x address.`}
+      />
     );
   }
 

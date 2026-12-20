@@ -11,7 +11,13 @@ import { AddressIdenticon, FeedbackNote, Hint } from '../../../shared/ui';
 import { evidenceUrl } from '../../../shared/ui';
 import { FeedbackRepliesList } from './FeedbackRepliesList';
 
-type Props = { slug: string; chain: ChainInfo; row: Feedback };
+type Props = {
+  slug: string;
+  agentId: string;
+  agentName: string;
+  chain: ChainInfo;
+  row: Feedback;
+};
 
 function tagsRow(row: Feedback) {
   if (!row.tag1 && !row.tag2) return null;
@@ -69,10 +75,16 @@ function transactionValue(chain: ChainInfo, row: Feedback) {
   );
 }
 
-export function FeedbackDetailSummary({ slug, chain, row }: Props) {
+export function FeedbackDetailSummary({ slug, agentId, agentName, chain, row }: Props) {
   return (
     <section className="panel feedback-detail-summary">
       <dl>
+        <dt>Agent</dt>
+        <dd>
+          <Link to="/agents/$slug/$id" params={{ slug, id: agentId }}>
+            {agentName} ↗
+          </Link>
+        </dd>
         <dt>Reviewer</dt>
         <dd>
           <Hint text={row.client} plain>

@@ -1,12 +1,14 @@
 import { useId } from 'react';
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import { arcPath } from '../marks/geometry';
 
 /** Left-side ring, set once by hand instead of hashed from an address. */
 const RING = arcPath({ cx: 16, cy: 18, radius: 16, start: 120, sweep: 62 });
 
 type Props = {
-  icon: ComponentType<{ size?: number; strokeWidth?: number }>;
+  icon?: ComponentType<{ size?: number; strokeWidth?: number }> | undefined;
+  /** Custom glyph (for example a chain logo) rendered in place of the icon. */
+  children?: ReactNode;
 };
 
 /**
@@ -14,7 +16,7 @@ type Props = {
  * shade, a halftone patch, a solid half-disc and an open arc. Hand-set rather
  * than hash-derived, so a page always shows the same mark.
  */
-export function PageIconMark({ icon: Icon }: Props) {
+export function PageIconMark({ icon: Icon, children }: Props) {
   const id = useId().replace(/:/g, '');
   const dots = `page-icon-dots-${id}`;
   const patch = `page-icon-patch-${id}`;
@@ -56,7 +58,7 @@ export function PageIconMark({ icon: Icon }: Props) {
         />
       </svg>
       <span className="page-header-icon-glyph">
-        <Icon size={32} strokeWidth={2} />
+        {children ?? (Icon ? <Icon size={32} strokeWidth={2} /> : null)}
       </span>
     </span>
   );

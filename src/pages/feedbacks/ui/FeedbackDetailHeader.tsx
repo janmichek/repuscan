@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router';
 import {
   useDocumentTitle,
   type AgentDetail,
@@ -8,15 +7,13 @@ import {
 import { ChainIcon, EntityHead } from '../../../shared/ui';
 
 type Props = {
-  slug: string;
-  id: string;
   name: string;
   chain: ChainInfo;
   agent: AgentDetail;
   row: Feedback;
 };
 
-export function FeedbackDetailHeader({ slug, id, name, chain, agent, row }: Props) {
+export function FeedbackDetailHeader({ name, chain, agent, row }: Props) {
   const heading = row.index !== undefined ? `Feedback #${row.index}` : 'Feedback detail';
   useDocumentTitle(`${heading} · ${name} · ${chain.name}`);
 
@@ -29,14 +26,7 @@ export function FeedbackDetailHeader({ slug, id, name, chain, agent, row }: Prop
           {agent.tokenId.toString()}
         </>
       }
-      meta={
-        <>
-          <Link to="/agents/$slug/$id" params={{ slug, id }}>
-            {name} ↗
-          </Link>
-          {row.revoked ? <span className="chip">revoked</span> : null}
-        </>
-      }
+      meta={row.revoked ? <span className="chip">revoked</span> : null}
     />
   );
 }

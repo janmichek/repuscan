@@ -3,7 +3,6 @@ import {
   AgentAvatar,
   AgentHeadSkeleton,
   AgentQueryError,
-  ChainIcon,
   ChainName,
   EmptyState,
   EntityHead,
@@ -86,12 +85,7 @@ export function AgentPage() {
           />
         }
         title={fileLoading ? <Skeleton width="12em" height="1.2em" /> : name}
-        subtitle={
-          <>
-            <ChainIcon chainId={chain.chainId} name={chain.name} size={13} /> {chain.chainId}:
-            {agent.tokenId.toString()}
-          </>
-        }
+        subtitle={`#${agent.tokenId.toString()}`}
         meta={
           <>
             {fileLoading ? (
@@ -102,11 +96,13 @@ export function AgentPage() {
             ) : (
               <>
                 {file?.x402Support ? <span className="chip accent">x402</span> : null}
-                {(file?.supportedTrust ?? []).map((trust) => (
-                  <span key={trust} className="chip">
-                    {trust}
-                  </span>
-                ))}
+                {(file?.supportedTrust ?? [])
+                  .filter((trust) => trust !== 'reputation')
+                  .map((trust) => (
+                    <span key={trust} className="chip">
+                      {trust}
+                    </span>
+                  ))}
               </>
             )}
           </>

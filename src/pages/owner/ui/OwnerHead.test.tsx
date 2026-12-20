@@ -11,8 +11,9 @@ test('identifies the owner by address in the heading and page title', () => {
 
   const { unmount } = render(<OwnerHead address={address} chain={chain} />);
 
-  expect(screen.getByRole('heading', { level: 1, name: '0x1111…1111' })).toBeTruthy();
-  expect(screen.getByText('owner')).toBeTruthy();
+  expect(screen.getByRole('heading', { level: 1, name: address })).toBeTruthy();
+  expect(screen.getAllByText(address)).toHaveLength(1);
+  expect(screen.getByText('Owner')).toBeTruthy();
   expect(document.title).toBe('Owner 0x1111…1111 · Base · repuscan');
 
   unmount();

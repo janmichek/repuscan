@@ -6,7 +6,7 @@ type Props = {
   label?: string;
 };
 
-/** The app seal as the loading indicator: a quiet pulse inside a spinning arc. */
+/** The app seal as the loading indicator; the star inside turns, the letter stays still. */
 export function BrandLoader({ size = 34, label }: Props) {
   const style: CSSProperties & { '--brand-loader-size': string } = {
     '--brand-loader-size': `${size}px`,
@@ -16,7 +16,6 @@ export function BrandLoader({ size = 34, label }: Props) {
     <div className="brand-loader" role="status" aria-live="polite" style={style}>
       <span className="brand-loader-mark">
         <BrandMark size={size} decorative />
-        <span className="brand-loader-arc" aria-hidden="true" />
       </span>
       <span className={label ? 'brand-loader-label' : 'sr-only'}>{label ?? 'Loading'}</span>
     </div>

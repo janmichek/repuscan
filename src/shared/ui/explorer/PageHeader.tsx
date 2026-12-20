@@ -7,6 +7,8 @@ type Props = {
   description?: string;
   /** Page mark, drawn in a tinted tile next to the title. */
   icon?: ComponentType<{ size?: number; strokeWidth?: number }>;
+  /** Custom glyph drawn in the tile instead of the icon, e.g. a chain logo. */
+  mark?: ReactNode;
   facts?: PageFact[];
   note?: string | undefined;
   loading?: boolean;
@@ -17,6 +19,7 @@ export function PageHeader({
   title,
   description,
   icon,
+  mark,
   facts = [],
   note,
   loading = false,
@@ -26,7 +29,13 @@ export function PageHeader({
 
   return (
     <header className="page-header">
-      <PageHeaderTitle title={title} description={description} icon={icon} actions={actions} />
+      <PageHeaderTitle
+        title={title}
+        description={description}
+        icon={icon}
+        mark={mark}
+        actions={actions}
+      />
       {showFoot ? <PageHeaderFacts facts={facts} note={note} loading={loading} /> : null}
     </header>
   );

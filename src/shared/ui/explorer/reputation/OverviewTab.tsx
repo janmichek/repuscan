@@ -3,7 +3,6 @@ import type { ReputationReport } from '../../../lib/explorer/data/reputation/rep
 import type { TrustReport } from '../../../lib/explorer/data/trustReport';
 import type { Feedback } from '../../../lib/explorer/data/types';
 import { OverviewCharts } from './OverviewCharts';
-import { OverviewKinds } from './OverviewKinds';
 import { OverviewSignals } from './OverviewSignals';
 import { OverviewTelemetry } from './OverviewTelemetry';
 import { OverviewWaterfall } from './OverviewWaterfall';
@@ -23,7 +22,6 @@ export function OverviewTab({ feedback, stats, report, rep, since }: Props) {
 
   return (
     <div className="overview tab-sheet">
-      <OverviewKinds rep={rep} />
       <OverviewSignals stats={stats} rep={rep} since={undated ? since : undefined} />
       <OverviewCharts feedback={feedback} stats={stats} rep={rep} />
       <OverviewWaterfall rep={rep} report={report} stats={stats} />

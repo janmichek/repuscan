@@ -45,7 +45,7 @@ export function TxDetail({ chain, agent, row, index, stats }: Props) {
 
   return (
     <section className="tx-detail" aria-label="Tx detail">
-      <TxDetailHead chain={chain} facts={facts.data} hasView={Boolean(view)} />
+      <TxDetailHead chain={chain} facts={facts.data} />
       {facts.error ? (
         <p className="tx-detail-state">
           Could not load the tx detail: {facts.error}{' '}

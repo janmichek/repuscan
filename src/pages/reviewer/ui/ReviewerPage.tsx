@@ -3,7 +3,7 @@ import { useParams } from '@tanstack/react-router';
 import { isAddress } from 'viem';
 import { findChainBySlug } from '../../../shared/lib/explorer';
 import { buildReviewerProfile } from '../../../shared/lib/explorer';
-import { UnknownNetworkState } from '../../../shared/ui';
+import { EmptyState, UnknownNetworkState } from '../../../shared/ui';
 import { ReviewerContent } from './ReviewerContent';
 import { ReviewerHead } from './ReviewerHead';
 import { useReviewerFeed } from './useReviewerFeed';
@@ -23,10 +23,11 @@ export function ReviewerPage() {
 
   if (!address) {
     return (
-      <section className="state">
-        <h1>Not an address</h1>
-        <p className="muted">“{addressParam}” is not a 0x address.</p>
-      </section>
+      <EmptyState
+        titleLevel={1}
+        title="Not an address"
+        hint={`“${addressParam}” is not a 0x address.`}
+      />
     );
   }
 

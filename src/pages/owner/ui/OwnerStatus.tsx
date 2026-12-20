@@ -1,5 +1,5 @@
 import type { ChainInfo } from '../../../shared/lib/explorer';
-import { TableSkeleton } from '../../../shared/ui';
+import { ErrorState, TableSkeleton } from '../../../shared/ui';
 import { OwnerResults } from './OwnerResults';
 import type { OwnerAgentState } from './useOwnerAgents';
 
@@ -13,12 +13,11 @@ export function OwnerStatus({ owner, chain, address }: Props) {
   return (
     <>
       {owner.error ? (
-        <section className="state">
-          <p>Could not load agents: {owner.error}</p>
-          <button type="button" onClick={owner.reload}>
-            Retry
-          </button>
-        </section>
+        <ErrorState
+          message={`Could not load agents: ${owner.error}`}
+          onRetry={owner.reload}
+          titleLevel={2}
+        />
       ) : null}
 
       {!owner.error && (owner.loading || !owner.data) ? (
