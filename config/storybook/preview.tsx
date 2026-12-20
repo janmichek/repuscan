@@ -13,21 +13,6 @@ const queryClient = new QueryClient({
 const preview: Preview = {
   parameters: {
     controls: { matchers: { color: /(background|color)$/i, date: /Date$/i } },
-    options: {
-      storySort: {
-        order: [
-          'Brand',
-          'Marks',
-          'Badges',
-          'Tables',
-          'Cards',
-          'Controls',
-          'Actions',
-          'Overlays',
-          'Docs',
-        ],
-      },
-    },
   },
   decorators: [
     (Story) => (
