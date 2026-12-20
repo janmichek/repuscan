@@ -5,6 +5,13 @@ import { SITE_FILES } from '../site/agentSurface';
 
 const app = createApp();
 
+/** A store with no agents, so the JSON path does not depend on DATABASE_URL. */
+const emptyAgents: AgentStore = {
+  listAgents: () => Promise.resolve({ items: [], total: 0, hasMore: false }),
+  getAgentDetail: () => Promise.resolve(null),
+  getAgentReputation: () => Promise.resolve(null),
+};
+
 /** A store that always fails, so the 503 path does not depend on DATABASE_URL. */
 const unavailableAgents: AgentStore = {
   listAgents: () => Promise.reject(new Error('unavailable')),
@@ -49,11 +56,11 @@ describe('read CORS', () => {
   });
 
   test('adds CORS headers to a JSON response', async () => {
-    const response = await app.request('/api/agents', {
+    const response = await createApp({ agentStore: emptyAgents }).request('/api/agents', {
       headers: { origin: 'https://example.test' },
     });
 
-    expect(response.status).toBe(503);
+    expect(response.status).toBe(200);
     expect(response.headers.get('access-control-allow-origin')).toBe('*');
     expect(response.headers.get('link')).toBeNull();
   });
