@@ -16,16 +16,18 @@ export function CompareDetails({ chain, tokenId, feedback, raw, scan }: Props) {
 
   return (
     <>
-      <section className="panel">
+      <section className="panel tab-panel compare-dimensions">
         <h3>
           Its dimensions <small className="muted">score · weight in the total</small>
         </h3>
-        <ul className="bars">
+        <ul className="methods-funnel">
           {scan.dimensions.map((dimension) => (
             <li key={dimension.id}>
               <span className="bar-label">
-                {dimension.label}{' '}
-                <small className="muted">{Math.round(dimension.weight * 100)}%</small>
+                {dimension.label}
+                <small className="bar-hint muted">
+                  {Math.round(dimension.weight * 100)}% weight
+                </small>
               </span>
               <span className="bar-track" aria-hidden="true">
                 <span style={{ width: `${Math.min(100, dimension.score)}%` }} />
@@ -36,20 +38,34 @@ export function CompareDetails({ chain, tokenId, feedback, raw, scan }: Props) {
         </ul>
       </section>
 
-      <section className="panel">
+      <section className="panel tab-panel compare-notes">
         <h3>Why the numbers differ</h3>
-        <ul className="reasons">
-          {notes.map((note) => (
-            <li key={note}>{note}</li>
+        <ol className="compare-notes-list">
+          {notes.map((note, index) => (
+            <li key={note}>
+              <span className="compare-note-num">{String(index + 1).padStart(2, '0')}</span>
+              <span>{note}</span>
+            </li>
           ))}
-        </ul>
-        <p className="muted note">
-          {scan.algorithm ?? 'Scoring'}
-          {scan.scoredAt ? `, scored ${scan.scoredAt.slice(0, 10)}` : ''}.{' '}
-          <a href={agentScanUrl(chain, tokenId)} target="_blank" rel="noopener noreferrer">
-            Open on 8004scan ↗
-          </a>
-        </p>
+        </ol>
+      </section>
+
+      <section className="panel tab-panel methods-download compare-footer">
+        <div className="methods-download-copy">
+          <h3>8004scan scoring</h3>
+          <p className="muted note">
+            {scan.algorithm ?? 'Scoring'}
+            {scan.scoredAt ? `, scored ${scan.scoredAt.slice(0, 10)}` : ''}.
+          </p>
+        </div>
+        <a
+          className="btn"
+          href={agentScanUrl(chain, tokenId)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Open on 8004scan ↗
+        </a>
       </section>
     </>
   );

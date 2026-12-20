@@ -38,46 +38,78 @@ function coverageOf(stats: FeedbackStats) {
   ].map((entry) => ({ ...entry, share: entry.n / total }));
 }
 
+function countText(n: number): string {
+  return n.toLocaleString('en-US');
+}
+
 export function OverviewEvidencePanel({ report, stats }: Props) {
   const coverage = coverageOf(stats);
+  const ladderTotal = report.ladder.reduce((sum, rung) => sum + rung.rows, 0);
 
   return (
-    <section className="panel score-panel evidence-panel">
+    <section className="panel tab-panel score-panel evidence-panel">
       <h3>
         Evidence behind the feedback
         <SectionInfoLink hash="evidence-ladder" label="Evidence behind the feedback" />
       </h3>
-      <div className="evidence-ladder-head">
-        <p className="section-label">Evidence ladder</p>
-        <ul className="legend-list evidence-legend">
-          {report.ladder.map((rung) => (
-            <li key={rung.id} className={rung.rows === 0 ? 'empty' : undefined}>
-              <span className="swatch" style={{ background: LADDER_COLOR[rung.id] }} />
-              <Hint text={rung.rule} docs="evidence-ladder">
-                <span className="tip">{rung.label}</span>
-              </Hint>
-              <b>{rung.rows}</b>
+
+      <p className="section-label evidence-section-label">Evidence ladder</p>
+      <ul className="evidence-list">
+        {report.ladder.map((rung) => {
+          const share = ladderTotal ? rung.rows / ladderTotal : 0;
+          const width = `${share * 100}%`;
+
+          return (
+            <li key={rung.id} className={rung.rows === 0 ? 'is-empty' : undefined}>
+              <span className="evidence-label">
+                <span className="evidence-name">
+                  <span
+                    className="evidence-swatch"
+                    style={{ background: LADDER_COLOR[rung.id] }}
+                    aria-hidden="true"
+                  />
+                  <Hint text={rung.rule} docs="evidence-ladder">
+                    <span className="tip">{rung.label}</span>
+                  </Hint>
+                </span>
+                <small className="evidence-sub">{countText(rung.rows)} rows</small>
+              </span>
+              <span className="evidence-track" aria-hidden="true">
+                <span
+                  style={{
+                    width,
+                    background: LADDER_COLOR[rung.id],
+                  }}
+                />
+              </span>
+              <span className="evidence-value">{formatPercent(share)}</span>
             </li>
-          ))}
-        </ul>
-      </div>
-      <p className="section-label">Field coverage</p>
-      <ul className="meters coverage-meters">
+          );
+        })}
+      </ul>
+
+      <p className="section-label evidence-section-label">Field coverage</p>
+      <ul className="evidence-list">
         {coverage.map((entry) => (
           <li key={entry.label}>
-            <Hint text={entry.rule} docs={entry.docs}>
-              <span className="bar-label tip">{entry.label}</span>
-            </Hint>
-            <span className="bar-track" aria-hidden="true">
+            <span className="evidence-label">
+              <span className="evidence-name">
+                <Hint text={entry.rule} docs={entry.docs}>
+                  <span className="tip">{entry.label}</span>
+                </Hint>
+              </span>
+              <small className="evidence-sub">
+                {countText(entry.n)} of {countText(stats.coverage.total)} rows
+              </small>
+            </span>
+            <span className="evidence-track" aria-hidden="true">
               <span style={{ width: `${entry.share * 100}%` }} />
             </span>
-            <span className="bar-value">{formatPercent(entry.share)}</span>
-            <span className="bar-note muted">
-              {entry.n} of {stats.coverage.total}
-            </span>
+            <span className="evidence-value">{formatPercent(entry.share)}</span>
           </li>
         ))}
       </ul>
+
       <p className="muted note evidence-note">
         The file rung counts a <code>feedbackURI</code>, not whether its payment proof or hash
         verifies. Those checks run per row in Tx detail.

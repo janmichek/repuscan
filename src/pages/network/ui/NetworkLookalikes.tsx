@@ -1,4 +1,3 @@
-import { ScanEye } from 'lucide-react';
 import type { ChainInfo } from '../../../shared/lib/explorer';
 import { useTablePage } from '../../../shared/lib/explorer';
 import type { LookalikeGroup } from '../../../shared/lib/explorer';
@@ -25,7 +24,6 @@ export function NetworkLookalikes({
       </p>
       {groups.length === 0 ? (
         <EmptyState
-          icon={ScanEye}
           title="No lookalike groups"
           hint="No two agents on this chain share enough reviewers to form a cluster."
         />

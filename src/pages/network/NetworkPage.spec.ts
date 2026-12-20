@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const now = Math.floor(Date.now() / 1000);
+const today = Math.floor(now / 86_400) * 86_400;
 
 const network = {
   code: 'BASE',
@@ -28,8 +29,8 @@ const health = {
   rawAverage: 4,
   perfectShare: 0.5,
   revoked: 3,
-  from: 1_764_000_000,
-  to: 1_765_000_000,
+  from: today - 10 * 86_400,
+  to: now - 120,
   ratingValues: [80, 90],
   topAgents: [{ tokenId: '42', agentName: 'Atlas', rows: 10, reviewers: 5, average: 80 }],
   suspects: [
@@ -49,7 +50,7 @@ const health = {
       similarity: 1,
     },
   ],
-  volume: [{ day: 1_763_942_400, clean: 10, revoked: 1 }],
+  volume: [{ day: today - 86_400, clean: 10, revoked: 1 }],
 };
 
 const feedback = {
@@ -94,8 +95,14 @@ test('takes the health analysis from the index and shows the latest feedback', a
   await page.goto('/network/base');
 
   // One request replaces the whole-history walk; the tiles describe every row.
-  await expect(page.getByText(/900 feedback rows/)).toBeVisible();
+  await expect(page.locator('.tile.tone-main')).toContainText('900');
+  await expect(page.getByText('900 feedback rows')).toHaveCount(0);
   expect(healthRequests).toHaveLength(1);
+
+  const activity = page.locator('.activity');
+  await expect(activity.getByRole('heading', { name: 'Activity' })).toBeVisible();
+  await expect(activity.getByRole('img', { name: /Feedback per day in \d{4}/ })).toBeVisible();
+  await expect(activity.locator('.activity-facts')).toContainText('Last 30 days11');
 
   await page.getByRole('tab', { name: /Suspect reviewers/ }).click();
   await expect(page.getByRole('link', { name: '0x2222…2222', exact: true })).toBeVisible();
@@ -107,6 +114,9 @@ test('takes the health analysis from the index and shows the latest feedback', a
   expect(feedbackRequests.map((search) => new URLSearchParams(search).get('pageSize'))).toEqual([
     '100',
   ]);
+
+  await page.getByRole('cell', { name: /Atlas/ }).click();
+  await expect(page).toHaveURL(/\/agents\/base\/7\/feedback\/0\?client=0x2222/);
 });
 
 test('shows a retry when the health analysis fails', async ({ page }) => {
@@ -141,5 +151,5 @@ test('shows a retry when the health analysis fails', async ({ page }) => {
   failing = false;
   await page.getByRole('button', { name: 'Retry' }).click();
 
-  await expect(page.getByText(/900 feedback rows/)).toBeVisible();
+  await expect(page.locator('.tile.tone-main')).toContainText('900');
 });

@@ -107,6 +107,8 @@ export { feedWindowOf, useFeedRows } from './hooks/useFeedRows';
 
 export { useFeedbacks } from './hooks/useFeedbacks';
 
+export { useDocumentTitle } from './hooks/useDocumentTitle';
+
 export { useReviewers } from './hooks/useReviewers';
 
 export { useNetworksStatus } from './hooks/useNetworksStatus';

@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router';
-import { Bot, SearchX, WifiOff } from 'lucide-react';
 import type { IndexedAgent, IndexedAgentPage } from '../../../shared/lib/explorer';
 import type { Network } from '@shared/schemas';
 import { EmptyState, TableSkeleton } from '../../../shared/ui';
@@ -51,7 +50,6 @@ export function AgentsResults(props: Props) {
     if (props.unindexed) {
       return (
         <EmptyState
-          icon={WifiOff}
           title={
             props.networkName
               ? `${props.networkName} is not indexed yet`
@@ -65,7 +63,6 @@ export function AgentsResults(props: Props) {
     if (props.q) {
       return (
         <EmptyState
-          icon={SearchX}
           title={`No agent matches “${props.q}”`}
           hint="Try a name, a token id, or another network."
           action={
@@ -79,7 +76,6 @@ export function AgentsResults(props: Props) {
 
     return (
       <EmptyState
-        icon={Bot}
         title="No agents registered yet"
         hint="This registry has no ERC-8004 identity events in the current window."
       />

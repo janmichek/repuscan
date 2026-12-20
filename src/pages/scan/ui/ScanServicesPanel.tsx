@@ -1,5 +1,4 @@
 import { Fragment } from 'react';
-import { PlugZap } from 'lucide-react';
 import type { ScanAgentDetail } from '../../../shared/lib/explorer';
 import { EmptyState, Hint } from '../../../shared/ui';
 
@@ -12,7 +11,6 @@ export function ScanServicesPanel({ agent }: Props) {
       {agent.services.length === 0 ? (
         <EmptyState
           compact
-          icon={PlugZap}
           title="No services advertised"
           hint="The registration file does not list an endpoint."
         />

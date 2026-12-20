@@ -25,19 +25,21 @@ function scoreOf(tile: Tile): number | null {
   return tile.meter.value;
 }
 
-function mainRow(tile: Tile, ring: ReactNode) {
-  if (ring === null) return <TileValue tile={tile} />;
+function mainRow(tile: Tile, score: number | null) {
+  if (score === null) return <TileValue tile={tile} />;
 
   return (
     <div className="tile-main-row">
-      <TileValue tile={tile} />
-      {ring}
+      <div className="score-ring-box">
+        <ScoreRing value={score} />
+        <TileValue tile={tile} />
+      </div>
     </div>
   );
 }
 
-function meterRow(tile: Tile, ring: ReactNode) {
-  if (ring !== null || !tile.meter || tile.loading) return null;
+function meterRow(tile: Tile, score: number | null): ReactNode {
+  if (score !== null || !tile.meter || tile.loading) return null;
 
   return (
     <div className="tile-meter" aria-hidden="true">
@@ -48,14 +50,13 @@ function meterRow(tile: Tile, ring: ReactNode) {
 
 export function TileBox({ tile }: { tile: Tile }) {
   const score = scoreOf(tile);
-  const ring = score === null ? null : <ScoreRing value={score} />;
 
   const box = (
     <div className={tileClass(tile)} tabIndex={tile.title ? 0 : undefined}>
       <div className="tile-label">{tile.label}</div>
-      {mainRow(tile, ring)}
+      {mainRow(tile, score)}
       <TileHint tile={tile} />
-      {meterRow(tile, ring)}
+      {meterRow(tile, score)}
     </div>
   );
 

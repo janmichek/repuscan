@@ -29,27 +29,29 @@ export function ReviewerTablePanel<T>({
   children,
 }: Props<T>) {
   return (
-    <section className="panel">
-      <h3>{title}</h3>
-      <div className="table-zone">
-        <TableWrap>
-          <table>
-            <thead>
-              <SortHeaderRow columns={columns} state={sortState} toggle={onToggle} />
-            </thead>
-            <tbody>{children}</tbody>
-          </table>
-        </TableWrap>
-        <Pagination
-          page={paged.page}
-          pageSize={paged.pageSize}
-          total={paged.total}
-          hasMore={paged.hasMore}
-          onPage={paged.goPage}
-          pageSizeOptions={PAGE_SIZE_OPTIONS}
-          onPageSize={paged.setPageSize}
-        />
-      </div>
-    </section>
+    <div className="tab-sheet reviewer-table-sheet">
+      <section className="panel tab-panel reviewer-table-panel">
+        <h3>{title}</h3>
+        <div className="table-zone">
+          <TableWrap>
+            <table>
+              <thead>
+                <SortHeaderRow columns={columns} state={sortState} toggle={onToggle} />
+              </thead>
+              <tbody>{children}</tbody>
+            </table>
+          </TableWrap>
+          <Pagination
+            page={paged.page}
+            pageSize={paged.pageSize}
+            total={paged.total}
+            hasMore={paged.hasMore}
+            onPage={paged.goPage}
+            pageSizeOptions={PAGE_SIZE_OPTIONS}
+            onPageSize={paged.setPageSize}
+          />
+        </div>
+      </section>
+    </div>
   );
 }

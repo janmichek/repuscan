@@ -5,7 +5,11 @@ import { ActivityGridFacts } from './ActivityGridFacts';
 import { ActivityGridHead } from './ActivityGridHead';
 import { ActivityGridLegend } from './ActivityGridLegend';
 import { ActivityGridWeeks } from './ActivityGridWeeks';
-import { usePastTimes } from './activityPast';
+import { usePastDays, usePastTimes } from './activityPast';
+import type { ActivityDay } from './activityPast';
+
+const EMPTY_TIMES: number[] = [];
+const EMPTY_DAYS: ActivityDay[] = [];
 
 function yearWeeks(year: number, perDay: Map<number, number>): (ActivityCell | null)[][] {
   const start = Date.UTC(year, 0, 1) / 1000 / DAY;
@@ -93,40 +97,62 @@ function useDisplayedYear(years: number[]) {
   };
 }
 
-export function ActivityGrid({ times, label }: { times: number[]; label?: string }) {
+function toPerDay(times: number[], daily: readonly ActivityDay[]): Map<number, number> {
+  const map = new Map<number, number>();
+
+  for (const time of times) {
+    const day = Math.floor(time / DAY);
+    map.set(day, (map.get(day) ?? 0) + 1);
+  }
+
+  for (const entry of daily) {
+    const day = Math.floor(entry.day / DAY);
+    map.set(day, (map.get(day) ?? 0) + entry.count);
+  }
+
+  return map;
+}
+
+function yearsOf(perDay: Map<number, number>): number[] {
+  const dayKeys = [...perDay.keys()];
+
+  if (dayKeys.length === 0) return [];
+  let firstDay = dayKeys[0] ?? 0;
+  let lastDay = firstDay;
+
+  for (const day of dayKeys) {
+    if (day < firstDay) firstDay = day;
+
+    if (day > lastDay) lastDay = day;
+  }
+
+  const first = new Date(firstDay * DAY * 1000).getUTCFullYear();
+  const last = new Date(lastDay * DAY * 1000).getUTCFullYear();
+
+  return Array.from({ length: last - first + 1 }, (_, index) => first + index);
+}
+
+type Props = {
+  /** Unix seconds of each dated feedback row. */
+  times?: number[];
+  /** Per-day counts, for a source that aggregates rows before sending them. */
+  daily?: readonly ActivityDay[];
+  /** Unix seconds of the newest dated row, when the source knows it exactly. */
+  lastAt?: number | undefined;
+  label?: string;
+};
+
+export function ActivityGrid({
+  times = EMPTY_TIMES,
+  daily = EMPTY_DAYS,
+  lastAt: knownLastAt,
+  label,
+}: Props) {
   const now = useNow();
   const past = usePastTimes(times, now);
-
-  const perDay = useMemo(() => {
-    const map = new Map<number, number>();
-
-    for (const time of past) {
-      const day = Math.floor(time / DAY);
-      map.set(day, (map.get(day) ?? 0) + 1);
-    }
-
-    return map;
-  }, [past]);
-
-  const years = useMemo(() => {
-    const days = [...perDay.keys()];
-
-    if (days.length === 0) return [];
-    let firstDay = days[0] ?? 0;
-    let lastDay = firstDay;
-
-    for (const day of days) {
-      if (day < firstDay) firstDay = day;
-
-      if (day > lastDay) lastDay = day;
-    }
-
-    const first = new Date(firstDay * DAY * 1000).getUTCFullYear();
-    const last = new Date(lastDay * DAY * 1000).getUTCFullYear();
-
-    return Array.from({ length: last - first + 1 }, (_, index) => first + index);
-  }, [perDay]);
-
+  const pastDays = usePastDays(daily, now);
+  const perDay = useMemo(() => toPerDay(past, pastDays), [past, pastDays]);
+  const years = useMemo(() => yearsOf(perDay), [perDay]);
   const { year, index: current, select } = useDisplayedYear(years);
   const weeks = useMemo(() => (year === undefined ? [] : yearWeeks(year, perDay)), [year, perDay]);
   const labels = useMemo(() => monthLabelsOf(weeks), [weeks]);
@@ -145,15 +171,26 @@ export function ActivityGrid({ times, label }: { times: number[]; label?: string
 
   const activeDays = weeks.flat().filter((cell) => cell && cell.count > 0).length;
 
-  const lastAt = past.reduce<number | undefined>(
+  const latestTime = past.reduce<number | undefined>(
     (latest, time) => (latest === undefined || time > latest ? time : latest),
     undefined
   );
 
-  const recent30 = past.filter((time) => time >= now - 30 * DAY).length;
+  const latestDay = pastDays.reduce<number | undefined>(
+    (latest, entry) => (latest === undefined || entry.day > latest ? entry.day : latest),
+    undefined
+  );
+
+  const lastAt =
+    knownLastAt !== undefined && knownLastAt <= now ? knownLastAt : (latestTime ?? latestDay);
+
+  const recent30 =
+    past.filter((time) => time >= now - 30 * DAY).length +
+    /* A day bucket starts at UTC midnight, so keep it when any part of it is inside the window. */
+    pastDays.reduce((sum, entry) => sum + (entry.day + DAY > now - 30 * DAY ? entry.count : 0), 0);
 
   return (
-    <section className="panel activity">
+    <section className="panel tab-panel activity">
       <ActivityGridHead
         year={year}
         years={years}

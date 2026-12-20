@@ -68,7 +68,7 @@ export function TopbarNav({ section, activeSlug, listSlug }: Props) {
         data-active={section === 'network' ? 'true' : undefined}
         aria-current={current('network')}
       >
-        Network health
+        Network
       </Link>
       <Link
         to="/docs"

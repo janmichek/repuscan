@@ -23,13 +23,7 @@ export function OwnerPage() {
 
   return (
     <>
-      <OwnerHead
-        address={owner.address}
-        chain={owner.chain}
-        owned={owner.data?.owned}
-        loading={owner.loading}
-        dataPresent={Boolean(owner.data)}
-      />
+      <OwnerHead address={owner.address} chain={owner.chain} />
 
       {owner.data && !owner.loading ? (
         <OwnerTiles

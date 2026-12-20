@@ -47,14 +47,14 @@ export function ReviewerTabs({
     },
     {
       id: 'agents',
-      label: 'Agents rated',
+      label: 'Ratings',
       icon: Users,
       count: profile.perAgent.length,
       panel: <ReviewerAgentsTable agents={profile.perAgent} slug={chain.slug} />,
     },
     {
       id: 'feedback',
-      label: 'Latest feedback',
+      label: 'Feedbacks',
       icon: MessageSquare,
       count: feed.items.length,
       panel: <ReviewerFeedbackTable items={feed.items} chain={chain} />,

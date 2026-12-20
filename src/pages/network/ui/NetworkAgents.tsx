@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router';
-import { Users } from 'lucide-react';
 import type { ChainInfo } from '../../../shared/lib/explorer';
 import { formatNumber } from '../../../shared/lib/explorer';
 import type { AgentActivity } from '../../../shared/lib/explorer';
@@ -23,13 +22,7 @@ export function NetworkAgents({ rows, chain }: { rows: AgentActivity[]; chain: C
   const { sorted, state, toggle, columns } = useTable(rows, AGENT_COLUMNS);
 
   if (rows.length === 0)
-    return (
-      <EmptyState
-        icon={Users}
-        title="No agent activity"
-        hint="No agent on this chain has feedback yet."
-      />
-    );
+    return <EmptyState title="No agent activity" hint="No agent on this chain has feedback yet." />;
 
   return (
     <TableWrap>

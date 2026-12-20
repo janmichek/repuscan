@@ -1,9 +1,9 @@
-import { Link } from '@tanstack/react-router';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
-import { formatPercent, shortAddress } from '../../../shared/lib/explorer';
+import { formatPercent } from '../../../shared/lib/explorer';
 import type { ChainInfo, LookalikeGroup } from '../../../shared/lib/explorer';
-import { AddressIdenticon } from '../../../shared/ui';
+import { LookalikeAgentLinks } from './LookalikeAgentLinks';
+import { LookalikeReviewerLinks } from './LookalikeReviewerLinks';
 
 const PREVIEW_AGENTS = 8;
 const PREVIEW_REVIEWERS = 4;
@@ -13,83 +13,74 @@ type Props = {
   chain: ChainInfo;
 };
 
+function reviewerCount(count: number): string {
+  return `${count.toLocaleString()} shared reviewer${count === 1 ? '' : 's'}`;
+}
+
+function expandLabel(group: LookalikeGroup): string {
+  if (group.agents.length > PREVIEW_AGENTS) {
+    return `Show all ${group.agents.length.toLocaleString()}`;
+  }
+
+  return `Show all ${group.reviewers.length.toLocaleString()} reviewers`;
+}
+
 export function LookalikeGroupCard({ group, chain }: Props) {
   const [open, setOpen] = useState(false);
   const agents = open ? group.agents : group.agents.slice(0, PREVIEW_AGENTS);
   const reviewers = open ? group.reviewers : group.reviewers.slice(0, PREVIEW_REVIEWERS);
-  const hiddenAgents = group.agents.length - agents.length;
-  const hiddenReviewers = group.reviewers.length - reviewers.length;
+  const hasMoreAgents = group.agents.length > PREVIEW_AGENTS;
+  const hasMoreReviewers = group.reviewers.length > PREVIEW_REVIEWERS;
+  const canExpand = hasMoreAgents || hasMoreReviewers;
+  const toggleLabel = open ? 'Show fewer' : expandLabel(group);
 
   return (
     <li className={`panel lookalike-group${open ? ' is-open' : ''}`}>
       <header className="lookalike-head">
         <div>
-          <h4>{group.agents.length.toLocaleString()} agents</h4>
-          <p className="muted lookalike-meta">
-            {group.reviewers.length} shared reviewers · {formatPercent(group.similarity)} overlap
-          </p>
+          <div className="lookalike-heading">
+            <h4>{group.agents.length.toLocaleString()} agents</h4>
+            <span className="lookalike-overlap">{formatPercent(group.similarity)} overlap</span>
+          </div>
+          <p className="muted lookalike-meta">{reviewerCount(group.reviewers.length)}</p>
         </div>
-        <button
-          type="button"
-          className="lookalike-toggle"
-          aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
-        >
-          {open ? (
-            <ChevronDown size={13} strokeWidth={2} aria-hidden="true" />
-          ) : (
-            <ChevronRight size={13} strokeWidth={2} aria-hidden="true" />
-          )}
-          {open ? 'Show fewer' : `Show all ${group.agents.length.toLocaleString()}`}
-        </button>
+        {canExpand ? (
+          <button
+            type="button"
+            className="lookalike-toggle"
+            aria-expanded={open}
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? (
+              <ChevronDown size={13} strokeWidth={2} aria-hidden="true" />
+            ) : (
+              <ChevronRight size={13} strokeWidth={2} aria-hidden="true" />
+            )}
+            {toggleLabel}
+          </button>
+        ) : null}
       </header>
 
-      <div className="lookalike-agents">
-        {agents.map((agent) => (
-          <Link
-            key={agent.tokenId.toString()}
-            to="/agents/$slug/$id"
-            params={{ slug: chain.slug, id: agent.tokenId.toString() }}
-            className="chip"
-          >
-            {agent.agentName ?? `#${agent.tokenId.toString()}`}
-          </Link>
-        ))}
-        {hiddenAgents > 0 ? (
-          <button
-            type="button"
-            className="chip chip-more"
-            aria-label={`Show the remaining ${hiddenAgents} agents`}
-            onClick={() => setOpen(true)}
-          >
-            +{hiddenAgents} more
-          </button>
-        ) : null}
-      </div>
+      <div className="lookalike-body">
+        <section className="lookalike-column" aria-label="Agents in this group">
+          <span className="lookalike-label">Agents</span>
+          <LookalikeAgentLinks
+            agents={agents}
+            chain={chain}
+            hidden={group.agents.length - agents.length}
+            onMore={() => setOpen(true)}
+          />
+        </section>
 
-      <div className="lookalike-reviewers">
-        <span className="lookalike-label">Reviewers</span>
-        {reviewers.map((reviewer) => (
-          <Link
-            key={reviewer}
-            to="/reviewers/$slug/$address"
-            params={{ slug: chain.slug, address: reviewer }}
-            className="address-mark mono"
-          >
-            <AddressIdenticon address={reviewer} />
-            {shortAddress(reviewer)}
-          </Link>
-        ))}
-        {hiddenReviewers > 0 ? (
-          <button
-            type="button"
-            className="lookalike-more-reviewers"
-            aria-label={`Show the remaining ${hiddenReviewers} reviewers`}
-            onClick={() => setOpen(true)}
-          >
-            +{hiddenReviewers} more
-          </button>
-        ) : null}
+        <section className="lookalike-column" aria-label="Shared reviewers">
+          <span className="lookalike-label">Shared reviewers</span>
+          <LookalikeReviewerLinks
+            reviewers={reviewers}
+            slug={chain.slug}
+            hidden={group.reviewers.length - reviewers.length}
+            onMore={() => setOpen(true)}
+          />
+        </section>
       </div>
     </li>
   );

@@ -1,5 +1,10 @@
 import { Link } from '@tanstack/react-router';
-import type { AgentDetail, ChainInfo, Feedback } from '../../../shared/lib/explorer';
+import {
+  useDocumentTitle,
+  type AgentDetail,
+  type ChainInfo,
+  type Feedback,
+} from '../../../shared/lib/explorer';
 import { ChainIcon, EntityHead } from '../../../shared/ui';
 
 type Props = {
@@ -12,9 +17,12 @@ type Props = {
 };
 
 export function FeedbackDetailHeader({ slug, id, name, chain, agent, row }: Props) {
+  const heading = row.index !== undefined ? `Feedback #${row.index}` : 'Feedback detail';
+  useDocumentTitle(`${heading} · ${name} · ${chain.name}`);
+
   return (
     <EntityHead
-      title={name}
+      title={heading}
       subtitle={
         <>
           <ChainIcon chainId={chain.chainId} name={chain.name} size={13} /> {chain.chainId}:
@@ -24,9 +32,8 @@ export function FeedbackDetailHeader({ slug, id, name, chain, agent, row }: Prop
       meta={
         <>
           <Link to="/agents/$slug/$id" params={{ slug, id }}>
-            Agent page ↗
+            {name} ↗
           </Link>
-          {row.index !== undefined ? <span className="muted">feedback #{row.index}</span> : null}
           {row.revoked ? <span className="chip">revoked</span> : null}
         </>
       }

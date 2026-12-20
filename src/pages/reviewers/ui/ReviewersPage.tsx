@@ -5,9 +5,30 @@ import { PageHeader, columnLabels, useTable } from '../../../shared/ui';
 import { ReviewersContent } from './ReviewersContent';
 import { ReviewersStatus } from './ReviewersStatus';
 import { openReviewer } from './openReviewer';
-import { REVIEWERS_NOTE, reviewerColumns, reviewerFacts } from './reviewerFacts';
+import { reviewerColumns, reviewerFacts, reviewerStatusFacts } from './reviewerFacts';
 
 const PAGE_SIZE = 25;
+
+function directoryFacts(directory: ReturnType<typeof useReviewers>) {
+  if (!directory.loaded) return [];
+
+  return [
+    ...reviewerStatusFacts({
+      failed: directory.failed,
+      loaded: directory.loaded,
+      sampled: directory.sampled,
+      stale: directory.stale,
+      staleSeconds: directory.staleSeconds,
+    }),
+    ...reviewerFacts({
+      reviewers: directory.items,
+      rowCount: directory.reviews,
+      total: directory.total,
+      knownReviewers: directory.knownReviewers,
+      sampled: directory.sampled,
+    }),
+  ];
+}
 
 export function ReviewersPage() {
   const { slug } = useParams({ from: '/reviewers/$slug' });
@@ -19,17 +40,7 @@ export function ReviewersPage() {
   const navigate = useNavigate();
   const columns = reviewerColumns(scope.all);
   const rows = useTable(directory.items, columns);
-
-  const facts = directory.loaded
-    ? reviewerFacts({
-        reviewers: directory.items,
-        rowCount: directory.reviews,
-        total: directory.total,
-        knownReviewers: directory.knownReviewers,
-        sampled: directory.sampled,
-      })
-    : [];
-
+  const facts = directoryFacts(directory);
   const headers = columnLabels(columns);
 
   function open(reviewer: ReviewerSummary, event?: { target: EventTarget | null }) {
@@ -59,18 +70,13 @@ export function ReviewersPage() {
         description="Addresses that rated agents, with the flags the rules raise."
         icon={MessagesSquare}
         facts={facts}
-        note={REVIEWERS_NOTE}
         loading={directory.loading && !directory.loaded}
       />
 
       <ReviewersStatus
-        failed={directory.failed}
         loaded={directory.loaded}
         error={directory.error}
         headers={headers}
-        sampled={directory.sampled}
-        stale={directory.stale}
-        staleSeconds={directory.staleSeconds}
         indexError={directory.indexError}
         onRetry={() => void directory.load()}
         onRetryIndex={() => void directory.retryIndex()}

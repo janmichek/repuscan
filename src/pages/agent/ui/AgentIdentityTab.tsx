@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router';
-import { PlugZap } from 'lucide-react';
 import {
   addressExplorerUrl,
   formatDate,
@@ -30,8 +29,8 @@ export function AgentIdentityTab({ agent, chain, file, rawJson, ownerAgents }: P
 
   return (
     <>
-      <div className="identity-layout">
-        <section className="panel identity-panel">
+      <div className="tab-sheet identity-layout">
+        <section className="panel tab-panel identity-panel">
           <header className="identity-head">
             <h3>Identity</h3>
             <span className="section-label">On-chain record</span>
@@ -131,7 +130,7 @@ export function AgentIdentityTab({ agent, chain, file, rawJson, ownerAgents }: P
           </dl>
         </section>
 
-        <section className="panel registration-panel">
+        <section className="panel tab-panel registration-panel">
           <header className="identity-head">
             <h3>Registration</h3>
             <span className="section-label">Profile quality</span>
@@ -147,11 +146,6 @@ export function AgentIdentityTab({ agent, chain, file, rawJson, ownerAgents }: P
                 </strong>
                 <span className="muted">fields usable · profile quality, not a score input</span>
               </div>
-              <div className="registration-meter" aria-hidden="true">
-                {registration.checks.map((check) => (
-                  <span key={check.id} data-ok={check.ok || undefined} />
-                ))}
-              </div>
               <ul className="registration-checks">
                 {registration.checks.map((check) => (
                   <li key={check.id} data-ok={check.ok || undefined}>
@@ -165,7 +159,7 @@ export function AgentIdentityTab({ agent, chain, file, rawJson, ownerAgents }: P
           )}
         </section>
 
-        <section className="panel services-panel">
+        <section className="panel tab-panel services-panel">
           <header className="identity-head">
             <h3>Services</h3>
             <span className="section-label">{file?.services.length ?? 0} advertised</span>
@@ -173,7 +167,6 @@ export function AgentIdentityTab({ agent, chain, file, rawJson, ownerAgents }: P
           {!file?.services.length ? (
             <EmptyState
               compact
-              icon={PlugZap}
               title="No services advertised"
               hint="The registration file does not list an endpoint."
             />

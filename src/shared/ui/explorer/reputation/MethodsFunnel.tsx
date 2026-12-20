@@ -3,12 +3,15 @@ import { funnelRows } from './methodsData';
 
 export function MethodsFunnel({ rep }: { rep: ReputationReport }) {
   return (
-    <section className="panel">
+    <section className="panel tab-panel methods-funnel-panel">
       <h3>From rows to voices</h3>
-      <ul className="meters">
+      <ul className="meters methods-funnel">
         {funnelRows(rep).map((entry) => (
           <li key={entry.label}>
-            <span className="bar-label">{entry.label}</span>
+            <span className="bar-label">
+              {entry.label}
+              {entry.hint ? <small className="bar-hint muted">{entry.hint}</small> : null}
+            </span>
             <span className="bar-track" aria-hidden="true">
               <span
                 style={{
@@ -17,7 +20,6 @@ export function MethodsFunnel({ rep }: { rep: ReputationReport }) {
               />
             </span>
             <span className="bar-value">{entry.n}</span>
-            {entry.hint ? <span className="bar-note muted">{entry.hint}</span> : null}
           </li>
         ))}
       </ul>

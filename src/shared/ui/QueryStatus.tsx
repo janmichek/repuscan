@@ -1,4 +1,5 @@
 import { BrandLoader } from './explorer/BrandLoader';
+import { EmptyState } from './explorer/EmptyState';
 
 type Props = {
   loading: boolean;
@@ -15,7 +16,7 @@ export function QueryStatus({ loading, empty, loadingLabel, emptyLabel }: Props)
       </section>
     );
 
-  if (empty) return <section className="state muted">{emptyLabel}</section>;
+  if (empty) return <EmptyState title={emptyLabel} />;
 
   return null;
 }

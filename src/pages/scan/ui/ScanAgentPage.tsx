@@ -1,5 +1,4 @@
 import { Link, useParams } from '@tanstack/react-router';
-import { SearchX } from 'lucide-react';
 import { fetchNetworks } from '../../../shared/api';
 import { fetchScanAgentDetail, useAsync } from '../../../shared/lib/explorer';
 import { AgentHeadSkeleton, AgentQueryError, EmptyState } from '../../../shared/ui';
@@ -42,7 +41,6 @@ export function ScanAgentPage() {
     return (
       <EmptyState
         titleLevel={1}
-        icon={SearchX}
         title={`Agent #${id} not found`}
         hint="8004scan has no record of this agent."
         action={

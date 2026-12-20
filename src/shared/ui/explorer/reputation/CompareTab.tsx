@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { agentScanUrl, type ChainInfo } from '../../../lib/explorer';
 import type { ScanScore } from '../../../lib/explorer/data/scan';
 import type { Feedback } from '../../../lib/explorer/data/types';
@@ -16,8 +17,12 @@ type Props = {
   error?: string | undefined;
 };
 
-function loadingState() {
-  return <BrandLoader label="Asking 8004scan" />;
+function statePanel(child: ReactNode) {
+  return (
+    <div className="tab-sheet">
+      <section className="panel tab-panel compare-state">{child}</section>
+    </div>
+  );
 }
 
 export function CompareTab({
@@ -30,12 +35,14 @@ export function CompareTab({
   loading,
   error,
 }: Props) {
-  if (loading) return loadingState();
+  if (loading) return statePanel(<BrandLoader label="Asking 8004scan" />);
 
-  if (error) return <p className="notice">8004scan could not be reached: {error}</p>;
+  if (error) {
+    return statePanel(<p className="notice">8004scan could not be reached: {error}</p>);
+  }
 
   if (!scan) {
-    return (
+    return statePanel(
       <p className="muted">
         8004scan has not scored this agent.{' '}
         <a href={agentScanUrl(chain, tokenId)} target="_blank" rel="noopener noreferrer">
@@ -46,9 +53,9 @@ export function CompareTab({
   }
 
   return (
-    <>
+    <div className="tab-sheet compare-sheet">
       <CompareSummary scan={scan} feedback={feedback} raw={raw} trusted={trusted} />
       <CompareDetails chain={chain} tokenId={tokenId} feedback={feedback} raw={raw} scan={scan} />
-    </>
+    </div>
   );
 }

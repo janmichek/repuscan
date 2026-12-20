@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 type Props = {
   /** Avatar, identicon or chain mark shown left of the title. */
   mark?: ReactNode;
+  /** Small label above the title, e.g. the entity kind. */
+  kicker?: ReactNode;
   title: ReactNode;
   /** Stable identifier under the title: chain id, token id or full address. */
   subtitle?: ReactNode;
@@ -13,11 +15,12 @@ type Props = {
   children?: ReactNode;
 };
 
-export function EntityHead({ mark, title, subtitle, meta, actions, children }: Props) {
+export function EntityHead({ mark, kicker, title, subtitle, meta, actions, children }: Props) {
   return (
     <header className="entity-head">
       {mark ? <div className="entity-head-mark">{mark}</div> : null}
       <div className="entity-head-body">
+        {kicker ? <p className="entity-head-kicker">{kicker}</p> : null}
         <h1>{title}</h1>
         {subtitle ? <p className="entity-head-sub mono">{subtitle}</p> : null}
         {meta ? <div className="meta">{meta}</div> : null}
