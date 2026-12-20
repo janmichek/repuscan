@@ -8,6 +8,21 @@ const config: StorybookConfig = {
     name: '@storybook/react-vite',
     options: { builder: { viteConfigPath: 'config/vite.config.ts' } },
   },
+  storySorts: [
+    {
+      order: [
+        'Brand',
+        'Marks',
+        'Badges',
+        'Tables',
+        'Cards',
+        'Controls',
+        'Actions',
+        'Overlays',
+        'Docs',
+      ],
+    },
+  ],
 };
 
 export default config;
