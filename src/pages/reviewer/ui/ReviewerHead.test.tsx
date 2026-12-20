@@ -12,7 +12,7 @@ test('identifies the reviewer by address and keeps Explorer top right', () => {
   const { container } = render(<ReviewerHead chain={chain} address={address} />);
   const explorer = screen.getByRole('link', { name: /Explorer/ });
 
-  expect(screen.getByRole('heading', { level: 1, name: address })).toBeTruthy();
+  expect(screen.getByRole('heading', { level: 1, name: 'Reviewer' })).toBeTruthy();
   expect(screen.getAllByText(address)).toHaveLength(1);
   expect(screen.getByText('Reviewer')).toBeTruthy();
   expect(document.title).toBe('Reviewer 0x1111…1111 · Base · repuscan');

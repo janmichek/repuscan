@@ -14,11 +14,12 @@ type Props = {
 /** Agent avatar, name and token id, as shown in feedback and directory tables. */
 export function AgentCell({ name, tokenId, seed, slug, onLinkClick }: Props) {
   const id = tokenId.toString();
-  const label = name ?? `Agent #${id}`;
+  const avatarLabel = name ?? `Agent #${id}`;
+  const title = name ?? 'Agent';
 
   return (
     <div className="agent-cell">
-      <AgentAvatar label={label} seed={seed} />
+      <AgentAvatar label={avatarLabel} seed={seed} />
       <div className="agent-name">
         {slug ? (
           <Link
@@ -27,12 +28,12 @@ export function AgentCell({ name, tokenId, seed, slug, onLinkClick }: Props) {
             className="agent-title"
             onClick={onLinkClick}
           >
-            {label}
+            {title}
           </Link>
         ) : (
-          <span className="agent-title">{label}</span>
+          <span className="agent-title">{title}</span>
         )}
-        {name === undefined ? null : <small className="muted">#{id}</small>}
+        <small className="muted">#{id}</small>
       </div>
     </div>
   );

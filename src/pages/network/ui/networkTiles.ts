@@ -43,7 +43,7 @@ export function networkTiles(stats: NetworkStats | undefined): Tile[] {
     {
       label: 'Average rating',
       value: formatNumber(stats.average),
-      hint: 'scored ratings only, normalised',
+      hint: 'scored only, normalised',
       meter: stats.average === null ? undefined : { kind: 'gauge', value: stats.average },
     },
     {
@@ -61,7 +61,7 @@ export function networkTiles(stats: NetworkStats | undefined): Tile[] {
     {
       label: 'Suspect reviewers',
       value: String(stats.suspects.length),
-      hint: 'reviewer rules tripped across this chain',
+      hint: 'rules tripped',
       tone: stats.suspects.length ? 'warn' : 'good',
       meter: { kind: 'severity', level: severityLevel(stats.suspects.length), max: 3 },
     },

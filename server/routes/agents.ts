@@ -93,13 +93,5 @@ export function createAgentsRoutes(store: AgentStore, cache?: TtlCache<AgentPage
     )
   );
 
-  routes.get('/agents/:chainId/:tokenId/reputation', (c) =>
-    agentResponse(
-      c,
-      (chainId, tokenId) => store.getAgentReputation(chainId, tokenId),
-      'Agent not indexed'
-    )
-  );
-
   return routes;
 }

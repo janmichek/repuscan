@@ -20,7 +20,7 @@ export function useFeedbackOpen(slug: string) {
     }
 
     void navigate({
-      to: '/agents/$slug/$id/feedback/$index',
+      to: '/feedbacks/$slug/$id/$index',
       params: { slug: chainSlug, id: row.tokenId.toString(), index: String(row.index) },
       search: { client: row.client },
     });

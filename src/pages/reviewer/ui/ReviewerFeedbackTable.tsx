@@ -27,7 +27,7 @@ export function ReviewerFeedbackTable({ items, chain }: Props) {
 
   return (
     <ReviewerTablePanel
-      title="Feedbacks"
+      tableClassName="reviewer-feedback-table"
       columns={columns}
       sortState={state}
       onToggle={onToggle}

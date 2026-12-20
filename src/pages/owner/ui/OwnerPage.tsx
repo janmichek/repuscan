@@ -1,43 +1,10 @@
-import { EmptyState, UnknownNetworkState } from '../../../shared/ui';
-import { OwnerClonePanel } from './OwnerClonePanel';
-import { OwnerHead } from './OwnerHead';
-import { OwnerStatus } from './OwnerStatus';
-import { OwnerTiles } from './OwnerTiles';
-import { useOwnerAgents } from './useOwnerAgents';
-import { useOwnerClones } from './useOwnerClones';
+import { useParams } from '@tanstack/react-router';
+import { ALL_NETWORKS } from '../../../shared/lib/explorer';
+import { OwnerAllPage } from './OwnerAllPage';
+import { OwnerChainPage } from './OwnerChainPage';
 
 export function OwnerPage() {
-  const owner = useOwnerAgents();
-  const clones = useOwnerClones(owner.data?.items);
+  const { slug } = useParams({ from: '/owners/$slug/$address' });
 
-  if (!owner.address) {
-    return (
-      <EmptyState
-        titleLevel={1}
-        title="Not an address"
-        hint={`“${owner.rawAddress}” is not a 0x address.`}
-      />
-    );
-  }
-
-  if (!owner.chain) return <UnknownNetworkState />;
-
-  return (
-    <>
-      <OwnerHead address={owner.address} chain={owner.chain} />
-
-      {owner.data && !owner.loading ? (
-        <OwnerTiles
-          owned={owner.data.owned ?? 0}
-          pageCount={owner.data.items.length}
-          scores={owner.scores}
-          chainName={owner.chain.name}
-        />
-      ) : null}
-
-      <OwnerClonePanel groups={clones.clones} slug={owner.chain.slug} />
-
-      <OwnerStatus owner={owner} chain={owner.chain} address={owner.address} />
-    </>
-  );
+  return slug === ALL_NETWORKS ? <OwnerAllPage /> : <OwnerChainPage />;
 }

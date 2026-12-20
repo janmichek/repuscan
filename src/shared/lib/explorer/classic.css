@@ -473,6 +473,11 @@ footer {
   margin-top: 10px;
 }
 
+.entity-head .skeleton-stack {
+  margin-top: 0;
+  gap: 6px;
+}
+
 .avatar {
   display: inline-flex;
   flex: none;
@@ -964,11 +969,11 @@ tbody tr.row-link:focus-visible {
    actions. The rule under it separates the entity from its tabs/content. */
 .entity-head {
   display: flex;
-  align-items: flex-start;
-  gap: 18px;
+  align-items: center;
+  gap: 14px;
   margin: 4px 0 18px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+  border-bottom: 0;
 }
 
 .entity-head-mark {
@@ -998,14 +1003,21 @@ tbody tr.row-link:focus-visible {
   text-transform: uppercase;
 }
 
+.entity-head-sub-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 7px 0 0;
+}
+
 .entity-head-sub {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin: 5px 0 0;
+  margin: 0;
   color: var(--muted);
-  font-size: 13px;
   overflow-wrap: anywhere;
 }
 
@@ -1346,7 +1358,7 @@ pre {
   padding: 16px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: var(--panel);
+  background: color-mix(in srgb, var(--surface-1) 72%, transparent);
 }
 
 .tx-detail-head {
@@ -1463,7 +1475,7 @@ pre {
   display: flex;
   gap: 10px;
   padding: 5px 0;
-  border-top: 1px solid var(--line);
+  border-top: 0;
   cursor: help;
 }
 
@@ -1754,6 +1766,15 @@ pre {
 
 .panel {
   margin: 24px 0;
+  padding: 16px 18px 18px;
+}
+
+.panel > :first-child {
+  margin-top: 0;
+}
+
+.panel > :last-child {
+  margin-bottom: 0;
 }
 
 .panel h3 {
@@ -3715,6 +3736,13 @@ tr.starred td {
 
 /* ---- Ported classic scoped styles: docs, activity grid, starred, chain label ---- */
 
+.feedback-agent-link .avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
 /* DocsPage.vue */
 .docs-flash {
   animation: docs-flash 2.2s ease-out;
@@ -4918,12 +4946,9 @@ main {
   line-height: 1;
   background: linear-gradient(
     100deg,
-    #fff 0%,
-    #fff 24%,
-    var(--brand-ice) 38%,
-    var(--brand-cyan) 48%,
-    #60a5fa 55%,
-    #60a5fa 100%
+    var(--brand-ice) 0%,
+    var(--brand-cyan) 55%,
+    var(--brand-blue) 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
@@ -6960,12 +6985,12 @@ input::placeholder {
 .entity-head {
   position: relative;
   isolation: isolate;
-  align-items: flex-start;
-  gap: 18px;
-  margin: 2px -8px 18px;
-  padding: 20px 20px 18px;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0 18px;
+  padding: 0 0 14px;
   border-bottom: 0;
-  border-radius: 14px;
+  border-radius: 0;
 }
 
 .entity-head h1 {
@@ -6976,7 +7001,6 @@ input::placeholder {
 
 .entity-head-sub {
   color: var(--muted);
-  font-size: 12.5px;
 }
 
 .entity-head .avatar.large {
@@ -6986,7 +7010,11 @@ input::placeholder {
 
 .entity-head .meta {
   gap: 7px;
-  margin-top: 10px;
+  margin-top: 0;
+}
+
+.entity-head .meta:empty {
+  display: none;
 }
 
 .entity-head .chip {
@@ -7609,6 +7637,7 @@ input::placeholder {
 }
 
 .avatar.large:hover {
+  border-color: transparent;
   transform: none;
 }
 
@@ -7666,7 +7695,11 @@ input::placeholder {
   --docs-link: var(--link);
   --docs-warn: var(--warn);
   border-radius: 14px;
-  background: color-mix(in srgb, var(--surface-0) 60%, transparent);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--surface-0) 92%, transparent) 100%
+  );
   font-size: 14.5px;
   line-height: 1.65;
 }
@@ -8320,10 +8353,10 @@ button.star-toggle:active {
 .page-header {
   position: relative;
   isolation: isolate;
-  margin: 2px -8px 18px;
-  padding: 18px 20px 16px;
+  margin: 4px 0 18px;
+  padding: 0 0 14px;
   border-bottom: 0;
-  border-radius: 14px;
+  border-radius: 0;
 }
 
 .page-header-icon {
@@ -8333,7 +8366,7 @@ button.star-toggle:active {
 @media (max-width: 760px) {
   .page-header {
     margin-inline: -4px;
-    padding: 15px 14px 14px;
+    padding: 16px 14px;
   }
 
   .page-header-icon {
@@ -10010,6 +10043,22 @@ textarea,
 .table-wrap > .brand-loader {
   min-height: 300px;
   padding: 46px 16px;
+}
+
+.network-loading {
+  display: grid;
+  min-height: 320px;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+}
+
+.loading-percent {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
 }
 
 /* Quick snaps separated by slow crawls, so the spin never feels mechanical. */

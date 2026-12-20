@@ -37,7 +37,7 @@ await writeFile(
 
 await cp('build', `${output}/static`, { recursive: true });
 
-// robots.txt, llms.txt, sitemap.xml and openapi.json are static on Vercel: the CDN
+// robots.txt and sitemap.xml are static on Vercel: the CDN
 // answers them and the SPA fallback never sees them. The Bun server serves the same
 // bodies from server/routes/site.ts, so both paths share one source of truth.
 for (const file of SITE_FILES) {

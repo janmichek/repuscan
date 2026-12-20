@@ -66,7 +66,7 @@ function feedbackPanel({ agent, chain, view, navigate }: Ctx) {
 
   const openDetail = (index: number) => {
     void navigate({
-      to: '/agents/$slug/$id/feedback/$index',
+      to: '/feedbacks/$slug/$id/$index',
       params: { slug: chain.slug, id: agent.tokenId.toString(), index: String(index) },
     });
   };

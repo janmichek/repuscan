@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useRouterState } from '@tanstack/react-router';
-import { DocsApi } from './DocsApi';
-import { DocsCalibration } from './DocsCalibration';
 import { DocsExamples } from './DocsExamples';
 import { DocsFooter } from './DocsFooter';
 import { DocsGlossary } from './DocsGlossary';
@@ -55,8 +53,6 @@ export function DocsPage() {
       <DocsRules />
       <DocsMetrics />
       <DocsExamples />
-      <DocsCalibration />
-      <DocsApi />
       <DocsLimits />
       <DocsSources />
       <DocsFooter />

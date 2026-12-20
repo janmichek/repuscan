@@ -17,15 +17,37 @@ function errorState(query: Query): ReactNode {
   );
 }
 
+const SUMMARY_SKELETON_ROWS = [
+  ['5em', '15em'],
+  ['5.5em', '10em'],
+  ['4em', '8em'],
+  ['6em', '10em'],
+  ['7em', '12em'],
+  ['7.5em', '9em'],
+] as const;
+
 function loadingState(): ReactNode {
   return (
-    <section className="state feedback-detail-loading" aria-busy="true" aria-live="polite">
+    <section className="feedback-detail-loading" aria-busy="true" aria-live="polite">
       <span className="sr-only">Loading feedback</span>
-      <div className="skeleton-stack">
-        <Skeleton width="18em" height="1.35em" />
-        <Skeleton width="28em" height="0.9em" />
-        <Skeleton block width="92%" height="9em" />
+      <div className="entity-head">
+        <div className="entity-head-body">
+          <div className="skeleton-stack">
+            <Skeleton width="11em" height="2.4em" />
+            <Skeleton width="8em" height="1em" />
+          </div>
+        </div>
       </div>
+      <section className="panel tab-panel feedback-detail-summary" aria-hidden="true">
+        <div className="identity-list">
+          {SUMMARY_SKELETON_ROWS.map(([labelWidth, valueWidth]) => (
+            <div key={labelWidth} className="identity-row">
+              <Skeleton width={labelWidth} height="12px" />
+              <Skeleton width={valueWidth} height="15px" />
+            </div>
+          ))}
+        </div>
+      </section>
     </section>
   );
 }

@@ -47,7 +47,7 @@ export function ReviewerTabs({
     },
     {
       id: 'agents',
-      label: 'Ratings',
+      label: 'Rated agents',
       icon: Users,
       count: profile.perAgent.length,
       panel: <ReviewerAgentsTable agents={profile.perAgent} slug={chain.slug} />,

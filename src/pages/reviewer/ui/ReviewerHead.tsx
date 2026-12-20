@@ -14,9 +14,9 @@ export function ReviewerHead({ chain, address }: Props) {
 
   return (
     <EntityHead
-      kicker="Reviewer"
       mark={<AddressIdenticon address={address} size={64} />}
-      title={<span className="mono">{address}</span>}
+      title="Reviewer"
+      subtitle={address}
       actions={
         <>
           <StarButton kind="reviewer" chainId={chain.chainId} id={address} label={label} />

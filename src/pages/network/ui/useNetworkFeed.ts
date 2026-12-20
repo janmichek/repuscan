@@ -34,11 +34,13 @@ function useLiveHealth(scope: Scope, enabled: boolean): LiveHealth {
 
   const volume = useMemo(() => volumeBuckets(live.rows), [live.rows]);
 
+  const walking = live.loaded && live.hasMore && !live.olderFailed && !live.error;
+
   return {
     stats,
     volume,
     error: live.error,
-    loading: live.loading,
+    loading: live.loading || walking,
     olderFailed: live.olderFailed,
     load: async () => {
       await live.load();

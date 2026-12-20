@@ -40,6 +40,7 @@ export function OwnersResults({
     return (
       <TableSkeleton
         label="Loading owners"
+        tableClassName="owners-table"
         headers={headers}
         numeric={['Agents', 'Newest agent']}
       />

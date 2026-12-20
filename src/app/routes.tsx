@@ -53,7 +53,7 @@ function scopeGuard(slug: string, list: 'agents' | 'owners' | 'reviewers' | 'fee
   throw redirect({ to: `/${list}/$slug`, params: { slug: ALL_NETWORKS } });
 }
 
-function chainGuard(slug: string, list: 'agents' | 'owners' | 'reviewers') {
+function chainGuard(slug: string, list: 'agents' | 'owners' | 'reviewers' | 'feedbacks') {
   if (findChainBySlug(slug)) return;
   throw redirect({ to: `/${list}/$slug`, params: { slug: ALL_NETWORKS } });
 }
@@ -93,10 +93,10 @@ const feedbackDetailSearchSchema = z.object({
 
 const feedbackDetailRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/agents/$slug/$id/feedback/$index',
+  path: '/feedbacks/$slug/$id/$index',
   component: FeedbackDetailPage,
   validateSearch: feedbackDetailSearchSchema,
-  beforeLoad: ({ params }) => chainGuard(params.slug, 'agents'),
+  beforeLoad: ({ params }) => chainGuard(params.slug, 'feedbacks'),
 });
 
 const networkRoute = createRoute({
@@ -120,7 +120,7 @@ const ownerRoute = createRoute({
   path: '/owners/$slug/$address',
   component: OwnerPage,
   validateSearch: pageSearchSchema,
-  beforeLoad: ({ params }) => chainGuard(params.slug, 'owners'),
+  beforeLoad: ({ params }) => scopeGuard(params.slug, 'owners'),
 });
 
 const reviewersRoute = createRoute({

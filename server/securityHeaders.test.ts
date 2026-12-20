@@ -15,9 +15,9 @@ const vercelConfigSchema = z.object({
 
 describe('security headers', () => {
   test('applies the policy to API responses', async () => {
-    const response = await createApp().request('/api/reputation/spec');
+    const response = await createApp().request('/api/agents');
 
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(503);
     expect(response.headers.get('content-security-policy')).toBe(CONTENT_SECURITY_POLICY);
     expect(response.headers.get('x-frame-options')).toBe('DENY');
     expect(response.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');

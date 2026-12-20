@@ -18,14 +18,13 @@ export function DocsHero() {
     <header className="docs-hero">
       <div className="docs-hero-glow" aria-hidden="true" />
       <h1>
-        A read-only explorer for <span className="nowrap">ERC-8004</span> agents and their{' '}
-        <em>reputation</em>.
+        Read-only <span className="nowrap">ERC-8004</span> <em>reputation</em> explorer.
       </h1>
       <p className="docs-lead">
         Every agent on a supported network has an identity and a reputation registry. This app reads
         both, then turns the raw feedback rows into a score you can inspect, argue with and
         recompute. Connecting a wallet is optional: it only personalises your owner pages and saved
-        stars. The score never leaves the published spec.
+        stars. The score follows one fixed spec.
       </p>
       <dl className="docs-stats">
         <div>

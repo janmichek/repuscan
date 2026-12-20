@@ -8,8 +8,6 @@ const DOCS_SECTION_ANCHORS = [
   'rules',
   'metrics',
   'examples',
-  'calibration',
-  'api',
   'limits',
   'sources',
   'sybil',

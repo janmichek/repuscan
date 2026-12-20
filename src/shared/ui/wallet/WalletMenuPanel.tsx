@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { Bot, LogOut, MessagesSquare, Star } from 'lucide-react';
 import type { Address } from 'viem';
-import { chainById, shortAddress } from '../../lib/explorer';
+import { ALL_NETWORKS, chainById, shortAddress } from '../../lib/explorer';
 import { ChainIcon } from '../marks/ChainIcon';
 import { Hint } from '../explorer/Hint';
 
@@ -32,7 +32,7 @@ export function WalletMenuPanel({ address, chainId, slug, onClose, onDisconnect 
       </div>
       <Link
         to="/owners/$slug/$address"
-        params={{ slug, address }}
+        params={{ slug: ALL_NETWORKS, address }}
         role="menuitem"
         onClick={onClose}
       >

@@ -1,6 +1,5 @@
 import { Hono } from 'hono';
-import { REP_SPEC } from '../shared/reputation';
-import { reputationSpecSchema, type AgentPage, type ReputationSpec } from '../shared/schemas';
+import type { AgentPage } from '../shared/schemas';
 import type { TtlCache } from './cache';
 import { allowReadCors } from './cors';
 import { createAgentStore, type AgentStore } from './db/agentStore';
@@ -20,12 +19,10 @@ import { createNetworksRoutes } from './routes/networks';
 import { createOwnerRoutes } from './routes/owners';
 import { createProbeRoutes } from './routes/probe';
 import { createRelayRoutes, type RelayResponse } from './routes/relay';
-import { createReputationRoutes } from './routes/reputation';
 import { createReviewerRoutes } from './routes/reviewers';
 import { createSiteRoutes } from './routes/site';
 import { createStarRoutes } from './routes/stars';
 import { SECURITY_HEADERS } from './securityHeaders';
-import { discoveryLinkHeader } from './site/agentSurface';
 
 type AppOptions = {
   agentStore?: AgentStore;
@@ -35,7 +32,6 @@ type AppOptions = {
   ownerStore?: OwnerStore;
   reviewerStore?: ReviewerStore;
   starStore?: StarStore;
-  reputationSpec?: ReputationSpec;
   relayResponse?: RelayResponse;
   probe?: (raw: string) => Promise<ProbeResult>;
   agentCache?: TtlCache<AgentPage>;
@@ -56,16 +52,6 @@ function openDatabase(): Sql | null {
   const url = process.env['DATABASE_URL']?.trim();
 
   return url ? createSql(url) : null;
-}
-
-/** Every API response points at the contract, the docs and the published formula. */
-function discoveryHeaders(app: Hono): void {
-  const link = discoveryLinkHeader();
-
-  app.use('/api/*', async (c, next) => {
-    await next();
-    c.header('link', link);
-  });
 }
 
 const UNAVAILABLE = 'DATABASE_URL is not set';
@@ -168,7 +154,6 @@ export function createApp(options: AppOptions = {}): Hono {
 
   secureHeaders(app);
   allowReadCors(app);
-  discoveryHeaders(app);
 
   const {
     agentStore,
@@ -187,10 +172,6 @@ export function createApp(options: AppOptions = {}): Hono {
   app.route('/api', createOwnerRoutes(ownerStore));
   app.route('/api', createReviewerRoutes(reviewerStore));
   app.route('/api', createStarRoutes(starStore));
-  app.route(
-    '/api',
-    createReputationRoutes(options.reputationSpec ?? reputationSpecSchema.parse(REP_SPEC))
-  );
 
   const relayResponse =
     options.relayResponse ?? ((raw: string) => defaultRelayResponse(raw, options.resolveHost));

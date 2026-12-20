@@ -144,16 +144,11 @@ h3,
 
 .agents-hero-sub,
 .docs-lead,
-.page-header-sub {
+.page-header-sub,
+.entity-head-sub {
   color: var(--muted);
   font-size: var(--type-lead);
   line-height: var(--leading-body);
-}
-
-.entity-head-sub {
-  color: var(--muted);
-  font-size: var(--type-meta);
-  line-height: 1.5;
 }
 
 .docs {

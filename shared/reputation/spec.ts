@@ -1,4 +1,4 @@
-/** One published parameter set for `rep-1.0`. */
+/** One parameter set for `rep-1.0`. */
 export const FORMULA_VERSION = 'rep-1.0' as const;
 
 /** Canonical step order of the score waterfall. */
@@ -71,10 +71,7 @@ export const KIND_INFO: Record<Kind, { label: string; rule: string }> = {
   },
 };
 
-/**
- * The published `rep-1.0` specification. It is served verbatim by
- * `GET /api/reputation/spec`, so the UI and external callers read one source.
- */
+/** The `rep-1.0` parameter set, shared by scoring and the methods view. */
 export const REP_SPEC = {
   formulaVersion: FORMULA_VERSION,
   params: {
@@ -97,5 +94,4 @@ export const REP_SPEC = {
     rule: KIND_INFO[kind].rule,
   })),
   steps: REPORT_STEPS.map((step) => ({ ...step })),
-  specUrl: 'https://github.com/janmichek/repuscan/blob/main/docs/reputation-spec-v1.md',
 } as const;

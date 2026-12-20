@@ -9,7 +9,7 @@ export function AgentServicesCell({ file }: Props) {
   if (file === undefined) {
     return (
       <td>
-        <Skeleton width="3.2em" height="1.35em" radius="999px" />
+        <Skeleton width="3.2em" height="20px" radius="999px" />
       </td>
     );
   }

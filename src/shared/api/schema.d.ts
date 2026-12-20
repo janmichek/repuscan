@@ -100,22 +100,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/agents/{chainId}/{tokenId}/reputation": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getAgentReputation"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/stars/{address}": {
         parameters: {
             query?: never;
@@ -196,22 +180,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/reputation/spec": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getReputationSpec"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/probe": {
         parameters: {
             query?: never;
@@ -261,6 +229,7 @@ export interface operations {
             query?: {
                 q?: string;
                 chain?: number;
+                owner?: string;
                 env?: "mainnet" | "testnet";
                 sort?: "registered" | "score" | "feedback" | "tokenId";
                 order?: "asc" | "desc";
@@ -545,128 +514,6 @@ export interface operations {
             };
         };
     };
-    getAgentReputation: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                chainId: string;
-                tokenId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description rep-1.0 report */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        chainId: number;
-                        tokenId: string;
-                        /** @constant */
-                        formulaVersion: "rep-1.0";
-                        computedAt: number;
-                        contentHash: string;
-                        tagScales: {
-                            [key: string]: {
-                                /** @enum {string} */
-                                scale: "binary" | "unit" | "five" | "ten" | "hundred" | "signed" | "unbounded";
-                                span: number;
-                            };
-                        };
-                        report: {
-                            score: number | null;
-                            interval: [
-                                number,
-                                number
-                            ] | null;
-                            /** @enum {string} */
-                            confidence: "low" | "medium" | "high";
-                            unrated: boolean;
-                            raw: number | null;
-                            rawRatings: number | null;
-                            inflation: number | null;
-                            cost: number | null;
-                            funnel: {
-                                feedback: number;
-                                ratedRows: number;
-                                wallets: number;
-                                units: number;
-                                walletsAfterCap: number;
-                            };
-                            concentration: {
-                                top1: number;
-                                top3: number;
-                                neff: number;
-                                maxInfluence: number;
-                                rawTop1: number;
-                                rawTop3: number;
-                                rawNeff: number;
-                            };
-                            contributions: {
-                                client: string;
-                                weight: number;
-                                share: number;
-                                rating: number;
-                                without: number | null;
-                            }[];
-                            waterfall: {
-                                id: string;
-                                label: string;
-                                rule: string;
-                                average: number | null;
-                                rows: number;
-                                delta: number | null;
-                            }[];
-                            counts: {
-                                total: number;
-                                revoked: number;
-                                rating: number;
-                                outcome: number;
-                                telemetry: number;
-                                metric: number;
-                                unknown: number;
-                                outOfScale: number;
-                                self: number;
-                            };
-                            byKind: {
-                                /** @enum {string} */
-                                kind: "rating" | "outcome" | "telemetry" | "metric" | "unknown";
-                                label: string;
-                                rows: number;
-                            }[];
-                            telemetry: {
-                                tag: string;
-                                label: string;
-                                rows: number;
-                                clients: number;
-                                latest: number | null;
-                                median: number | null;
-                            }[];
-                            findings: {
-                                /** @enum {string} */
-                                level: "warn" | "info";
-                                /** @enum {string} */
-                                code: "repeat" | "template" | "revocations" | "review-bomb" | "same-tx" | "burst";
-                                text: string;
-                            }[];
-                            responsiveness: {
-                                lowRatings: number;
-                                responded: number;
-                                share: number | null;
-                                medianLagDays: number | null;
-                                ownerReplies: number;
-                                thirdPartyReplies: number;
-                            };
-                        };
-                    };
-                };
-            };
-        };
-    };
     listStars: {
         parameters: {
             query?: never;
@@ -900,55 +747,6 @@ export interface operations {
                             clean: number;
                             revoked: number;
                         }[];
-                    };
-                };
-            };
-        };
-    };
-    getReputationSpec: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Published rep-1.0 specification */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @constant */
-                        formulaVersion: "rep-1.0";
-                        params: {
-                            alpha0: number;
-                            mu0: number;
-                            unitWindowDays: number;
-                            halfLifeDays: number;
-                            fakeTarget: number;
-                        };
-                        confidenceRules: {
-                            thinWeight: number;
-                            thinWallets: number;
-                            strongWeight: number;
-                            strongNeff: number;
-                            dominantShare: number;
-                        };
-                        kinds: {
-                            /** @enum {string} */
-                            kind: "rating" | "outcome" | "telemetry" | "metric" | "unknown";
-                            label: string;
-                            rule: string;
-                        }[];
-                        steps: {
-                            id: string;
-                            label: string;
-                            rule: string;
-                        }[];
-                        specUrl: string;
                     };
                 };
             };

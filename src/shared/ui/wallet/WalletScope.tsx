@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { Bot, MessagesSquare, Star } from 'lucide-react';
-import { chainById, shortAddress, useWallet } from '../../lib/explorer';
+import { ALL_NETWORKS, chainById, shortAddress, useWallet } from '../../lib/explorer';
 import { AddressIdenticon } from '../marks/AddressIdenticon';
 import { Hint } from '../explorer/Hint';
 
@@ -28,7 +28,7 @@ export function WalletScope({ slug }: Props) {
         </Hint>
       </span>
       <nav className="wallet-scope-links">
-        <Link to="/owners/$slug/$address" params={{ slug: target, address: wallet.address }}>
+        <Link to="/owners/$slug/$address" params={{ slug: ALL_NETWORKS, address: wallet.address }}>
           <Bot size={14} aria-hidden="true" />
           My agents
         </Link>

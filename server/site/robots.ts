@@ -13,10 +13,6 @@ export function robotsTxt(origin = SITE_ORIGIN): string {
     'Disallow: /api/fetch-json',
     'Disallow: /api/probe',
     '',
-    '# Agent-readable surface',
-    `# Overview:  ${origin}/llms.txt`,
-    `# Reference: ${origin}/openapi.json`,
-    '',
     `Sitemap: ${origin}/sitemap.xml`,
     '',
   ].join('\n');

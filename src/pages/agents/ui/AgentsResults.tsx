@@ -40,6 +40,7 @@ export function AgentsResults(props: Props) {
     return (
       <TableSkeleton
         label={props.liveRanking ? 'Ranking live feedback' : 'Loading agents'}
+        tableClassName="agents-table"
         headers={['Agent', 'ID', 'Chain', 'Services', 'Score', 'Feedback', 'Owner', 'Registered']}
         numeric={['ID', 'Feedback', 'Registered']}
       />

@@ -30,7 +30,7 @@ export function DocsHow() {
           <span>
             The score is a conservative average with a neutral prior. Every input, weight, flag and
             alternative number is on the page, and the Methods tab can download the exact inputs as
-            JSON. The same formula is published at <code>GET /api/reputation/spec</code>.
+            JSON.
           </span>
         </li>
       </ol>

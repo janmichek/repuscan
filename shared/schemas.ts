@@ -5,10 +5,8 @@ import { pageQueryFields } from './pageQuery';
 export {
   agentDetailResponseSchema,
   agentReputationResponseSchema,
-  reputationSpecSchema,
   type AgentDetailResponse,
   type AgentReputationResponse,
-  type ReputationSpec,
 } from './reputationSchemas';
 
 export {
@@ -78,6 +76,8 @@ const agentSortSchema = z.enum(['registered', 'score', 'feedback', 'tokenId']);
 export const agentQueryFields = {
   q: z.string().trim().min(1).max(200).optional(),
   chain: z.coerce.number().int().positive().optional(),
+  /** Only agents this address currently owns. */
+  owner: addressSchema.optional(),
   env: z.enum(['mainnet', 'testnet']).optional(),
   sort: agentSortSchema.optional(),
   order: z.enum(['asc', 'desc']).optional(),

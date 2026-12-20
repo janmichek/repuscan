@@ -2,9 +2,8 @@ import { Hono } from 'hono';
 import { SITE_FILES } from '../site/agentSurface';
 
 /**
- * `robots.txt`, `llms.txt`, `llms-full.txt`, `sitemap.xml` and `openapi.json`.
- * They are registered before the SPA fallback, so the Bun server answers them
- * instead of returning `index.html`.
+ * `robots.txt` and `sitemap.xml`, registered before the SPA fallback so the Bun
+ * server answers them instead of returning `index.html`.
  */
 export function createSiteRoutes(): Hono {
   const routes = new Hono();

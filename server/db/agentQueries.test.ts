@@ -32,6 +32,13 @@ describe('listFilters', () => {
     expect(whereClause(where)).toContain('WHERE');
   });
 
+  it('filters by owner address regardless of checksum case', () => {
+    const where = listFilters({ owner: '0x0babcFf6CE84e310f4BCCFC5e5033954b42EBB12' });
+
+    expect(where.clauses).toEqual(['a.burned = FALSE', 'a.owner = $1']);
+    expect(where.params).toEqual(['0x0babcff6ce84e310f4bccfc5e5033954b42ebb12']);
+  });
+
   it('escapes ILIKE wildcards in the prefix fallback', () => {
     expect(listFilters({ q: '100%_x' }).params[2]).toBe('100\\%\\_x%');
   });

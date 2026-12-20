@@ -53,18 +53,12 @@ function overview(overrides: Partial<Parameters<typeof ReviewerOverview>[0]> = {
 }
 
 describe('ReviewerOverview', () => {
-  it('dates the window while older rows are still out there', () => {
+  it('shows the summary and activity without a row-count footer', () => {
     render(overview());
 
-    expect(screen.getByText(/Based on 2 rows since/)).toBeTruthy();
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
-  });
-
-  it('drops the window date once the history is exhausted', () => {
-    render(overview({ feed: { items: rows(), since } }));
-
-    expect(screen.getByText(/Based on 2 rows\./)).toBeTruthy();
-    expect(screen.queryByText(/since/)).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Summary' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Activity' })).toBeTruthy();
+    expect(screen.queryByText(/Based on/)).toBeNull();
   });
 
   it('says it is still reading older feedback while the walk runs', () => {

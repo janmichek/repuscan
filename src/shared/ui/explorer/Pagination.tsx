@@ -44,7 +44,7 @@ export function Pagination({
 }: Props) {
   const count = pageCountOf(page, hasMore, total, pageSize);
 
-  if (count <= 0) return null;
+  if (count <= 1) return null;
 
   return (
     <div className={`pagination-dock${count <= 1 ? ' single' : ''}`}>

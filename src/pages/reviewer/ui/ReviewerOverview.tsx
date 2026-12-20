@@ -1,10 +1,5 @@
-import {
-  formatDate,
-  type ChainInfo,
-  type FeedWindow,
-  type ReviewerProfile,
-} from '../../../shared/lib/explorer';
-import { StatTiles } from '../../../shared/ui';
+import type { ChainInfo, FeedWindow, ReviewerProfile } from '../../../shared/lib/explorer';
+import { ActivityGrid, StatTiles } from '../../../shared/ui';
 import { ReviewerCharts } from './ReviewerCharts';
 import { ReviewerFundingNote } from './ReviewerFundingNote';
 import { ReviewerHabitSignals } from './ReviewerHabitSignals';
@@ -32,9 +27,9 @@ export function ReviewerOverview({
   olderFailed,
   onRetry,
 }: Props) {
-  // The date only marks where a still-growing window starts; once the walk is
-  // done it is just the registry's first block, not a cutoff on the data.
-  const windowed = feed.cursor !== undefined || loadingFeed || olderFailed;
+  const datedTimes = feed.items.flatMap((row) =>
+    row.createdAt === undefined ? [] : [row.createdAt]
+  );
 
   return (
     <div className="tab-sheet reviewer-overview">
@@ -45,23 +40,25 @@ export function ReviewerOverview({
         footer={
           <>
             <ReviewerFundingNote chain={chain} wallet={wallet} loading={walletLoading} />
-            <p className="muted note">
-              Based on {profile.rows} rows
-              {feed.since && windowed ? ` since ${formatDate(feed.since)}` : ''}.{' '}
-              {loadingFeed ? 'Reading older feedback…' : null}
-              {olderFailed ? (
-                <>
-                  Could not read older feedback.{' '}
-                  <button type="button" onClick={onRetry}>
-                    Retry
-                  </button>
-                </>
-              ) : null}
-            </p>
+            {loadingFeed || olderFailed ? (
+              <p className="muted note">
+                {loadingFeed ? 'Reading older feedback…' : null}
+                {loadingFeed && olderFailed ? ' ' : null}
+                {olderFailed ? (
+                  <>
+                    Could not read older feedback.{' '}
+                    <button type="button" onClick={onRetry}>
+                      Retry
+                    </button>
+                  </>
+                ) : null}
+              </p>
+            ) : null}
           </>
         }
       />
 
+      <ActivityGrid label="Activity" times={datedTimes} />
       <ReviewerCharts ratingValues={profile.ratingValues} items={feed.items} />
     </div>
   );
