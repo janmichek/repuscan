@@ -25,11 +25,9 @@ export const Sizes: Story = {
 
 export const Lockup: Story = {
   render: () => (
-    <div className="brand">
+    <div className="brand" style={{ fontSize: 36 }}>
       <BrandMark size={36} decorative />
-      <span className="brand-word">
-        repu<span>scan</span>
-      </span>
+      <span className="brand-word">epuscan</span>
     </div>
   ),
 };
