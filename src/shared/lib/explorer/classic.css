@@ -7360,14 +7360,16 @@ input::placeholder {
   color: var(--muted);
 }
 
-.state .plain {
+.state .plain,
+.empty-state .plain {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 6px 14px;
 }
 
-.state .plain a:hover {
+.state .plain a:hover,
+.empty-state .plain a:hover {
   color: var(--accent);
 }
 

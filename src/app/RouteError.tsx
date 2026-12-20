@@ -20,6 +20,7 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
 
   return (
     <EmptyState
+      role="alert"
       titleLevel={1}
       title="This page could not load"
       hint={message}
