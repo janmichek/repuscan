@@ -8,6 +8,8 @@ import '../shared/lib/explorer/styles/data.css';
 import '../shared/lib/explorer/styles/content.css';
 import '../shared/lib/explorer/styles/typography.css';
 import '../shared/lib/explorer/styles/tabs.css';
+import '../shared/lib/explorer/styles/theme.css';
+import { initTheme } from '../shared/lib/explorer';
 import { App } from './App';
 import { PrivyBoundary } from './PrivyBoundary';
 
@@ -50,6 +52,9 @@ function renderRoot(privy: React.ReactNode) {
 
 // The explorer renders immediately; Privy loads on demand and joins as a sibling
 // so builds without an app id do not carry the SDK and a Privy failure is isolated.
+// Apply the stored theme first; the CSS follows the OS on its own in auto.
+initTheme();
+
 renderRoot(null);
 
 if (privyAppId !== undefined && privyAppId !== '') {

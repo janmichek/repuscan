@@ -4,6 +4,7 @@ import '../../src/shared/lib/explorer/classic.css';
 import '../../src/shared/lib/explorer/styles/chrome.css';
 import '../../src/shared/lib/explorer/styles/data.css';
 import '../../src/shared/lib/explorer/styles/content.css';
+import '../../src/shared/lib/explorer/styles/theme.css';
 import '../../stories/storybook.css';
 
 const queryClient = new QueryClient({

@@ -1,0 +1,280 @@
+/* ==========================================================================
+   Theme: auto follows the OS, data-theme pins light or dark
+   The CSS owns the scheme through `color-scheme`; JS only stores the override.
+   Every colour below resolves through light-dark(), so `auto` needs no JS.
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Palette ----------------------------------------------------------------- */
+
+:root {
+  --bg: light-dark(#f2f7fa, #071018);
+  --panel: light-dark(#ffffff, #0b1c2c);
+  --surface-0: light-dark(#f7fafc, #061018);
+  --surface-1: light-dark(#ffffff, #081724);
+  --surface-2: light-dark(#edf4f8, #102636);
+  --line: light-dark(#d5e2ea, #1e3a4e);
+  --line-2: light-dark(#b9cbd7, #294e63);
+  --line-strong: light-dark(#9fb6c5, #294e63);
+  --text: light-dark(#0b1d27, #e6f4f8);
+  --muted: light-dark(#526b7a, #9db8c6);
+  --accent: light-dark(#155e75, #67e8f9);
+  --accent-fill: light-dark(#0e7490, #22d3ee);
+  --accent-deep: light-dark(#164e63, #0891b2);
+  --accent-ink: light-dark(#ffffff, #04141c);
+  --mint: light-dark(#0f766e, #7fe3d4);
+  --mint-stroke: light-dark(#14b8a6, #44b1a9);
+  --mint-deep: light-dark(#115e59, #2c8f88);
+  --star: light-dark(#0e7490, #bfe9f2);
+  --link: light-dark(#0b5cad, #8fd8ee);
+  --ok: light-dark(#15803d, #5fe0b4);
+  --warn: light-dark(#9a6700, #f6c05a);
+  --bad: light-dark(#b42318, #f38c80);
+  --brand-cyan: light-dark(#0e7490, #67e8f9);
+  --brand-ice: light-dark(#155e75, #d6fbff);
+  --brand-blue: light-dark(#2563eb, #3aa6c9);
+  --brand-ink: light-dark(#ffffff, #04141c);
+  --chart-1: light-dark(#0e7490, #3b8fa6);
+  --chart-2: light-dark(#155e75, #2b6c82);
+  --chart-3: light-dark(#1e6b86, #1e4c5e);
+  --chart-4: light-dark(#164e63, #173947);
+  --chart-other: light-dark(rgb(14 116 144 / 45%), rgb(122 170 196 / 45%));
+  --shadow-float: 0 22px 60px -30px light-dark(rgb(7 16 24 / 22%), rgb(0 0 0 / 78%));
+  --shadow-hover: 0 8px 24px light-dark(rgb(7 16 24 / 12%), rgb(0 0 0 / 35%));
+  --glow: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+/* Ground and chrome ------------------------------------------------------- */
+
+body {
+  background:
+    radial-gradient(
+      132rem 62rem at 84% -14rem,
+      color-mix(in srgb, var(--accent-deep) 10%, transparent),
+      transparent 47%
+    ),
+    linear-gradient(
+      180deg,
+      light-dark(#f4f9fc, #071018) 0%,
+      light-dark(#eef5f9, #061017) 52%,
+      light-dark(#e9f2f7, #050d13) 100%
+    );
+}
+
+.topbar::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--surface-0) 94%, transparent)
+  );
+}
+
+::selection {
+  color: light-dark(#062a2a, #fff);
+}
+
+.brand .brand-mark {
+  color: light-dark(#0b1d27, #f4fdff);
+}
+
+/* Surfaces with a literal dark fill --------------------------------------- */
+
+.agents-table thead th {
+  background: color-mix(in srgb, light-dark(#f1f6f9, #0a111c) 92%, transparent);
+}
+
+.pagination {
+  background: color-mix(in srgb, light-dark(#f7fafc, #0a111c) 88%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 5%),
+    0 24px 54px -28px light-dark(rgb(7 16 24 / 16%), rgb(0 0 0 / 90%));
+}
+
+/* Headings that were painted near-white by hand --------------------------- */
+
+.agents-hero h1 {
+  color: light-dark(#0b1d27, #f7fcff);
+}
+
+.dialog h2 {
+  color: light-dark(#0b1d27, #f4fbff);
+}
+
+.tile-value,
+.tile.tone-main .tile-value,
+.tile.tone-good .tile-value,
+.tile.tone-warn .tile-value,
+.tile.tone-bad .tile-value,
+.tiles-band > .tile.tone-main .tile-value {
+  color: var(--text);
+}
+
+/* Primary action: one flat accent in both schemes, white ink on light. ---- */
+
+.btn-primary,
+.btn-primary:hover,
+button.btn-primary,
+button.btn-primary:hover {
+  background: var(--accent-fill);
+  color: var(--accent-ink);
+}
+
+.btn-primary:hover,
+button.btn-primary:hover {
+  background: color-mix(in srgb, var(--accent-fill) 88%, var(--accent-deep) 12%);
+}
+
+/* State chips keep their hue but darken enough to read on a light ground. - */
+
+.flag-self {
+  --flag: light-dark(#be185d, #f472b6);
+}
+
+.flag-duplicate {
+  --flag: light-dark(#4338ca, #818cf8);
+}
+
+.flag-burst {
+  --flag: light-dark(#a16207, #fbbf24);
+}
+
+.flag-monotonous {
+  --flag: light-dark(#6d28d9, #a78bfa);
+}
+
+.flag-hyperactive {
+  --flag: light-dark(#c2410c, #fb923c);
+}
+
+.flag-outlier {
+  --flag: light-dark(#1d4ed8, #60a5fa);
+}
+
+.flag-out-of-range {
+  --flag: light-dark(#0e7490, #22d3ee);
+}
+
+.flag-unlisted-endpoint {
+  --flag: light-dark(#525252, #a3a3a3);
+}
+
+.reviewer-rubber-stamp {
+  --reviewer: light-dark(#a16207, #fbbf24);
+}
+
+.reviewer-single-agent {
+  --reviewer: light-dark(#1d4ed8, #60a5fa);
+}
+
+.reviewer-bulk {
+  --reviewer: light-dark(#be185d, #f472b6);
+}
+
+.reviewer-mass {
+  --reviewer: light-dark(#6d28d9, #a78bfa);
+}
+
+.reviewer-harsh {
+  --reviewer: light-dark(#be123c, #fb7185);
+}
+
+.owner-single {
+  --owner: light-dark(#475569, #8ea1b5);
+}
+
+.owner-small {
+  --owner: light-dark(#0369a1, #7dd3fc);
+}
+
+.owner-portfolio {
+  --owner: light-dark(#075985, #38bdf8);
+}
+
+/* Docs ------------------------------------------------------------------- */
+
+.docs {
+  --docs-text: light-dark(#0b1d27, #e4eaf4);
+  --docs-muted: light-dark(#526b7a, #96a3b8);
+  --docs-accent: light-dark(var(--accent), var(--brand-cyan));
+  --docs-link: light-dark(var(--link), var(--docs-accent));
+  --docs-warn: light-dark(#9a6700, #f5b84b);
+}
+
+.docs code {
+  background: light-dark(#eef4f8, #0a0e15);
+}
+
+.docs h1,
+.docs-stats dd,
+.docs-metrics-head h2,
+.docs-steps b,
+.docs-subhead,
+.docs-chains h3,
+.docs-glossary-item dt,
+.docs-glossary-item dt a,
+.docs-group h2,
+.docs-metric h3,
+.docs-section > h2 {
+  color: light-dark(#0b1d27, #f4fdff);
+}
+
+.docs h1 em {
+  background: none;
+  color: light-dark(var(--accent), var(--mint));
+  -webkit-text-fill-color: currentColor;
+}
+
+.docs-stats > div {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 4%, transparent), transparent 60%),
+    color-mix(in srgb, var(--surface-1) 78%, transparent);
+}
+
+.docs-rule {
+  background: light-dark(#eef4f8, #0f141d);
+  color: light-dark(#33475a, #cdd7e6);
+}
+
+/* Theme switch ------------------------------------------------------------ */
+
+.theme-switch {
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+}
+
+.theme-switch .segment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.theme-switch .segment:hover {
+  color: var(--text);
+}
+
+.theme-switch .segment[data-state='on'] {
+  border-color: color-mix(in srgb, var(--accent) 38%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface-1));
+  color: var(--accent);
+}

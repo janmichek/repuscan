@@ -729,6 +729,7 @@
    :kind :dependency}
   {:from :pages.owner.ui.OwnerChainPage, :to :shared.ui, :kind :dependency}
   {:from :pages.starred.ui.StarLink, :to :shared.lib.explorer, :kind :dependency}
+  {:from :shared.lib.explorer.useTheme, :to :react, :kind :dependency}
   {:from :pages.agents.ui.useAgentsFeed, :to :react, :kind :dependency}
   {:from :shared.ui.marks.AvatarHalftone,
    :to :shared.ui.marks.avatarHalftoneArt,
@@ -788,6 +789,7 @@
   {:from :shared.lib.explorer.data,
    :to :shared.lib.explorer.data.subgraph,
    :kind :dependency}
+  {:from :app.main, :to :shared.lib.explorer, :kind :dependency}
   {:from :shared.ui.explorer.reputation.OverviewWaterfallPanel,
    :to :shared.lib.explorer,
    :kind :dependency}
@@ -801,6 +803,7 @@
   {:from :shared.lib.explorer.data.trustReport,
    :to :shared.lib.explorer.data.types,
    :kind :dependency}
+  {:from :shared.lib.explorer, :to :shared.lib.explorer.theme, :kind :dependency}
   {:from :app.Layout, :to :at.tanstack, :kind :dependency}
   {:from :shared.ui.explorer.reputation.ReviewerScoreCell,
    :to :shared.lib.explorer,
@@ -1552,6 +1555,7 @@
    :to :shared.ui.explorer.reputation.OverviewKinds,
    :kind :dependency}
   {:from :pages.feedbacks.ui.FeedbacksTable, :to :shared.lib.explorer, :kind :dependency}
+  {:from :app.Topbar, :to :features.theme-picker, :kind :dependency}
   {:from :shared.lib.explorer.hooks.useReviewerInsights,
    :to :shared.lib.explorer.data.feedbackStats,
    :kind :dependency}
@@ -1567,6 +1571,9 @@
   {:from :shared.ui, :to :shared.ui.wallet.WalletScope, :kind :dependency}
   {:from :pages.reviewer.ui.FundingAttribution,
    :to :pages.reviewer.ui.useReviewerWallet,
+   :kind :dependency}
+  {:from :features.theme-picker,
+   :to :features.theme-picker.ui.ThemeSwitch,
    :kind :dependency}
   {:from :pages.owner.ui.AgentFeedbackCell, :to :shared.ui, :kind :dependency}
   {:from :pages.reviewer.ui.ReviewerFundingNote,
@@ -1595,6 +1602,9 @@
    :kind :dependency}
   {:from :shared.ui, :to :shared.ui.explorer.ChainName, :kind :dependency}
   {:from :pages.owner.ui.OwnerTiles, :to :shared.lib.explorer, :kind :dependency}
+  {:from :shared.lib.explorer.useTheme,
+   :to :shared.lib.explorer.theme,
+   :kind :dependency}
   {:from :shared.ui.marks.AgentAvatar, :to :shared.ui.marks.avatarArt, :kind :dependency}
   {:from :pages.reviewer.ui.ReviewerAgentsTable,
    :to :pages.reviewer.ui.ReviewerTablePanel,
@@ -2067,6 +2077,9 @@
    :to :shared.lib.explorer.data.networkStats,
    :kind :dependency}
   {:from :pages.feedbacks.ui.FeedbacksReviewerCell,
+   :to :shared.lib.explorer,
+   :kind :dependency}
+  {:from :features.theme-picker.ui.ThemeSwitch,
    :to :shared.lib.explorer,
    :kind :dependency}
   {:from :shared.lib.explorer.pageScope,
@@ -2597,6 +2610,7 @@
    :to :pages.docs.ui.DocsMetricsToc,
    :kind :dependency}
   {:from :pages.network.ui.NetworkAgents, :to :shared.lib.explorer, :kind :dependency}
+  {:from :shared.lib.explorer, :to :shared.lib.explorer.useTheme, :kind :dependency}
   {:from :shared.ui.explorer.reputation.ReviewerRowView,
    :to :shared.ui.marks.AddressIdenticon,
    :kind :dependency}
@@ -2737,6 +2751,20 @@
    :level 2,
    :lang :typescript,
    :id :features.scope-switch.ui.ScopeSwitch}
+  {:ns "repuscan.features.theme-picker",
+   :name "ThemePicker",
+   :file "src/features/theme-picker/index.ts",
+   :ops [{:name "ThemeSwitch", :text "ThemeSwitch"}],
+   :level 2,
+   :lang :typescript,
+   :id :features.theme-picker}
+  {:ns "repuscan.features.theme-picker.ui.ThemeSwitch",
+   :name "ThemeSwitch",
+   :file "src/features/theme-picker/ui/ThemeSwitch.tsx",
+   :ops [{:name "ThemeSwitch", :text "ThemeSwitch"}],
+   :level 2,
+   :lang :typescript,
+   :id :features.theme-picker.ui.ThemeSwitch}
   {:ns "repuscan.pages.agent",
    :name "Agent",
    :file "src/pages/agent/index.ts",
@@ -4445,6 +4473,10 @@
     {:name "ChainInfo", :text "ChainInfo"}
     {:name "NetworkEnv", :text "NetworkEnv"}
     {:name "useNetworkEnv", :text "useNetworkEnv"}
+    {:name "initTheme", :text "initTheme"}
+    {:name "setThemeMode", :text "setThemeMode"}
+    {:name "ThemeMode", :text "ThemeMode"}
+    {:name "useTheme", :text "useTheme"}
     {:name "sourceFor", :text "sourceFor"}
     {:name "ResolvedSource", :text "ResolvedSource"}
     {:name "fetchScanAgentDetail", :text "fetchScanAgentDetail"}
@@ -4571,6 +4603,17 @@
    :level 0,
    :lang :typescript,
    :id :shared.lib.explorer.stars.useStars}
+  {:ns "repuscan.shared.lib.explorer.theme",
+   :name "Theme",
+   :file "src/shared/lib/explorer/theme.ts",
+   :ops
+   [{:name "getThemeSnapshot", :text "getThemeSnapshot"}
+    {:name "setThemeMode", :text "setThemeMode"}
+    {:name "subscribeTheme", :text "subscribeTheme"}
+    {:name "initTheme", :text "initTheme"}],
+   :level 0,
+   :lang :typescript,
+   :id :shared.lib.explorer.theme}
   {:ns "repuscan.shared.lib.explorer.useNetworkEnv",
    :name "UseNetworkEnv",
    :file "src/shared/lib/explorer/useNetworkEnv.ts",
@@ -4578,6 +4621,13 @@
    :level 0,
    :lang :typescript,
    :id :shared.lib.explorer.useNetworkEnv}
+  {:ns "repuscan.shared.lib.explorer.useTheme",
+   :name "UseTheme",
+   :file "src/shared/lib/explorer/useTheme.ts",
+   :ops [{:name "useTheme", :text "useTheme"}],
+   :level 0,
+   :lang :typescript,
+   :id :shared.lib.explorer.useTheme}
   {:ns "repuscan.shared.lib.explorer.wallet",
    :name "Wallet",
    :file "src/shared/lib/explorer/wallet/index.ts",

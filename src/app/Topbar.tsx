@@ -4,6 +4,7 @@ import { BrandMark, Hint, SourceBadge, WalletMenu } from '../shared/ui';
 import { EnvSwitch } from '../features/env-switch';
 import { TopbarNav } from './TopbarNav';
 import { ScopeSwitch } from '../features/scope-switch';
+import { ThemeSwitch } from '../features/theme-picker';
 import type { NetworkEnv, ResolvedSource } from '../shared/lib/explorer';
 import { useWallet } from '../shared/lib/explorer';
 
@@ -73,6 +74,7 @@ export function Topbar({
           </Hint>
         ) : null}
         <WalletMenu activeSlug={activeSlug} />
+        <ThemeSwitch />
       </div>
     </header>
   );
