@@ -15,6 +15,10 @@ export { type NetworkEnv } from './env';
 
 export { useNetworkEnv } from './useNetworkEnv';
 
+export { initTheme, setThemeMode, type ThemeMode } from './theme';
+
+export { useTheme } from './useTheme';
+
 export { sourceFor, type ResolvedSource } from './data';
 
 export { fetchScanAgentDetail, type ScanAgentDetail } from './data/scan';
