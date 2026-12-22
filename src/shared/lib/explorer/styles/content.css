@@ -144,3 +144,15 @@
     grid-column: 1;
   }
 }
+
+/* Under 380 the 16px search field and the button cannot share one row. ---- */
+
+@media (max-width: 380px) {
+  .agents-hero-search {
+    flex-direction: column;
+  }
+
+  .agents-hero-submit {
+    width: 100%;
+  }
+}

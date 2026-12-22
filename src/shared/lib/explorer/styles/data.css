@@ -237,3 +237,183 @@
 button.score-trigger:hover {
   background: none;
 }
+
+/* Phones: denser tables, a compact pager, and two-up tiles at 320. -------- */
+
+@media (max-width: 640px) {
+  .table-wrap th,
+  .table-wrap td {
+    padding: 8px 10px;
+  }
+
+  .table-wrap thead th {
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+  }
+
+  .table-wrap tbody td {
+    font-size: 12.5px;
+  }
+
+  /* Keep the first column narrow so value and tags stay one swipe away. */
+  .table-wrap table:not(.agents-table) .agent-cell {
+    max-width: 44vw;
+  }
+
+  .table-wrap table:not(.agents-table) .agent-cell .agent-name {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .table-wrap table:not(.agents-table) .agent-cell .agent-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The feedback note is a link, not the row's content; the detail page has it. */
+  .table-wrap .text-cell {
+    display: none;
+  }
+}
+
+/* Phones: the feedbacks table becomes one card per row. ------------------- */
+
+@media (max-width: 640px) {
+  .table-wrap:has(.feedbacks-table) {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .feedbacks-table,
+  .feedbacks-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .feedbacks-table thead {
+    display: none;
+  }
+
+  .feedbacks-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'agent value'
+      'reviewer when'
+      'tags tags'
+      'chain chain';
+    gap: 4px 12px;
+    align-items: center;
+    padding: 12px 14px;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 52%, transparent);
+  }
+
+  .feedbacks-table tr:last-child {
+    border-bottom: 0;
+  }
+
+  .feedbacks-table td {
+    display: block;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+
+  .feedbacks-table .agent-td {
+    grid-area: agent;
+    min-width: 0;
+  }
+
+  .feedbacks-table .agent-cell {
+    max-width: none;
+  }
+
+  .feedbacks-table .agent-cell .agent-name {
+    min-width: 0;
+  }
+
+  .feedbacks-table .agent-cell .agent-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .feedbacks-table .value-td {
+    grid-area: value;
+    text-align: right;
+  }
+
+  .feedbacks-table .value-td b {
+    font: 600 16px/1.2 var(--mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .feedbacks-table .reviewer-td {
+    grid-area: reviewer;
+    min-width: 0;
+  }
+
+  .feedbacks-table td.nowrap {
+    grid-area: when;
+    justify-self: end;
+  }
+
+  .feedbacks-table td.tags {
+    display: flex;
+    grid-area: tags;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .feedbacks-table .chain-td {
+    grid-area: chain;
+  }
+}
+
+@media (max-width: 560px) {
+  .pagination-dock {
+    margin-top: 10px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+
+  .pagination {
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: 12px;
+  }
+
+  .pagination-step,
+  .pagination-page {
+    width: 32px;
+    height: 32px;
+  }
+
+  .pagination-size > span {
+    display: none;
+  }
+
+  .pagination-size .select-trigger {
+    min-width: 3.4em;
+    height: 32px;
+  }
+}
+
+@media (max-width: 400px) {
+  /* At 320 the page count is the only text left; the pages speak for it. */
+  .pagination-range {
+    display: none;
+  }
+
+  .pagination {
+    justify-content: center;
+    gap: 4px;
+  }
+
+  /* The auto-fit floor (148px) drops the second tile column at 320. */
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
