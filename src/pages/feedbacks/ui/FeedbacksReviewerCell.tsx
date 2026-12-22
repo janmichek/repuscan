@@ -9,7 +9,7 @@ export function FeedbacksReviewerCell({ row, slug }: Props) {
   const chain = chainById(row.chainId ?? 0);
 
   return (
-    <td>
+    <td className="reviewer-td">
       <Link
         to="/reviewers/$slug/$address"
         params={{ slug: chain?.slug ?? slug, address: row.client }}

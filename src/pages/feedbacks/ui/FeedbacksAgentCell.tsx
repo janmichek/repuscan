@@ -3,7 +3,7 @@ import { AgentCell } from '../../../shared/ui';
 
 export function FeedbacksAgentCell({ row }: { row: FeedbackEvent }) {
   return (
-    <td>
+    <td className="agent-td">
       <AgentCell
         name={row.agentName}
         tokenId={row.tokenId}
