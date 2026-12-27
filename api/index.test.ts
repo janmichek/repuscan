@@ -18,6 +18,15 @@ test('serves the local app when no API origin is configured', async () => {
   expect(response.status).toBe(400);
 });
 
+test('keeps probe and fetch-json on Vercel', async () => {
+  const readOrigin = vi.fn(async () => 'https://origin.example.test');
+  const app = createVercelApp(readOrigin);
+  const response = await app.request('/api/probe?url=');
+
+  expect(response.status).toBe(400);
+  expect(readOrigin).not.toHaveBeenCalled();
+});
+
 test('serves the local app when reading the origin fails', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
 

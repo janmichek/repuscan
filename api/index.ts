@@ -9,10 +9,15 @@ import { proxyToOrigin, readApiOrigin } from './proxy';
 // A warm instance keeps owned list pages for a minute; the CDN holds them longer.
 export const config = { runtime: 'nodejs' };
 
+/** Non-database helpers stay on Vercel so the VM egress quota is only spent on data. */
+const LOCAL_PATHS = new Set(['/api/probe', '/api/fetch-json']);
+
 export function createVercelApp(readOrigin: () => Promise<string | null> = readApiOrigin): Hono {
   const app = new Hono();
 
   app.use('/api/*', async (c, next) => {
+    if (LOCAL_PATHS.has(new URL(c.req.url).pathname)) return next();
+
     let origin: string | null = null;
 
     try {
