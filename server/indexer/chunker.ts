@@ -75,6 +75,7 @@ const RANGE_PATTERNS = [
   /range too large/i,
   /ranges? over \d+ blocks/i,
   /query returned more than/i,
+  /exceeds max results/i,
   /block range/i,
   /response body exceeded/i,
 ];
