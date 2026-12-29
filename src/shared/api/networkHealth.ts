@@ -37,6 +37,10 @@ export async function fetchNetworkHealth(chainId: number): Promise<NetworkHealth
 
       if (agent.agentName) activity.agentName = agent.agentName;
 
+      if (agent.agentImageUrl) activity.agentImageUrl = agent.agentImageUrl;
+
+      if (agent.agentUri) activity.agentUri = agent.agentUri;
+
       return activity;
     }),
     suspects: health.suspects.map((suspect) => ({
@@ -52,6 +56,10 @@ export async function fetchNetworkHealth(chainId: number): Promise<NetworkHealth
         };
 
         if (agent.agentName) entry.agentName = agent.agentName;
+
+        if (agent.agentImageUrl) entry.agentImageUrl = agent.agentImageUrl;
+
+        if (agent.agentUri) entry.agentUri = agent.agentUri;
 
         return entry;
       }),

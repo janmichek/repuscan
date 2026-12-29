@@ -1,4 +1,5 @@
-import type { ChainInfo, FeedWindow, ReviewerProfile } from '../../../shared/lib/explorer';
+import type { ChainInfo, ReviewerProfile } from '../../../shared/lib/explorer';
+import type { ReviewerActivity } from '../../../shared/api';
 import { ActivityGrid, StatTiles } from '../../../shared/ui';
 import { ReviewerCharts } from './ReviewerCharts';
 import { ReviewerFundingNote } from './ReviewerFundingNote';
@@ -9,7 +10,7 @@ import type { ReviewerWallet } from './useReviewerWallet';
 type Props = {
   chain: ChainInfo;
   profile: ReviewerProfile;
-  feed: FeedWindow;
+  activity: ReviewerActivity[];
   wallet: ReviewerWallet | null | undefined;
   walletLoading: boolean;
   loadingFeed: boolean;
@@ -20,17 +21,13 @@ type Props = {
 export function ReviewerOverview({
   chain,
   profile,
-  feed,
+  activity,
   wallet,
   walletLoading,
   loadingFeed,
   olderFailed,
   onRetry,
 }: Props) {
-  const datedTimes = feed.items.flatMap((row) =>
-    row.createdAt === undefined ? [] : [row.createdAt]
-  );
-
   return (
     <div className="tab-sheet reviewer-overview">
       <StatTiles tiles={reviewerTiles(profile, wallet, walletLoading)} />
@@ -58,8 +55,8 @@ export function ReviewerOverview({
         }
       />
 
-      <ActivityGrid label="Activity" times={datedTimes} />
-      <ReviewerCharts ratingValues={profile.ratingValues} items={feed.items} />
+      <ActivityGrid label="Activity" daily={activity} lastAt={profile.last} />
+      <ReviewerCharts ratingValues={profile.ratingValues} activity={activity} />
     </div>
   );
 }

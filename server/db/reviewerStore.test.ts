@@ -24,6 +24,9 @@ type FeedbackRow = {
   tag1: string | null;
   revoked: boolean;
   created_at: number;
+  agent_name?: string | null;
+  agent_image_url?: string | null;
+  agent_uri?: string | null;
 };
 
 function row(over: Partial<FeedbackRow> = {}): FeedbackRow {
@@ -39,7 +42,12 @@ function row(over: Partial<FeedbackRow> = {}): FeedbackRow {
   };
 }
 
-function fakeSql(results: { page?: object[]; total?: object[]; rows?: object[] }) {
+function fakeSql(results: {
+  page?: object[];
+  total?: object[];
+  rows?: object[];
+  flagged?: object[];
+}) {
   const calls: Call[] = [];
 
   const db: Sql = {
@@ -49,6 +57,8 @@ function fakeSql(results: { page?: object[]; total?: object[]; rows?: object[] }
       if (query.includes('GROUP BY f.client_address')) return results.page ?? [];
 
       if (query.includes('COUNT(DISTINCT f.client_address)')) return results.total ?? [];
+
+      if (query.includes('WITH scoped AS')) return results.flagged ?? [];
 
       return results.rows ?? [];
     },
@@ -67,6 +77,7 @@ describe('reviewerStore', () => {
       page: [PAGE],
       total: [TOTAL],
       rows: [row(), row(), row()],
+      flagged: [row(), row(), row(), row({ client_address: OTHER, token_id: '7' })],
     });
 
     const directory = await createReviewerStore(db).listReviewers({});
@@ -81,10 +92,11 @@ describe('reviewerStore', () => {
         flags: ['single-agent'],
       },
     ]);
-    expect(directory).toMatchObject({ total: 1, reviews: 3, hasMore: false });
-    expect(calls).toHaveLength(3);
+    expect(directory).toMatchObject({ total: 1, reviews: 3, flagged: 1, hasMore: false });
+    expect(calls).toHaveLength(4);
     expect(calls[0]?.params).toEqual([25, 0]);
-    expect(calls[2]?.params).toEqual([[CLIENT]]);
+    expect(calls[2]?.query).toContain('WITH scoped AS');
+    expect(calls[3]?.params).toEqual([[CLIENT]]);
   });
 
   it('reads the next page and flags more rows behind it', async () => {
@@ -115,8 +127,8 @@ describe('reviewerStore', () => {
 
     const directory = await createReviewerStore(db).listReviewers({ page: 2 });
 
-    expect(directory).toEqual({ items: [], total: 0, reviews: 0, hasMore: false });
-    expect(calls).toHaveLength(2);
+    expect(directory).toEqual({ items: [], total: 0, reviews: 0, flagged: 0, hasMore: false });
+    expect(calls).toHaveLength(3);
   });
 
   it('scopes both the page and the rows by environment and chain', async () => {
@@ -127,8 +139,9 @@ describe('reviewerStore', () => {
     expect(calls[0]?.query).toContain('f.chain_id = ANY($1)');
     expect(calls[0]?.query).toContain('f.chain_id = $2');
     expect(calls[0]?.params).toEqual([expect.any(Array), 8453, 10, 0]);
-    expect(calls[2]?.query).toContain('f.client_address = ANY($3)');
-    expect(calls[2]?.params).toEqual([expect.any(Array), 8453, [CLIENT]]);
+    expect(calls[2]?.params).toEqual([expect.any(Array), 8453]);
+    expect(calls[3]?.query).toContain('f.client_address = ANY($3)');
+    expect(calls[3]?.params).toEqual([expect.any(Array), 8453, [CLIENT]]);
   });
 
   it('builds a directory from the scope alone', async () => {
@@ -137,7 +150,7 @@ describe('reviewerStore', () => {
     await createReviewerStore(db).listReviewers({});
 
     expect(calls[0]?.query).not.toContain('WHERE');
-    expect(calls[2]?.query).toContain('WHERE f.client_address = ANY($1)');
+    expect(calls[3]?.query).toContain('WHERE f.client_address = ANY($1)');
   });
 
   it('keeps functionality when no aggregate row comes back', async () => {
@@ -145,7 +158,7 @@ describe('reviewerStore', () => {
 
     const directory = await createReviewerStore(db).listReviewers({});
 
-    expect(directory).toEqual({ items: [], total: 0, reviews: 0, hasMore: false });
+    expect(directory).toEqual({ items: [], total: 0, reviews: 0, flagged: 0, hasMore: false });
   });
 
   it('leaves a reviewer without rows unrated and unflagged', async () => {
@@ -158,5 +171,62 @@ describe('reviewerStore', () => {
       ratingAverage: null,
       flags: [],
     });
+    expect(directory.flagged).toBe(0);
+  });
+});
+
+describe('getReviewerProfile', () => {
+  it('precomputes one reviewer from the index rows with agent metadata and daily activity', async () => {
+    const { db, calls } = fakeSql({
+      rows: [
+        row({
+          token_id: '42',
+          created_at: 1_700_000_000,
+          agent_name: 'Atlas',
+          agent_image_url: 'https://example.test/atlas.png',
+          agent_uri: 'https://example.test/atlas.json',
+        }),
+        row({ token_id: '43', created_at: 1_700_000_100 }),
+        row({ token_id: '44', created_at: 1_700_100_000 }),
+        row({ client_address: OTHER, token_id: '7' }),
+      ],
+    });
+
+    const profile = await createReviewerStore(db).getReviewerProfile(CLIENT, {});
+
+    expect(calls[0]?.query).toContain('lower(f.client_address) = lower($1)');
+    expect(calls[0]?.query).toContain('WHERE lower(f.client_address)');
+    expect(calls[0]?.params).toEqual([CLIENT]);
+    const day = Math.floor(1_700_000_000 / 86_400) * 86_400;
+
+    expect(profile).toMatchObject({
+      address: CLIENT,
+      rows: 3,
+      agents: 3,
+      activity: [
+        { day, count: 2 },
+        { day: Math.floor(1_700_100_000 / 86_400) * 86_400, count: 1 },
+      ],
+    });
+    expect(profile.perAgent.find((agent) => agent.tokenId === '42')).toMatchObject({
+      agentName: 'Atlas',
+      agentImageUrl: 'https://example.test/atlas.png',
+      agentUri: 'https://example.test/atlas.json',
+    });
+  });
+
+  it('scopes the profile query and tolerates an empty result', async () => {
+    const { db, calls } = fakeSql({ rows: [] });
+
+    const profile = await createReviewerStore(db).getReviewerProfile(CLIENT, {
+      env: 'mainnet',
+      chain: 8453,
+    });
+
+    expect(calls[0]?.query).toContain('f.chain_id = ANY($1)');
+    expect(calls[0]?.query).toContain('f.chain_id = $2');
+    expect(calls[0]?.query).toContain('AND lower(f.client_address) = lower($3)');
+    expect(calls[0]?.params).toEqual([expect.any(Array), 8453, CLIENT]);
+    expect(profile).toMatchObject({ rows: 0, agents: 0, perAgent: [], activity: [] });
   });
 });

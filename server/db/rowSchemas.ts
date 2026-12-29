@@ -59,3 +59,20 @@ export const selfRowSchema = z.object({
   owner: z.string().nullable(),
   agent_wallet: z.string().nullable(),
 });
+
+/** Feedback row joined with its agent metadata, shared by the feed and health reads. */
+export const feedRowSchema = z.object({
+  chain_id: z.coerce.number(),
+  token_id: z.union([z.string(), z.number()]).transform((value) => String(value)),
+  client_address: z.string(),
+  value_scaled: z.coerce.number(),
+  tag1: z.string().nullable(),
+  tag2: z.string().nullable(),
+  revoked: z.boolean(),
+  created_at: z.coerce.number().int(),
+  agent_name: z.string().nullable(),
+  agent_image_url: z.string().nullable().optional(),
+  agent_uri: z.string().nullable().optional(),
+  owner: z.string().nullable(),
+  agent_wallet: z.string().nullable(),
+});

@@ -9,6 +9,7 @@ import {
   fetchOwners,
   fetchReviewers,
 } from './client';
+import { fetchReviewerProfile } from './reviewers';
 import { fetchNetworkHealth } from './networkHealth';
 import { deleteStar, fetchStars, saveStar } from './stars';
 
@@ -213,6 +214,8 @@ test('fetchFeedbacks forwards paging and maps the row for the explorer', async (
     createdAt: 1_700_000_000,
     txHash: '0xabc',
     agentName: 'Atlas',
+    agentImageUrl: 'https://example.test/atlas.png',
+    agentUri: 'https://example.test/atlas.json',
     agentOwner: '0x1111111111111111111111111111111111111111',
     agentWallet: '0x3333333333333333333333333333333333333333',
   };
@@ -252,6 +255,8 @@ test('fetchFeedbacks forwards paging and maps the row for the explorer', async (
     revoked: row.revoked,
     createdAt: row.createdAt,
     agentName: row.agentName,
+    agentImageUrl: row.agentImageUrl,
+    agentUri: row.agentUri,
     agentOwner: row.agentOwner,
     agentWallet: row.agentWallet,
   });
@@ -274,7 +279,13 @@ test('fetchOwners forwards the window and maps token ids to bigints', async () =
         owner: '0x1111111111111111111111111111111111111111',
         agents: 2,
         chainIds: [8453, 1],
-        latest: { chainId: 8453, tokenId: '9' },
+        latest: {
+          chainId: 8453,
+          tokenId: '9',
+          name: 'Atlas Broker',
+          imageUrl: 'https://example.test/atlas.png',
+          agentUri: 'https://example.test/atlas.json',
+        },
       },
     ],
     total: 1,
@@ -301,7 +312,13 @@ test('fetchOwners forwards the window and maps token ids to bigints', async () =
     owner: directory.items[0]?.owner,
     agents: 2,
     chainIds: [8453, 1],
-    latest: { chainId: 8453, tokenId: 9n },
+    latest: {
+      chainId: 8453,
+      tokenId: 9n,
+      name: 'Atlas Broker',
+      imageUrl: 'https://example.test/atlas.png',
+      agentUri: 'https://example.test/atlas.json',
+    },
   });
   expect(result).toMatchObject({ total: 1, scanned: 2, hasMore: false });
   expect(fetchMock).toHaveBeenCalledOnce();
@@ -385,6 +402,7 @@ test('fetchReviewers forwards the page and maps the directory', async () => {
     ],
     total: 40,
     reviews: 900,
+    flagged: 18,
     hasMore: true,
   };
 
@@ -412,7 +430,7 @@ test('fetchReviewers forwards the page and maps the directory', async () => {
     labels: ['bulk', 'mass'],
     chainIds: [8453, 1],
   });
-  expect(result).toMatchObject({ total: 40, reviews: 900, hasMore: true });
+  expect(result).toMatchObject({ total: 40, reviews: 900, flagged: 18, hasMore: true });
   expect(fetchMock).toHaveBeenCalledOnce();
 });
 
@@ -423,6 +441,100 @@ test('fetchReviewers throws when the response is not ok', async () => {
   );
 
   await expect(fetchReviewers()).rejects.toThrow('Request failed: 503');
+});
+
+const REVIEWER_PROFILE = {
+  address: '0x2222222222222222222222222222222222222222',
+  rows: 12,
+  revoked: 1,
+  agents: 3,
+  average: 80,
+  mode: { value: 4, share: 0.5 },
+  ratingRows: 10,
+  ratingAverage: 80,
+  ratingValues: [80, 90],
+  ratingMode: { value: 80, share: 0.5 },
+  first: 1_700_000_000,
+  last: 1_700_001_000,
+  peakPerDay: 5,
+  perAgent: [
+    {
+      tokenId: '42',
+      chainId: 8453,
+      agentName: 'Atlas',
+      agentImageUrl: 'https://example.test/atlas.png',
+      agentUri: 'https://example.test/atlas.json',
+      rows: 12,
+      average: 80,
+      ratingAverage: 80,
+      revoked: 1,
+    },
+  ],
+  chainIds: [8453],
+  labels: ['bulk'],
+  activity: [{ day: 1_699_920_000, count: 12 }],
+};
+
+test('fetchReviewerProfile asks the index for one address and maps the profile', async () => {
+  const fetchMock = vi.fn(async (request: Request) => {
+    const url = new URL(request.url);
+
+    expect(url.pathname).toBe(`/api/reviewers/${REVIEWER_PROFILE.address}`);
+    expect(url.searchParams.get('chain')).toBe('8453');
+
+    return Response.json(REVIEWER_PROFILE);
+  });
+
+  vi.stubGlobal('fetch', fetchMock);
+
+  const result = await fetchReviewerProfile(REVIEWER_PROFILE.address, { chain: 8453 });
+
+  expect(result.profile).toMatchObject({
+    address: REVIEWER_PROFILE.address,
+    rows: 12,
+    first: 1_700_000_000,
+    last: 1_700_001_000,
+    labels: ['bulk'],
+  });
+  expect(result.profile.perAgent[0]).toMatchObject({
+    tokenId: 42n,
+    agentName: 'Atlas',
+    agentImageUrl: 'https://example.test/atlas.png',
+    agentUri: 'https://example.test/atlas.json',
+  });
+  expect(result.activity).toEqual(REVIEWER_PROFILE.activity);
+  expect(fetchMock).toHaveBeenCalledOnce();
+});
+
+test('fetchReviewerProfile omits missing optional profile fields', async () => {
+  const minimal = {
+    ...REVIEWER_PROFILE,
+    first: undefined,
+    last: undefined,
+    perAgent: [{ tokenId: '42', rows: 1, average: null, ratingAverage: null, revoked: 0 }],
+  };
+
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => Response.json(minimal))
+  );
+
+  const result = await fetchReviewerProfile(REVIEWER_PROFILE.address);
+
+  expect(result.profile.perAgent[0]?.tokenId).toBe(42n);
+  expect('first' in result.profile).toBe(false);
+  expect('last' in result.profile).toBe(false);
+});
+
+test('fetchReviewerProfile throws when the response is not ok', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(null, { status: 503 }))
+  );
+
+  await expect(fetchReviewerProfile(REVIEWER_PROFILE.address)).rejects.toThrow(
+    'Request failed: 503'
+  );
 });
 
 const star = {
@@ -502,7 +614,17 @@ test('fetchNetworkHealth converts ids and addresses from the wire shape', async 
         from: 1_764_000_000,
         to: 1_765_000_000,
         ratingValues: [80],
-        topAgents: [{ tokenId: '42', agentName: 'Atlas', rows: 2, reviewers: 2, average: 80 }],
+        topAgents: [
+          {
+            tokenId: '42',
+            agentName: 'Atlas',
+            agentImageUrl: 'https://example.test/atlas.png',
+            agentUri: 'https://example.test/atlas.json',
+            rows: 2,
+            reviewers: 2,
+            average: 80,
+          },
+        ],
         suspects: [
           {
             client: '0x2222222222222222222222222222222222222222',
@@ -515,7 +637,14 @@ test('fetchNetworkHealth converts ids and addresses from the wire shape', async 
         ],
         lookalikes: [
           {
-            agents: [{ tokenId: '42', agentName: 'Atlas' }],
+            agents: [
+              {
+                tokenId: '42',
+                agentName: 'Atlas',
+                agentImageUrl: 'https://example.test/atlas.png',
+                agentUri: 'https://example.test/atlas.json',
+              },
+            ],
             reviewers: ['0x2222222222222222222222222222222222222222'],
             similarity: 1,
           },
@@ -527,9 +656,19 @@ test('fetchNetworkHealth converts ids and addresses from the wire shape', async 
 
   const health = await fetchNetworkHealth(CHAIN_ID);
 
-  expect(health.topAgents[0]?.tokenId).toBe(42n);
-  expect(health.suspects[0]?.client).toBe('0x2222222222222222222222222222222222222222');
-  expect(health.lookalikes[0]?.agents[0]?.tokenId).toBe(42n);
+  expect(health.topAgents[0]).toMatchObject({
+    tokenId: 42n,
+    agentImageUrl: 'https://example.test/atlas.png',
+    agentUri: 'https://example.test/atlas.json',
+  });
+  expect(health.suspects[0]).toMatchObject({
+    client: '0x2222222222222222222222222222222222222222',
+  });
+  expect(health.lookalikes[0]?.agents[0]).toMatchObject({
+    tokenId: 42n,
+    agentImageUrl: 'https://example.test/atlas.png',
+    agentUri: 'https://example.test/atlas.json',
+  });
   expect(health.volume).toEqual([{ day: 1_763_942_400, clean: 2, revoked: 0 }]);
 });
 

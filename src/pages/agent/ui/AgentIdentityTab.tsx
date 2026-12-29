@@ -33,7 +33,6 @@ export function AgentIdentityTab({ agent, chain, file, rawJson, ownerAgents }: P
         <section className="panel tab-panel identity-panel">
           <header className="identity-head">
             <h3>Identity</h3>
-            <span className="section-label">On-chain record</span>
           </header>
           <dl className="identity-list">
             <div className="identity-row">
@@ -133,36 +132,24 @@ export function AgentIdentityTab({ agent, chain, file, rawJson, ownerAgents }: P
         <section className="panel tab-panel registration-panel">
           <header className="identity-head">
             <h3>Registration</h3>
-            <span className="section-label">Profile quality</span>
           </header>
           {file === undefined ? (
             <p className="muted">Loading registration file…</p>
           ) : (
-            <>
-              <div className="registration-summary">
-                <strong>
-                  {registration.passed}
-                  <span>/{registration.total}</span>
-                </strong>
-                <span className="muted">fields usable · profile quality, not a score input</span>
-              </div>
-              <ul className="registration-checks">
-                {registration.checks.map((check) => (
-                  <li key={check.id} data-ok={check.ok || undefined}>
-                    <span className="registration-dot" aria-hidden="true" />
-                    <span className="registration-label">{check.label}</span>
-                    <span className="registration-detail">{check.detail}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
+            <ul className="registration-checks">
+              {registration.checks.map((check) => (
+                <li key={check.id} data-ok={check.ok || undefined}>
+                  <span className="registration-label">{check.label}</span>
+                  <span className="registration-detail">{check.detail}</span>
+                </li>
+              ))}
+            </ul>
           )}
         </section>
 
         <section className="panel tab-panel services-panel">
           <header className="identity-head">
             <h3>Services</h3>
-            <span className="section-label">{file?.services.length ?? 0} advertised</span>
           </header>
           {!file?.services.length ? (
             <EmptyState

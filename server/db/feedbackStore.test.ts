@@ -36,6 +36,8 @@ const ROW = {
   created_at: '1700000000',
   tx_hash: '0xabc',
   agent_name: 'Atlas',
+  agent_image_url: 'https://example.test/atlas.png',
+  agent_uri: 'https://example.test/atlas.json',
   owner: '0x1111111111111111111111111111111111111111',
   agent_wallet: '0x3333333333333333333333333333333333333333',
 };
@@ -56,6 +58,8 @@ const BARE = {
   endpoint: null,
   feedback_uri: null,
   agent_name: null,
+  agent_image_url: null,
+  agent_uri: null,
   owner: null,
   agent_wallet: null,
 };
@@ -89,6 +93,8 @@ describe('feedbackStore', () => {
         createdAt: 1_700_000_000,
         txHash: ROW.tx_hash,
         agentName: 'Atlas',
+        agentImageUrl: ROW.agent_image_url,
+        agentUri: ROW.agent_uri,
         agentOwner: ROW.owner,
         agentWallet: ROW.agent_wallet,
       },
@@ -119,6 +125,16 @@ describe('feedbackStore', () => {
     expect(calls[0]?.query).toContain('LIMIT $2 OFFSET $3');
     expect(Array.isArray(calls[0]?.params[0])).toBe(true);
     expect(calls[0]?.params).toEqual([expect.any(Array), 101, 0]);
+  });
+
+  it('filters to one reviewer address and keeps its totals separate', async () => {
+    const { db, calls } = fakeSql(rowsAndTotals([]));
+    await createFeedbackStore(db).listFeedback({
+      client: '0xABCDEF0000000000000000000000000000000000',
+    });
+
+    expect(calls[0]?.query).toContain('lower(f.client_address) = $1');
+    expect(calls[0]?.params).toEqual(['0xabcdef0000000000000000000000000000000000', 101, 0]);
   });
 
   it('combines an environment with a single chain', async () => {

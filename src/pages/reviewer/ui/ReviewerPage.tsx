@@ -1,25 +1,18 @@
-import { useMemo } from 'react';
 import { useParams } from '@tanstack/react-router';
 import { isAddress } from 'viem';
 import { findChainBySlug } from '../../../shared/lib/explorer';
-import { buildReviewerProfile } from '../../../shared/lib/explorer';
 import { EmptyState, UnknownNetworkState } from '../../../shared/ui';
 import { ReviewerContent } from './ReviewerContent';
 import { ReviewerHead } from './ReviewerHead';
-import { useReviewerFeed } from './useReviewerFeed';
+import { useReviewerData } from './useReviewerData';
 import { useReviewerWallet } from './useReviewerWallet';
 
 export function ReviewerPage() {
   const { slug, address: addressParam } = useParams({ from: '/reviewers/$slug/$address' });
   const chain = findChainBySlug(slug);
   const address = isAddress(addressParam, { strict: false }) ? addressParam : undefined;
-  const { feed, feedError, loadingFeed, olderFailed, loadFeed } = useReviewerFeed(chain, address);
+  const reviewer = useReviewerData(chain, address);
   const wallet = useReviewerWallet(chain, address);
-
-  const profile = useMemo(
-    () => (address && feed ? buildReviewerProfile(address, feed.items) : undefined),
-    [address, feed]
-  );
 
   if (!address) {
     return (
@@ -38,14 +31,16 @@ export function ReviewerPage() {
       <ReviewerHead chain={chain} address={address} />
       <ReviewerContent
         chain={chain}
-        profile={profile}
-        feed={feed}
-        feedError={feedError}
-        loadingFeed={loadingFeed}
-        olderFailed={olderFailed}
+        address={address}
+        profile={reviewer.profile}
+        activity={reviewer.activity}
+        feed={reviewer.feed}
+        feedError={reviewer.feedError}
+        loadingFeed={reviewer.loadingFeed}
+        olderFailed={reviewer.olderFailed}
         wallet={wallet.data}
         walletLoading={wallet.loading}
-        onRetry={() => void loadFeed()}
+        onRetry={reviewer.retry}
       />
     </>
   );

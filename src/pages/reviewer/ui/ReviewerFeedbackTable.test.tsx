@@ -33,13 +33,13 @@ describe('ReviewerFeedbackTable', () => {
     await renderWithRouter(<ReviewerFeedbackTable items={rows(30)} chain={chain} />);
 
     expect(screen.getByText('1–25 of 30')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Open Agent 1' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Open feedback for Agent 1' })).toBeTruthy();
     expect(document.querySelectorAll('tr.row-link .avatar').length).toBe(25);
-    expect(screen.queryByRole('link', { name: 'Open Agent 30' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Open feedback for Agent 30' })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: '2' }));
 
-    expect(screen.getByRole('link', { name: 'Open Agent 30' })).toBeTruthy();
-    expect(screen.queryByRole('link', { name: 'Open Agent 1' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Open feedback for Agent 30' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Open feedback for Agent 1' })).toBeNull();
   });
 });

@@ -1,11 +1,10 @@
 import { Link, useRouterState } from '@tanstack/react-router';
 import { Star } from 'lucide-react';
 import { BrandMark, Hint, SourceBadge, WalletMenu } from '../shared/ui';
-import { EnvSwitch } from '../features/env-switch';
 import { TopbarNav } from './TopbarNav';
 import { ScopeSwitch } from '../features/scope-switch';
 import { ThemeSwitch } from '../features/theme-picker';
-import type { NetworkEnv, ResolvedSource } from '../shared/lib/explorer';
+import type { ResolvedSource } from '../shared/lib/explorer';
 import { useWallet } from '../shared/lib/explorer';
 
 type Props = {
@@ -15,8 +14,6 @@ type Props = {
   starCount: number;
   resolved?: ResolvedSource | undefined;
   showSource: boolean;
-  showNetwork: boolean;
-  onSwitch: (value: NetworkEnv) => void;
 };
 
 export function Topbar({
@@ -26,8 +23,6 @@ export function Topbar({
   starCount,
   resolved,
   showSource,
-  showNetwork,
-  onSwitch,
 }: Props) {
   const section = useRouterState({
     select: (state) => state.location.pathname.split('/')[1] ?? '',
@@ -54,11 +49,7 @@ export function Topbar({
       </Link>
       <TopbarNav section={section} activeSlug={activeSlug} listSlug={listSlug} />
       <div className="topbar-right">
-        {showNetwork ? (
-          <ScopeSwitch slug={routeSlug} activeSlug={activeSlug} />
-        ) : (
-          <EnvSwitch onSwitch={onSwitch} />
-        )}
+        <ScopeSwitch slug={routeSlug} activeSlug={activeSlug} />
         {showSource ? <SourceBadge resolved={resolved} /> : null}
         {signedIn ? (
           <Hint text="Starred agents, owners and reviewers" plain>

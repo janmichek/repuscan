@@ -72,7 +72,12 @@ export function reviewerColumns(all: boolean): TableColumn<ReviewerSummary>[] {
       value: (reviewer) => reviewer.address.toLowerCase(),
     },
     { key: 'reviews', label: 'Reviews', numeric: true, value: (reviewer) => reviewer.rows },
-    { key: 'agents', label: 'Agents', numeric: true, value: (reviewer) => reviewer.agents },
+    {
+      key: 'agents',
+      label: 'Agents reviewed',
+      numeric: true,
+      value: (reviewer) => reviewer.agents,
+    },
   ];
 
   if (all) columns.push({ key: 'networks', label: 'Networks', static: true });
@@ -92,7 +97,7 @@ export function reviewerColumns(all: boolean): TableColumn<ReviewerSummary>[] {
 }
 
 type FactsInput = {
-  reviewers: ReviewerSummary[];
+  flagged: number;
   rowCount: number;
   total: number | undefined;
   knownReviewers: number | undefined;
@@ -100,14 +105,13 @@ type FactsInput = {
 };
 
 export function reviewerFacts({
-  reviewers,
+  flagged,
   rowCount,
   total,
   knownReviewers,
   sampled,
 }: FactsInput): PageFact[] {
-  const flagged = reviewers.filter((reviewer) => reviewer.labels.length).length;
-  const known = sampled ? (knownReviewers ?? reviewers.length) : (total ?? reviewers.length);
+  const known = sampled ? (knownReviewers ?? 0) : (total ?? 0);
 
   let knownLabel = known === 1 ? 'reviewer' : 'reviewers';
 
@@ -127,9 +131,11 @@ export function reviewerFacts({
   if (flagged)
     facts.push({
       value: flagged.toLocaleString(),
-      label: 'flagged reviewers on this page',
+      label: sampled ? 'flagged reviewers in sample' : 'flagged reviewers',
       tone: 'warn',
-      hint: 'Flags are calculated for the reviewers loaded on this page; other pages are not included.',
+      hint: sampled
+        ? 'Flags are calculated for the reviewers in the loaded sample; the full directory is unavailable.'
+        : 'Reviewers with at least one flag across the directory.',
     });
 
   return facts;

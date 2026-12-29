@@ -30,6 +30,10 @@ function isReady(detail: Detail): detail is ReadyDetail {
   return Boolean(detail.chain && detail.agent && detail.row);
 }
 
+function agentImageOf(detail: ReadyDetail): string | undefined {
+  return detail.file?.image ?? detail.agent.file?.image;
+}
+
 function useCanonicalFeedbackUrl(
   slug: string,
   id: string,
@@ -91,6 +95,7 @@ export function FeedbackDetailPage() {
         slug={slug}
         agentId={id}
         agentName={name}
+        agentImage={agentImageOf(detail)}
         chain={detail.chain}
         row={detail.row}
       />

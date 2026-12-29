@@ -10,29 +10,17 @@ import {
 import type { FeedbackEvent } from '../../src/shared/lib/explorer/data/types';
 import { createTtlCache } from '../cache';
 import type { Sql } from './client';
+import { feedRowSchema } from './rowSchemas';
 
 /** The analysis needs every row, so a recompute is cached for this long. */
 const HEALTH_TTL_MS = 60_000;
 const HEALTH_CACHE_ENTRIES = 8;
 
-const rowSchema = z.object({
-  chain_id: z.coerce.number().int(),
-  token_id: z.union([z.string(), z.number()]).transform(String),
-  client_address: z.string(),
-  value_scaled: z.coerce.number(),
-  tag1: z.string().nullable(),
-  tag2: z.string().nullable(),
-  revoked: z.boolean(),
-  created_at: z.coerce.number().int(),
-  agent_name: z.string().nullable(),
-  owner: z.string().nullable(),
-  agent_wallet: z.string().nullable(),
-});
-
-type Row = z.infer<typeof rowSchema>;
+type Row = z.infer<typeof feedRowSchema>;
 
 const SELECT = `SELECT f.chain_id, f.token_id, f.client_address, f.value_scaled, f.tag1, f.tag2,
-    f.revoked, f.created_at, a.name AS agent_name, a.owner, a.agent_wallet
+    f.revoked, f.created_at, a.name AS agent_name, a.image_url AS agent_image_url,
+    a.agent_uri, a.owner, a.agent_wallet
   FROM feedbacks f
   LEFT JOIN agents a ON a.chain_id = f.chain_id AND a.token_id = f.token_id
   WHERE f.chain_id = $1
@@ -57,6 +45,10 @@ function toRow(row: Row): FeedbackEvent {
   if (row.tag2) event.tag2 = row.tag2;
 
   if (row.agent_name) event.agentName = row.agent_name;
+
+  if (row.agent_image_url) event.agentImageUrl = row.agent_image_url;
+
+  if (row.agent_uri) event.agentUri = row.agent_uri;
 
   if (row.owner) event.agentOwner = getAddress(row.owner);
 
@@ -108,7 +100,7 @@ export function createNetworkHealthStore(db: Sql): NetworkHealthStore {
       if (inFlight) return inFlight;
 
       const work = (async () => {
-        const rows = z.array(rowSchema).parse(await db.query(SELECT, [chainId]));
+        const rows = z.array(feedRowSchema).parse(await db.query(SELECT, [chainId]));
         const feedback = rows.map(toRow);
         const health = payloadOf(chainId, computeNetworkStats(feedback), feedback);
 

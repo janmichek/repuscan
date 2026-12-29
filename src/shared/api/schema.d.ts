@@ -68,6 +68,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reviewers/{address}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getReviewerProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/owners/directory": {
         parameters: {
             query?: never;
@@ -290,6 +306,7 @@ export interface operations {
                 chain?: number;
                 page?: number;
                 pageSize?: number;
+                client?: string;
                 sort?: "network" | "agent" | "reviewer" | "value" | "when";
                 order?: "asc" | "desc";
             };
@@ -320,6 +337,8 @@ export interface operations {
                             createdAt: number;
                             txHash?: string;
                             agentName?: string;
+                            agentImageUrl?: string;
+                            agentUri?: string;
                             agentOwner?: string;
                             agentWallet?: string;
                         }[];
@@ -359,6 +378,9 @@ export interface operations {
                             latest: {
                                 chainId: number;
                                 tokenId: string;
+                                name?: string;
+                                imageUrl?: string;
+                                agentUri?: string;
                             };
                         }[];
                         total: number;
@@ -400,7 +422,70 @@ export interface operations {
                         }[];
                         total: number;
                         reviews: number;
+                        flagged: number;
                         hasMore: boolean;
+                    };
+                };
+            };
+        };
+    };
+    getReviewerProfile: {
+        parameters: {
+            query?: {
+                env?: "mainnet" | "testnet";
+                chain?: number;
+            };
+            header?: never;
+            path: {
+                address: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Reviewer profile */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        address: string;
+                        rows: number;
+                        revoked: number;
+                        agents: number;
+                        average: number | null;
+                        mode: {
+                            value: number;
+                            share: number;
+                        } | null;
+                        ratingRows: number;
+                        ratingAverage: number | null;
+                        ratingValues: number[];
+                        ratingMode: {
+                            value: number;
+                            share: number;
+                        } | null;
+                        first?: number;
+                        last?: number;
+                        peakPerDay: number;
+                        perAgent: {
+                            tokenId: string;
+                            chainId?: number;
+                            agentName?: string;
+                            agentImageUrl?: string;
+                            agentUri?: string;
+                            rows: number;
+                            average: number | null;
+                            ratingAverage: number | null;
+                            revoked: number;
+                        }[];
+                        chainIds: number[];
+                        labels: ("rubber-stamp" | "single-agent" | "bulk" | "mass" | "harsh")[];
+                        activity: {
+                            day: number;
+                            count: number;
+                        }[];
                     };
                 };
             };
@@ -434,6 +519,9 @@ export interface operations {
                             latest: {
                                 chainId: number;
                                 tokenId: string;
+                                name?: string;
+                                imageUrl?: string;
+                                agentUri?: string;
                             };
                         }[];
                         total: number;
@@ -722,6 +810,8 @@ export interface operations {
                         topAgents: {
                             tokenId: string;
                             agentName?: string;
+                            agentImageUrl?: string;
+                            agentUri?: string;
                             rows: number;
                             reviewers: number;
                             average: number | null;
@@ -738,6 +828,8 @@ export interface operations {
                             agents: {
                                 tokenId: string;
                                 agentName?: string;
+                                agentImageUrl?: string;
+                                agentUri?: string;
                             }[];
                             reviewers: string[];
                             similarity: number;

@@ -74,7 +74,7 @@ function ownerView(input: {
 
   const facts: PageFact[] = [
     { value: count.toLocaleString(), label: 'owners' },
-    { value: scanned.toLocaleString(), label: 'agents indexed' },
+    { value: scanned.toLocaleString(), label: 'agents' },
   ];
 
   if (all) facts.push({ value: String(chainCount), label: 'networks' });

@@ -28,7 +28,7 @@ const series = [{ key: 'count', label: 'feedback', color: 'rgb(1, 2, 3)' }];
 describe('ColumnChart histogram', () => {
   test('keeps a small histogram on the full plot instead of a strip', () => {
     const { container } = render(
-      <ColumnChart title="Rating values, normalised" columns={histogram} series={series} />
+      <ColumnChart title="Rating distribution" columns={histogram} series={series} />
     );
 
     const plot = container.querySelector('.chart-plot');

@@ -41,16 +41,6 @@ function renderAvatarPattern({ art }: PatternProps) {
           opacity={star.opacity}
         />
       ))}
-      <rect
-        x="1.2"
-        y="1.2"
-        width="47.6"
-        height="47.6"
-        rx="9"
-        fill="none"
-        stroke={art.accent}
-        strokeWidth="1"
-      />
     </svg>
   );
 }

@@ -90,11 +90,26 @@ function agentShareOf(
 
   if (first?.chainId !== undefined) share.chainId = first.chainId;
 
-  const name = group.find((row) => row.agentName)?.agentName;
-
-  if (name) share.agentName = name;
+  Object.assign(share, agentMetaOf(group));
 
   return share;
+}
+
+type AgentMeta = Pick<AgentShare, 'agentName' | 'agentImageUrl' | 'agentUri'>;
+
+function agentMetaOf(group: ReviewerRow[]): AgentMeta {
+  const meta: AgentMeta = {};
+  const named = group.find((row) => row.agentName);
+  const withImage = group.find((row) => row.agentImageUrl);
+  const withUri = group.find((row) => row.agentUri);
+
+  if (named?.agentName) meta.agentName = named.agentName;
+
+  if (withImage?.agentImageUrl) meta.agentImageUrl = withImage.agentImageUrl;
+
+  if (withUri?.agentUri) meta.agentUri = withUri.agentUri;
+
+  return meta;
 }
 
 function pushIf(labels: ReviewerLabel[], label: ReviewerLabel, matches: boolean): void {
@@ -195,4 +210,19 @@ export function buildReviewerProfile(
   }
 
   return profile;
+}
+
+/** Row counts per UTC day, oldest day first, for the reviewer activity grid. */
+export function activityOfRows(rows: readonly ReviewerRow[]) {
+  const buckets = new Map<number, number>();
+
+  for (const row of rows) {
+    const day = Math.floor(Number(row.createdAt) / DAY) * DAY;
+
+    buckets.set(day, (buckets.get(day) ?? 0) + 1);
+  }
+
+  return [...buckets.entries()]
+    .toSorted(([left], [right]) => left - right)
+    .map(([day, count]) => ({ day, count }));
 }

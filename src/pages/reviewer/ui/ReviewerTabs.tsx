@@ -1,15 +1,20 @@
 import { Gauge, MessageSquare, Users } from 'lucide-react';
+import type { Address } from 'viem';
+import type { ReviewerActivity } from '../../../shared/api';
 import type { ChainInfo, FeedWindow, ReviewerProfile } from '../../../shared/lib/explorer';
 import { TabBar, type Tab } from '../../../shared/ui';
 import { ReviewerAgentsTable } from './ReviewerAgentsTable';
+import { ReviewerFeedbackPanel } from './ReviewerFeedbackPanel';
 import { ReviewerFeedbackTable } from './ReviewerFeedbackTable';
 import { ReviewerOverview } from './ReviewerOverview';
 import type { ReviewerWallet } from './useReviewerWallet';
 
 type Props = {
   chain: ChainInfo;
+  address: Address;
   profile: ReviewerProfile;
-  feed: FeedWindow;
+  activity: ReviewerActivity[];
+  feed?: FeedWindow | undefined;
   wallet: ReviewerWallet | null | undefined;
   walletLoading: boolean;
   loadingFeed: boolean;
@@ -19,7 +24,9 @@ type Props = {
 
 export function ReviewerTabs({
   chain,
+  address,
   profile,
+  activity,
   feed,
   wallet,
   walletLoading,
@@ -36,7 +43,7 @@ export function ReviewerTabs({
         <ReviewerOverview
           chain={chain}
           profile={profile}
-          feed={feed}
+          activity={activity}
           wallet={wallet}
           walletLoading={walletLoading}
           loadingFeed={loadingFeed}
@@ -56,8 +63,12 @@ export function ReviewerTabs({
       id: 'feedback',
       label: 'Feedbacks',
       icon: MessageSquare,
-      count: feed.items.length,
-      panel: <ReviewerFeedbackTable items={feed.items} chain={chain} />,
+      count: profile.rows,
+      panel: feed ? (
+        <ReviewerFeedbackTable items={feed.items} chain={chain} />
+      ) : (
+        <ReviewerFeedbackPanel chain={chain} address={address} total={profile.rows} />
+      ),
     },
   ];
 

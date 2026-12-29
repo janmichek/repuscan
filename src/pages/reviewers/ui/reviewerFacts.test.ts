@@ -1,33 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { Address } from 'viem';
-import { findChainBySlug, type ReviewerSummary } from '../../../shared/lib/explorer';
+import { findChainBySlug } from '../../../shared/lib/explorer';
 import { reviewerFacts, reviewerStatusFacts } from './reviewerFacts';
 
-const FIRST: Address = '0x0000000000000000000000000000000000000001';
-const SECOND: Address = '0x0000000000000000000000000000000000000002';
-
-function reviewer(
-  address: Address,
-  rows: number,
-  labels: ReviewerSummary['labels'] = []
-): ReviewerSummary {
-  return {
-    address,
-    rows,
-    agents: 1,
-    ratingAverage: null,
-    labels,
-    chainIds: [1],
-  };
-}
-
-const reviewers = [reviewer(FIRST, 300, ['bulk']), reviewer(SECOND, 157)];
-
 describe('reviewerFacts', () => {
-  it('shows the index total and row count', () => {
+  it('shows the index total, row count and total flagged reviewers', () => {
     expect(
       reviewerFacts({
-        reviewers,
+        flagged: 18,
         rowCount: 80_410,
         total: 37_844,
         knownReviewers: undefined,
@@ -37,10 +16,10 @@ describe('reviewerFacts', () => {
       { value: '37,844', label: 'reviewers' },
       { value: '80,410', label: 'feedback rows' },
       {
-        value: '1',
-        label: 'flagged reviewers on this page',
+        value: '18',
+        label: 'flagged reviewers',
         tone: 'warn',
-        hint: 'Flags are calculated for the reviewers loaded on this page; other pages are not included.',
+        hint: 'Reviewers with at least one flag across the directory.',
       },
     ]);
   });
@@ -48,7 +27,7 @@ describe('reviewerFacts', () => {
   it('labels a live window as a sample instead of a total', () => {
     expect(
       reviewerFacts({
-        reviewers,
+        flagged: 2,
         rowCount: 900,
         total: undefined,
         knownReviewers: 77,
@@ -58,11 +37,26 @@ describe('reviewerFacts', () => {
       { value: '77', label: 'reviewers in sample' },
       { value: '900', label: 'feedback rows loaded' },
       {
-        value: '1',
-        label: 'flagged reviewers on this page',
+        value: '2',
+        label: 'flagged reviewers in sample',
         tone: 'warn',
-        hint: 'Flags are calculated for the reviewers loaded on this page; other pages are not included.',
+        hint: 'Flags are calculated for the reviewers in the loaded sample; the full directory is unavailable.',
       },
+    ]);
+  });
+
+  it('omits the flag fact when no reviewer is flagged', () => {
+    expect(
+      reviewerFacts({
+        flagged: 0,
+        rowCount: 0,
+        total: 0,
+        knownReviewers: undefined,
+        sampled: false,
+      })
+    ).toEqual([
+      { value: '0', label: 'reviewers' },
+      { value: '0', label: 'feedback rows' },
     ]);
   });
 });

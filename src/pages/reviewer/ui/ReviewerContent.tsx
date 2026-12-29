@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import type { Address } from 'viem';
+import type { ReviewerActivity } from '../../../shared/api';
 import type { ChainInfo, FeedWindow, ReviewerProfile } from '../../../shared/lib/explorer';
 import { BrandLoader, ErrorState } from '../../../shared/ui';
 import { ReviewerTabs } from './ReviewerTabs';
@@ -6,8 +8,10 @@ import type { ReviewerWallet } from './useReviewerWallet';
 
 type Props = {
   chain: ChainInfo;
+  address: Address;
   profile: ReviewerProfile | undefined;
-  feed: FeedWindow | undefined;
+  activity: ReviewerActivity[];
+  feed?: FeedWindow | undefined;
   feedError: string | undefined;
   loadingFeed: boolean;
   olderFailed: boolean;
@@ -18,7 +22,9 @@ type Props = {
 
 export function ReviewerContent({
   chain,
+  address,
   profile,
+  activity,
   feed,
   feedError,
   loadingFeed,
@@ -30,12 +36,12 @@ export function ReviewerContent({
   const [slow, setSlow] = useState(false);
 
   useEffect(() => {
-    if (profile && feed) return undefined;
+    if (profile) return undefined;
 
     const timer = window.setTimeout(() => setSlow(true), 8000);
 
     return () => window.clearTimeout(timer);
-  }, [profile, feed]);
+  }, [profile]);
 
   if (feedError) {
     return (
@@ -47,7 +53,7 @@ export function ReviewerContent({
     );
   }
 
-  if (!profile || !feed) {
+  if (!profile) {
     return (
       <>
         <BrandLoader label="Loading its feedback" />
@@ -66,7 +72,9 @@ export function ReviewerContent({
   return (
     <ReviewerTabs
       chain={chain}
+      address={address}
       profile={profile}
+      activity={activity}
       feed={feed}
       wallet={wallet}
       walletLoading={walletLoading}

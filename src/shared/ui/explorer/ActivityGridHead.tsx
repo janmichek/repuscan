@@ -1,3 +1,4 @@
+import { ActivityGridLegend } from './ActivityGridLegend';
 import { EmptyState } from './EmptyState';
 
 type Props = {
@@ -14,26 +15,29 @@ export function ActivityGridHead({ year, years, page, label, onChange }: Props) 
       <div className="activity-head">
         <h3>{label}</h3>
         {years.length > 0 ? (
-          <div className="pager" role="group" aria-label="Change year">
-            <button
-              type="button"
-              disabled={page <= 0}
-              aria-label="Previous year"
-              onClick={() => onChange(page - 1)}
-            >
-              ‹
-            </button>
-            <span className="mono year" aria-live="polite">
-              {year}
-            </span>
-            <button
-              type="button"
-              disabled={page >= years.length - 1}
-              aria-label="Next year"
-              onClick={() => onChange(page + 1)}
-            >
-              ›
-            </button>
+          <div className="activity-controls">
+            <ActivityGridLegend />
+            <div className="pager" role="group" aria-label="Change year">
+              <button
+                type="button"
+                disabled={page <= 0}
+                aria-label="Previous year"
+                onClick={() => onChange(page - 1)}
+              >
+                ‹
+              </button>
+              <span className="mono year" aria-live="polite">
+                {year}
+              </span>
+              <button
+                type="button"
+                disabled={page >= years.length - 1}
+                aria-label="Next year"
+                onClick={() => onChange(page + 1)}
+              >
+                ›
+              </button>
+            </div>
           </div>
         ) : null}
       </div>

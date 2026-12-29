@@ -121,6 +121,8 @@ export { useNetworksStatus } from './hooks/useNetworksStatus';
 
 export { useRegistrationFile } from './hooks/useRegistrationFile';
 
+export { useAgentIdentity } from './hooks/useAgentIdentity';
+
 export { isChainIndexedFresh, scopeIndexState } from './data/freshness';
 
 export { useTablePage } from './hooks/useTablePage';
@@ -161,7 +163,7 @@ export type { ListOptions } from './data/types';
 
 export { getScores } from './data/rpc';
 
-export { buildReviewerProfile } from './data/reviewerProfile';
+export { activityOfRows, buildReviewerProfile } from './data/reviewerProfile';
 
 export { fetchFunding, type Funding } from './data/funding';
 

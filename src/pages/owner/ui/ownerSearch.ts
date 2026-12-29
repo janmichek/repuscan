@@ -1,4 +1,4 @@
-export type OwnerSort = 'created' | 'id';
+export type OwnerSort = 'created' | 'feedback' | 'id';
 
 export type OwnerOrder = 'asc' | 'desc';
 
@@ -22,6 +22,8 @@ type SearchInput = {
 
 export function parseOwnerSort(value: string | undefined): OwnerSort | null {
   if (value === 'created') return 'created';
+
+  if (value === 'feedback') return 'feedback';
 
   if (value === 'id') return 'id';
 

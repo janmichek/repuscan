@@ -6,6 +6,8 @@ export function FeedbacksAgentCell({ row }: { row: FeedbackEvent }) {
     <td>
       <AgentCell
         name={row.agentName}
+        image={row.agentImageUrl}
+        uri={row.agentUri}
         tokenId={row.tokenId}
         seed={`${row.chainId ?? ''}:${row.tokenId.toString()}`}
       />

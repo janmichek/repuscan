@@ -88,7 +88,8 @@ type FeedRow = FeedbackRow & {
     agentId: string;
     owner?: string | null;
     agentWallet?: string | null;
-    registrationFile?: { name?: string | null } | null;
+    agentURI?: string | null;
+    registrationFile?: { name?: string | null; image?: string | null } | null;
   } | null;
 };
 
@@ -185,7 +186,11 @@ export function mapFeedbackEvent(row: FeedRow): FeedbackEvent {
     tokenId: BigInt(row.agent?.agentId ?? 0),
     ...(row.agent?.owner ? { agentOwner: row.agent.owner as Address } : {}),
     ...(row.agent?.agentWallet ? { agentWallet: row.agent.agentWallet as Address } : {}),
+    ...(row.agent?.agentURI ? { agentUri: row.agent.agentURI } : {}),
     ...(row.agent?.registrationFile?.name ? { agentName: row.agent.registrationFile.name } : {}),
+    ...(row.agent?.registrationFile?.image
+      ? { agentImageUrl: row.agent.registrationFile.image }
+      : {}),
   };
 }
 
@@ -309,8 +314,10 @@ export function createSubgraphSource(chain: ChainInfo & { subgraphUrl: string })
               agentId
               owner
               agentWallet
+              agentURI
               registrationFile {
                 name
+                image
               }
             }
           }

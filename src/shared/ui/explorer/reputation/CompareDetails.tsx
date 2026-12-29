@@ -40,14 +40,13 @@ export function CompareDetails({ chain, tokenId, feedback, raw, scan }: Props) {
 
       <section className="panel tab-panel compare-notes">
         <h3>Why the numbers differ</h3>
-        <ol className="compare-notes-list">
-          {notes.map((note, index) => (
+        <ul className="compare-notes-list">
+          {notes.map((note) => (
             <li key={note}>
-              <span className="compare-note-num">{String(index + 1).padStart(2, '0')}</span>
               <span>{note}</span>
             </li>
           ))}
-        </ol>
+        </ul>
       </section>
 
       <section className="panel tab-panel methods-download compare-footer">

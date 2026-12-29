@@ -246,7 +246,7 @@ describe('classic.css parser', () => {
   });
 });
 
-describe.each([1180, 760, 640])('merged nav cascade at %ipx', (viewport) => {
+describe.each([760, 640])('merged nav cascade at %ipx', (viewport) => {
   test('reserves and fades the full topbar overlay at this breakpoint', () => {
     const nav = effectiveFrom(rules, viewport, '.nav');
     const overlay = effectiveFrom(rules, viewport, '.topbar::after');

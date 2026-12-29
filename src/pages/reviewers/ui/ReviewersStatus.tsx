@@ -46,7 +46,7 @@ export function ReviewersStatus({
         <TableSkeleton
           label="Loading reviewers"
           headers={headers}
-          numeric={['Reviews', 'Agents', 'Average']}
+          numeric={['Reviews', 'Agents reviewed', 'Avg rating']}
         />
       ) : null}
     </>

@@ -1,6 +1,6 @@
 import { formatScore, type ChainInfo, type FeedbackEvent } from '../../../shared/lib/explorer';
 import {
-  AgentCell,
+  FeedbackAgentCell,
   FeedbackFileCell,
   FeedbackNote,
   FeedbackTagsCell,
@@ -10,7 +10,7 @@ import {
 type Props = {
   row: FeedbackEvent;
   chain: ChainInfo;
-  onOpen: (tokenId: bigint, event?: { target: EventTarget | null }) => void;
+  onOpen: (row: FeedbackEvent, event?: { target: EventTarget | null }) => void;
 };
 
 export function ReviewerFeedbackRow({ row, chain, onOpen }: Props) {
@@ -19,22 +19,16 @@ export function ReviewerFeedbackRow({ row, chain, onOpen }: Props) {
       className={`row-link${row.revoked ? ' revoked' : ''}`}
       role="link"
       tabIndex={0}
-      aria-label={`Open ${row.agentName ?? `Agent #${row.tokenId}`}`}
-      onClick={(event) => onOpen(row.tokenId, event)}
+      aria-label={`Open feedback for ${row.agentName ?? `Agent #${row.tokenId}`}`}
+      onClick={(event) => onOpen(row, event)}
       onKeyDown={(event) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
-          onOpen(row.tokenId);
+          onOpen(row);
         }
       }}
     >
-      <td>
-        <AgentCell
-          name={row.agentName}
-          tokenId={row.tokenId}
-          seed={`${row.chainId ?? chain.chainId}:${row.tokenId.toString()}`}
-        />
-      </td>
+      <FeedbackAgentCell row={row} chain={chain} />
       <td className="num">
         <b>{formatScore(row.value)}</b>
         {row.revoked ? (

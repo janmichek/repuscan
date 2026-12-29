@@ -8,6 +8,7 @@ import {
   networkStatsSchema,
   ownerDirectorySchema,
   reviewerPageSchema,
+  reviewerProfileSchema,
   type AgentDetailResponse,
   type AgentPage,
   type FeedbackPagePayload,
@@ -16,6 +17,7 @@ import {
   type NetworkTotals,
   type OwnerDirectory,
   type ReviewerPagePayload,
+  type ReviewerProfilePayload,
 } from '../shared/schemas';
 import { createApp } from './app';
 import { createTtlCache } from './cache';
@@ -181,7 +183,38 @@ const reviewers: ReviewerPagePayload = reviewerPageSchema.parse({
   ],
   total: 40,
   reviews: 900,
+  flagged: 18,
   hasMore: true,
+});
+
+const reviewerProfile: ReviewerProfilePayload = reviewerProfileSchema.parse({
+  address: '0x2222222222222222222222222222222222222222',
+  rows: 12,
+  revoked: 1,
+  agents: 3,
+  average: 80,
+  mode: { value: 4, share: 0.5 },
+  ratingRows: 10,
+  ratingAverage: 80,
+  ratingValues: [80, 90],
+  ratingMode: { value: 80, share: 0.5 },
+  first: 1_700_000_000,
+  last: 1_700_001_000,
+  peakPerDay: 5,
+  perAgent: [
+    {
+      tokenId: '42',
+      chainId: 8453,
+      agentName: 'Atlas',
+      rows: 12,
+      average: 80,
+      ratingAverage: 80,
+      revoked: 1,
+    },
+  ],
+  chainIds: [8453],
+  labels: ['bulk'],
+  activity: [{ day: 1_699_920_000, count: 12 }],
 });
 
 function fakeAgentStore(overrides: Partial<AgentStore> = {}): AgentStore {
@@ -245,6 +278,9 @@ function fakeReviewerStore(overrides: Partial<ReviewerStore> = {}): ReviewerStor
   return {
     async listReviewers() {
       return reviewers;
+    },
+    async getReviewerProfile() {
+      return reviewerProfile;
     },
     ...overrides,
   };
@@ -515,6 +551,53 @@ describe('GET /api/reviewers', () => {
   });
 });
 
+describe('GET /api/reviewers/:address', () => {
+  const address = '0x2222222222222222222222222222222222222222';
+
+  test('passes the address and scope to the store and returns the profile', async () => {
+    const getReviewerProfile = vi.fn<ReviewerStore['getReviewerProfile']>(
+      async () => reviewerProfile
+    );
+
+    const app = testApp({ reviewerStore: fakeReviewerStore({ getReviewerProfile }) });
+
+    const response = await app.request(`/api/reviewers/${address}?env=mainnet&chain=8453`);
+    const body = reviewerProfileSchema.parse(await response.json());
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toContain('s-maxage=60');
+    expect(body.rows).toBe(12);
+    expect(getReviewerProfile).toHaveBeenCalledWith(address, { env: 'mainnet', chain: 8453 });
+  });
+
+  test('rejects a malformed address or scope before calling the store', async () => {
+    const getReviewerProfile = vi.fn<ReviewerStore['getReviewerProfile']>(
+      async () => reviewerProfile
+    );
+
+    const app = testApp({ reviewerStore: fakeReviewerStore({ getReviewerProfile }) });
+
+    expect((await app.request('/api/reviewers/0xabc')).status).toBe(400);
+    expect((await app.request(`/api/reviewers/${address}?chain=nope`)).status).toBe(400);
+    expect(getReviewerProfile).not.toHaveBeenCalled();
+  });
+
+  test('maps a store failure to 503', async () => {
+    const app = testApp({
+      reviewerStore: fakeReviewerStore({
+        async getReviewerProfile() {
+          throw new Error('db down');
+        },
+      }),
+    });
+
+    const response = await app.request(`/api/reviewers/${address}`);
+
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: 'Reviewers are unavailable' });
+  });
+});
+
 describe('GET /api/agents/:chainId/:tokenId', () => {
   test('returns the indexed detail', async () => {
     const app = testApp();
@@ -653,6 +736,9 @@ describe('without a database', () => {
       expect((await app.request('/api/networks/8453/health')).status).toBe(503);
       expect((await app.request('/api/feedbacks')).status).toBe(503);
       expect((await app.request('/api/owners')).status).toBe(503);
+      expect(
+        (await app.request('/api/reviewers/0x2222222222222222222222222222222222222222')).status
+      ).toBe(503);
     } finally {
       if (previous !== undefined) process.env['DATABASE_URL'] = previous;
     }

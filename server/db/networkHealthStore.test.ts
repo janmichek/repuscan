@@ -35,6 +35,8 @@ type RowFixture = {
   revoked: boolean;
   created_at: number;
   agent_name: string | null;
+  agent_image_url?: string | null;
+  agent_uri?: string | null;
   owner: string | null;
   agent_wallet: string | null;
 };
@@ -100,6 +102,8 @@ describe('networkHealthStore', () => {
     const { db } = fakeSql([
       row(CLIENT_A, {
         tag2: 'quality',
+        agent_image_url: 'https://example.test/atlas.png',
+        agent_uri: 'https://example.test/atlas.json',
         owner: '0x1111111111111111111111111111111111111111',
         agent_wallet: '0x4444444444444444444444444444444444444444',
       }),
@@ -108,6 +112,10 @@ describe('networkHealthStore', () => {
     const health = await createNetworkHealthStore(db).getHealth(8453);
 
     expect(health?.rows).toBe(1);
+    expect(health?.topAgents[0]).toMatchObject({
+      agentImageUrl: 'https://example.test/atlas.png',
+      agentUri: 'https://example.test/atlas.json',
+    });
   });
 
   it('serves a repeat read from the cache', async () => {

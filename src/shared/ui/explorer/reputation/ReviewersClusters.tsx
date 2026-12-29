@@ -19,9 +19,6 @@ export function ReviewersClusters({ clusters, chain, fundingChecked, loading }: 
       <section className="panel tab-panel funders-panel">
         <header className="funders-head">
           <h3>Shared funders</h3>
-          <span className="section-label">
-            {clusters.length} cluster{clusters.length === 1 ? '' : 's'}
-          </span>
         </header>
         <ul className="funder-list">
           {clusters.map((cluster) => {

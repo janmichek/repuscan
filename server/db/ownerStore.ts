@@ -23,6 +23,9 @@ const ownerRowSchema = z.object({
   chain_id: z.coerce.number().int(),
   chain_agents: z.coerce.number().int().min(0),
   latest: z.string().regex(/^\d+$/),
+  latest_name: z.string().nullable().optional(),
+  latest_image: z.string().nullable().optional(),
+  latest_uri: z.string().nullable().optional(),
 });
 
 const resultSchema = z.object({
@@ -66,9 +69,11 @@ const SELECT = `WITH windowed AS (
       SELECT json_agg(entry ORDER BY entry.agents DESC, entry.owner ASC,
           entry.chain_agents DESC, entry.chain_id ASC)
       FROM (
-        SELECT p.owner, p.agents, pc.chain_id, pc.chain_agents, pc.latest::text AS latest
+        SELECT p.owner, p.agents, pc.chain_id, pc.chain_agents, pc.latest::text AS latest,
+          a.name AS latest_name, a.image_url AS latest_image, a.agent_uri AS latest_uri
         FROM page_owners p
         JOIN per_chain pc ON pc.owner = p.owner
+        LEFT JOIN agents a ON a.chain_id = pc.chain_id AND a.token_id = pc.latest
       ) entry
     ), '[]'::json) AS items`;
 
@@ -95,9 +100,11 @@ const DIRECTORY_SELECT = `WITH scoped AS (
       SELECT json_agg(entry ORDER BY entry.agents DESC, entry.owner ASC,
           entry.chain_agents DESC, entry.chain_id ASC)
       FROM (
-        SELECT p.owner, p.agents, s.chain_id, s.chain_agents, s.latest::text AS latest
+        SELECT p.owner, p.agents, s.chain_id, s.chain_agents, s.latest::text AS latest,
+          a.name AS latest_name, a.image_url AS latest_image, a.agent_uri AS latest_uri
         FROM page_owners p
         JOIN scoped s ON s.owner = p.owner
+        LEFT JOIN agents a ON a.chain_id = s.chain_id AND a.token_id = s.latest
       ) entry
     ), '[]'::json) AS items`;
 
@@ -128,11 +135,22 @@ function toDirectory(
     let entry = byOwner.get(row.owner);
 
     if (!entry) {
+      const latest: OwnerDirectory['items'][number]['latest'] = {
+        chainId: row.chain_id,
+        tokenId: row.latest,
+      };
+
+      if (row.latest_name) latest.name = row.latest_name;
+
+      if (row.latest_image) latest.imageUrl = row.latest_image;
+
+      if (row.latest_uri) latest.agentUri = row.latest_uri;
+
       entry = {
         owner: row.owner,
         agents: row.agents,
         chainIds: [],
-        latest: { chainId: row.chain_id, tokenId: row.latest },
+        latest,
       };
       byOwner.set(row.owner, entry);
     }

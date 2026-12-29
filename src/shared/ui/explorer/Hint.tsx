@@ -42,7 +42,7 @@ type Spot = { x: number; y: number; below: boolean };
 
 const SHOW_DELAY_MS = 220;
 const HIDE_DELAY_MS = 300;
-const HINT_MAX_WIDTH = 280;
+const HINT_MAX_WIDTH = 360;
 const HINT_EDGE = 12;
 const HINT_GAP = 8;
 

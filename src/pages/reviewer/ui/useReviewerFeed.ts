@@ -3,11 +3,14 @@ import type { Address } from 'viem';
 import { feedWindowOf, useFeedRows, type ChainInfo } from '../../../shared/lib/explorer';
 
 /**
- * A reviewer's feedback is a live window filtered to one wallet. The page reads
- * the whole history (`exhaust`) so its tiles and labels describe every review,
- * not the newest page.
+ * Reviewer feedback read live (unindexed chains): one filtered window that
+ * pages older history until the source runs out.
  */
-export function useReviewerFeed(chain: ChainInfo | undefined, address: Address | undefined) {
+export function useReviewerFeed(
+  chain: ChainInfo | undefined,
+  address: Address | undefined,
+  enabled = true
+) {
   const scope = useMemo(
     () => ({
       all: false,
@@ -22,7 +25,7 @@ export function useReviewerFeed(chain: ChainInfo | undefined, address: Address |
   const window = useFeedRows(
     scope,
     { minRows: 100 },
-    { useIndex: false, enabled: Boolean(chain && address), query, exhaust: true }
+    { useIndex: false, enabled: Boolean(chain && address) && enabled, query, exhaust: true }
   );
 
   const feed = feedWindowOf(window);

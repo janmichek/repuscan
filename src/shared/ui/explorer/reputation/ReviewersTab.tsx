@@ -40,7 +40,7 @@ export function ReviewersTab({ agent, chain, stats, rep, self }: Props) {
   );
 
   return (
-    <>
+    <div className="tab-sheet reviewers-sheet">
       <ReviewersClusters
         clusters={clusters}
         chain={chain}
@@ -54,6 +54,6 @@ export function ReviewersTab({ agent, chain, stats, rep, self }: Props) {
         insights={insights}
         loading={loading}
       />
-    </>
+    </div>
   );
 }

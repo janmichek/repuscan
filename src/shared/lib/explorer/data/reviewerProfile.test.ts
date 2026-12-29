@@ -122,6 +122,18 @@ describe('buildReviewerProfile', () => {
     expect(profile.perAgent[0]!.agentName).toBe('Scribe');
   });
 
+  it('carries the agent image and uri from whichever row has them', () => {
+    const profile = buildReviewerProfile(A, [
+      row(80),
+      row(80, { agentImageUrl: 'https://example.test/atlas.png' }),
+      row(80, { agentUri: 'https://example.test/atlas.json' }),
+    ]);
+    expect(profile.perAgent[0]).toMatchObject({
+      agentImageUrl: 'https://example.test/atlas.png',
+      agentUri: 'https://example.test/atlas.json',
+    });
+  });
+
   it('orders chains by how many rows came from each, then by chain id', () => {
     const profile = buildReviewerProfile(A, [
       row(80, { chainId: 8453, tokenId: 1n }),

@@ -48,7 +48,9 @@ test('pages the reviewer directory through the API', async ({ page }) => {
           ? [reviewer('0x1111111111111111111111111111111111111111', 12)]
           : [reviewer('0x2222222222222222222222222222222222222222', 8)];
 
-      return route.fulfill({ json: { items, total: 60, reviews: 900, hasMore: true } });
+      return route.fulfill({
+        json: { items, total: 60, reviews: 900, flagged: 18, hasMore: true },
+      });
     }
 
     if (url.hostname === '127.0.0.1' || url.hostname === 'localhost') return route.continue();
@@ -61,6 +63,9 @@ test('pages the reviewer directory through the API', async ({ page }) => {
   await expect(page.getByRole('cell', { name: /0x1111/ })).toBeVisible();
   await expect(page.getByText(/^60 reviewers$/)).toBeVisible();
   await expect(page.getByText(/^900 feedback rows$/)).toBeVisible();
+  await expect(page.locator('.page-fact').filter({ hasText: 'flagged reviewers' })).toContainText(
+    '18'
+  );
   await expect(page.getByText('Load older feedback')).toHaveCount(0);
   await expect(page.getByRole('button', { name: '2', exact: true })).toBeVisible();
   await expect(page.getByText('1–25 of 60')).toBeVisible();
@@ -90,6 +95,7 @@ test('keeps using a stale index and labels its age', async ({ page }) => {
           items: [reviewer('0x1111111111111111111111111111111111111111', 34_893)],
           total: 37_844,
           reviews: 80_410,
+          flagged: 18,
           hasMore: true,
         },
       });

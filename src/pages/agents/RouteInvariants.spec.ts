@@ -280,16 +280,8 @@ async function expectEnvironment(page: Page, subpage: Subpage) {
   const label = env === 'testnet' ? 'Testnet' : 'Mainnet';
   const scope = page.locator('header.topbar .scope-env');
 
-  // Detail and non-agent routes show the scope switch; agent lists show the env switch.
-
-  if ((await scope.count()) > 0) {
-    await expect(scope).toHaveAttribute('data-env', env);
-    await expect(scope).toHaveText(label);
-
-    return;
-  }
-
-  await expect(page.locator('header.topbar .env-switch .select-value')).toHaveText(label);
+  await expect(scope).toHaveAttribute('data-env', env);
+  await expect(scope).toHaveText(label);
 }
 
 /** Let queries and late effects finish so a crash after data settles cannot hide. */

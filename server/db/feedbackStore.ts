@@ -7,27 +7,17 @@ import {
 } from '../../shared/schemas';
 import { createTtlCache } from '../cache';
 import type { QueryParam, Sql } from './client';
+import { feedRowSchema } from './rowSchemas';
 import { chainScope } from './queryScope';
 
 const TOTAL_TTL_MS = 60_000;
 const TOTAL_CACHE_ENTRIES = 64;
 
-const rowSchema = z.object({
-  chain_id: z.coerce.number().int(),
-  token_id: z.union([z.string(), z.number()]).transform(String),
-  client_address: z.string(),
+const rowSchema = feedRowSchema.extend({
   feedback_index: z.coerce.number().int().min(0),
-  value_scaled: z.coerce.number(),
-  tag1: z.string().nullable(),
-  tag2: z.string().nullable(),
   endpoint: z.string().nullable(),
   feedback_uri: z.string().nullable(),
-  revoked: z.boolean(),
-  created_at: z.coerce.number().int(),
   tx_hash: z.string(),
-  agent_name: z.string().nullable(),
-  owner: z.string().nullable(),
-  agent_wallet: z.string().nullable(),
 });
 
 type Row = z.infer<typeof rowSchema>;
@@ -40,7 +30,7 @@ const totalRowSchema = z.object({
 
 const SELECT = `SELECT f.chain_id, f.token_id, f.client_address, f.feedback_index, f.value_scaled,
     f.tag1, f.tag2, f.endpoint, f.feedback_uri, f.revoked, f.created_at, f.tx_hash,
-    a.name AS agent_name, a.owner, a.agent_wallet
+    a.name AS agent_name, a.image_url AS agent_image_url, a.agent_uri, a.owner, a.agent_wallet
   FROM feedbacks f
   LEFT JOIN agents a ON a.chain_id = f.chain_id AND a.token_id = f.token_id`;
 
@@ -97,6 +87,10 @@ function eventOf(row: Row): FeedbackEventRow {
 
   if (row.agent_name) item.agentName = row.agent_name;
 
+  if (row.agent_image_url) item.agentImageUrl = row.agent_image_url;
+
+  if (row.agent_uri) item.agentUri = row.agent_uri;
+
   if (row.owner) item.agentOwner = row.owner;
 
   if (row.agent_wallet) item.agentWallet = row.agent_wallet;
@@ -107,12 +101,21 @@ function eventOf(row: Row): FeedbackEventRow {
 function whereClause(query: FeedbackQueryParams, params: QueryParam[]): string {
   const clauses = chainScope(query, 'f.chain_id', params);
 
+  if (query.client) {
+    clauses.push(`lower(f.client_address) = $${params.length + 1}`);
+    params.push(query.client.toLowerCase());
+  }
+
   return clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
 }
 
-/** Totals depend on the chain filters only, never on the page, sort or order. */
+/** Totals depend on the scope filters only, never on the page, sort or order. */
 function totalsKey(query: FeedbackQueryParams): string {
-  return JSON.stringify({ env: query.env ?? null, chain: query.chain ?? null });
+  return JSON.stringify({
+    env: query.env ?? null,
+    chain: query.chain ?? null,
+    client: query.client?.toLowerCase() ?? null,
+  });
 }
 
 export function createFeedbackStore(db: Sql): FeedbackStore {

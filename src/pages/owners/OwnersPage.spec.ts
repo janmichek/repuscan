@@ -21,7 +21,7 @@ const owner = (address: string) => ({
   owner: address,
   agents: 2,
   chainIds: [1],
-  latest: { chainId: 1, tokenId: '42' },
+  latest: { chainId: 1, tokenId: '42', name: 'Atlas Broker' },
 });
 
 test('pages the full owner directory through the URL', async ({ page }) => {
@@ -49,10 +49,9 @@ test('pages the full owner directory through the URL', async ({ page }) => {
     'Owners of indexed agents, one row per address.'
   );
   await expect(page.locator('.page-fact').filter({ hasText: 'owners' })).toContainText('60');
-  await expect(page.locator('.page-fact').filter({ hasText: 'agents indexed' })).toContainText(
-    '900'
-  );
+  await expect(page.locator('.page-fact').filter({ hasText: 'agents' })).toContainText('900');
   await expect(page.locator('table tbody tr')).toHaveCount(1);
+  await expect(page.getByText('Atlas Broker')).toBeVisible();
   await expect(page.getByText('1–25 of 60')).toBeVisible();
 
   await page.getByRole('button', { name: 'Next page' }).click();
