@@ -281,3 +281,45 @@ button.btn-primary:hover {
 .theme-menu .select-item {
   gap: 10px;
 }
+
+/* Every floating layer stays dark with no drawn outline, in both schemes. -- */
+
+.hint,
+.select-content,
+.dialog,
+.wallet-menu,
+.services-pop,
+.chart-tip {
+  --bg: #071018;
+  --panel: #0b1c2c;
+  --surface-0: #061018;
+  --surface-1: #0b1c2c;
+  --surface-2: #102636;
+  --line: #1e3a4e;
+  --line-2: #294e63;
+  --line-strong: #294e63;
+  --text: #e6f4f8;
+  --muted: #9db8c6;
+  --accent: #67e8f9;
+  --accent-fill: #22d3ee;
+  --accent-deep: #0891b2;
+  --accent-ink: #04141c;
+  --mint: #7fe3d4;
+  --mint-stroke: #44b1a9;
+  --link: #8fd8ee;
+  --ok: #5fe0b4;
+  --warn: #f6c05a;
+  --bad: #f38c80;
+  --brand-cyan: #67e8f9;
+  --brand-ice: #d6fbff;
+  --brand-blue: #3aa6c9;
+  --brand-ink: #04141c;
+  border: 0;
+  background: #0b1c2c;
+  color: #e6f4f8;
+  box-shadow: 0 18px 44px -18px rgb(0 0 0 / 78%);
+}
+
+.dialog h2 {
+  color: #f4fbff;
+}

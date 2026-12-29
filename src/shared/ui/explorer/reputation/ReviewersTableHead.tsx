@@ -30,15 +30,15 @@ export function ReviewersTableHead({ state, toggle }: Props) {
           onSort={() => toggle('average')}
         />
         <SortHeader
-          label="Score without it"
+          label="Score impact"
           numeric
-          text="Filtered score without this reviewer's wallet minus the score with it"
+          text="Change in the Filtered score if this reviewer's wallet is excluded"
           active={state('without')}
           onSort={() => toggle('without')}
         />
         <th>Flags here</th>
         <Hint text="Its feedback on other agents, as far as the source reaches" plain>
-          <th>Elsewhere</th>
+          <th>Other agents</th>
         </Hint>
         <Hint text="Transactions sent, and who first sent it funds" plain>
           <th>Wallet</th>

@@ -11,9 +11,14 @@ export {
 
 export {
   reviewerPageSchema,
+  reviewerProfileQueryFields,
+  reviewerProfileQuerySchema,
+  reviewerProfileSchema,
   reviewerQueryFields,
   reviewerQuerySchema,
   type ReviewerPagePayload,
+  type ReviewerProfilePayload,
+  type ReviewerProfileQueryParams,
   type ReviewerQueryParams,
 } from './reviewerSchemas';
 
@@ -96,7 +101,13 @@ const ownerEntrySchema = z.object({
   owner: addressSchema,
   agents: z.number().int().min(0),
   chainIds: z.array(z.number().int()),
-  latest: z.object({ chainId: z.number().int(), tokenId: tokenIdSchema }),
+  latest: z.object({
+    chainId: z.number().int(),
+    tokenId: tokenIdSchema,
+    name: z.string().optional(),
+    imageUrl: z.string().optional(),
+    agentUri: z.string().optional(),
+  }),
 });
 
 export const ownerDirectorySchema = z.object({

@@ -9,7 +9,6 @@ export function OverviewTelemetry({ rep }: { rep: ReputationReport }) {
   return (
     <PanelTable
       title="Telemetry"
-      subtitle="answers “is it up”, not “is it good”"
       head={
         <tr>
           <th>Tag</th>

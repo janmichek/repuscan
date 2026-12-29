@@ -21,7 +21,7 @@ function directoryFacts(directory: ReturnType<typeof useReviewers>) {
       staleSeconds: directory.staleSeconds,
     }),
     ...reviewerFacts({
-      reviewers: directory.items,
+      flagged: directory.flagged,
       rowCount: directory.reviews,
       total: directory.total,
       knownReviewers: directory.knownReviewers,

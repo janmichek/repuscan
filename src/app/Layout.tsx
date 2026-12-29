@@ -1,4 +1,4 @@
-import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
+import { Link, Outlet, useRouterState } from '@tanstack/react-router';
 import { ChainName, EmptyState } from '../shared/ui';
 import { CHAINS } from '../shared/lib/explorer';
 import {
@@ -9,15 +9,13 @@ import {
   useStarCount,
   useStarsSync,
 } from '../shared/lib/explorer';
-import type { NetworkEnv } from '../shared/lib/explorer';
-import { activeSlug, navigateForEnvSwitch } from './layoutScope';
+import { activeSlug } from './layoutScope';
 import { Topbar } from './Topbar';
 import { useTableScrollFocus } from './useTableScrollFocus';
 
 export function Layout() {
-  const [env, setEnv] = useNetworkEnv();
+  const [env] = useNetworkEnv();
   const starCount = useStarCount();
-  const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const scope = activeSlug(pathname, env);
   useScrollToHash();
@@ -31,19 +29,6 @@ export function Layout() {
     [scope.chain?.chainId]
   );
 
-  function onSwitch(value: NetworkEnv) {
-    setEnv(value);
-    navigateForEnvSwitch({
-      pathname,
-      slug: scope.slug,
-      chainTestnet: scope.chain?.testnet,
-      value,
-      navigate: (opts) => {
-        void navigate(opts);
-      },
-    });
-  }
-
   return (
     <>
       <Topbar
@@ -53,8 +38,6 @@ export function Layout() {
         starCount={starCount}
         resolved={source.data}
         showSource={Boolean(scope.chain) && !isAgentsList}
-        showNetwork={!isAgentsList}
-        onSwitch={onSwitch}
       />
       <main>
         {scope.unknown ? (

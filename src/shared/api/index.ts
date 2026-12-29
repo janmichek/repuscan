@@ -1,5 +1,12 @@
 export { deleteStar, fetchStars, saveStar } from './stars';
 
+export {
+  fetchReviewerProfile,
+  type ReviewerActivity,
+  type ReviewerProfileData,
+  type ReviewerProfileQuery,
+} from './reviewers';
+
 export { fetchNetworkHealth, type NetworkHealth } from './networkHealth';
 
 export {

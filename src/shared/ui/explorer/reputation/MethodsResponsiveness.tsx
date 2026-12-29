@@ -7,9 +7,7 @@ export function MethodsResponsiveness({ rep }: { rep: ReputationReport }) {
 
   return (
     <section className="panel tab-panel methods-responsiveness">
-      <h3>
-        Responsiveness <small className="muted">how often a low rating gets an answer</small>
-      </h3>
+      <h3>Responsiveness</h3>
       <dl className="metric-list methods-metrics">
         <Fragment>
           <dt>Low ratings</dt>

@@ -10,6 +10,8 @@ const reviewerLabelSchema = z.enum(['rubber-stamp', 'single-agent', 'bulk', 'mas
 const agentActivitySchema = z.object({
   tokenId: tokenIdSchema,
   agentName: z.string().optional(),
+  agentImageUrl: z.string().optional(),
+  agentUri: z.string().optional(),
   rows: z.number().int().min(0),
   reviewers: z.number().int().min(0),
   average: z.number().nullable(),
@@ -24,8 +26,15 @@ const suspectReviewerSchema = z.object({
   suspicion: z.number().int().min(0),
 });
 
+const lookalikeAgentSchema = z.object({
+  tokenId: tokenIdSchema,
+  agentName: z.string().optional(),
+  agentImageUrl: z.string().optional(),
+  agentUri: z.string().optional(),
+});
+
 const lookalikeGroupSchema = z.object({
-  agents: z.array(z.object({ tokenId: tokenIdSchema, agentName: z.string().optional() })),
+  agents: z.array(lookalikeAgentSchema),
   reviewers: z.array(addressSchema),
   similarity: z.number(),
 });

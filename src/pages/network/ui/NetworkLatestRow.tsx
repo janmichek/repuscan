@@ -3,7 +3,7 @@ import type { ChainInfo, FeedbackEvent } from '../../../shared/lib/explorer';
 import { formatScore, isNestedControl, shortAddress } from '../../../shared/lib/explorer';
 import {
   AddressIdenticon,
-  AgentCell,
+  FeedbackAgentCell,
   FeedbackFileCell,
   FeedbackNote,
   FeedbackTagsCell,
@@ -30,13 +30,7 @@ export function NetworkLatestRow({ row, chain }: { row: FeedbackEvent; chain: Ch
         }
       }}
     >
-      <td>
-        <AgentCell
-          name={row.agentName}
-          tokenId={row.tokenId}
-          seed={`${row.chainId ?? chain.chainId}:${row.tokenId.toString()}`}
-        />
-      </td>
+      <FeedbackAgentCell row={row} chain={chain} />
       <td>
         <Link
           to="/reviewers/$slug/$address"

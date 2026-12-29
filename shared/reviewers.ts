@@ -11,4 +11,4 @@ export {
   type ReviewerSummary,
 } from './reviewerModel';
 
-export { buildReviewerProfile, peakWithin } from './reviewerProfile';
+export { activityOfRows, buildReviewerProfile, peakWithin } from './reviewerProfile';

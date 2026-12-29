@@ -206,6 +206,50 @@
   width: 28%;
 }
 
+.owner-latest-cell {
+  white-space: normal;
+}
+
+.owner-latest {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: center;
+  justify-content: flex-end;
+  max-width: 100%;
+}
+
+.owner-latest-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: inherit;
+  text-align: left;
+}
+
+.owner-latest-link:hover {
+  text-decoration: none;
+}
+
+.owner-latest-link .agent-name {
+  min-width: 0;
+}
+
+.owner-latest-link .agent-title {
+  max-width: 14em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.owner-latest .avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  font-size: 11px;
+}
+
 @media (max-width: 760px) {
   .owners-table th:last-child,
   .owners-table td:last-child {

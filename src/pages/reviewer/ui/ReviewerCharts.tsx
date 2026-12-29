@@ -1,22 +1,23 @@
 import { useMemo } from 'react';
-import { dailyColumns, valueHistogram, type FeedbackEvent } from '../../../shared/lib/explorer';
+import type { ReviewerActivity } from '../../../shared/api';
+import { dailyColumns, valueHistogram } from '../../../shared/lib/explorer';
 import { COUNT_SERIES, ColumnChart } from '../../../shared/ui';
 
-type Props = { ratingValues: number[]; items: FeedbackEvent[] };
+type Props = { ratingValues: number[]; activity: ReviewerActivity[] };
 
-export function ReviewerCharts({ ratingValues, items }: Props) {
+export function ReviewerCharts({ ratingValues, activity }: Props) {
   const valueColumns = useMemo(() => valueHistogram(ratingValues), [ratingValues]);
 
   const timeColumns = useMemo(
     () =>
       dailyColumns(
-        items,
-        (row) => row.createdAt,
+        activity,
+        (entry) => entry.day,
         () => 'count',
         ['count'],
         { count: 'feedback' }
       ),
-    [items]
+    [activity]
   );
 
   return (

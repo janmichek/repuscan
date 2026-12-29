@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 import { formatNumber, type ReviewerProfile } from '../../../shared/lib/explorer';
-import { AgentAvatar, useTable, type TableColumn } from '../../../shared/ui';
+import { AgentCell, useTable, type TableColumn } from '../../../shared/ui';
 import { ReviewerTablePanel } from './ReviewerTablePanel';
 import { openReviewerAgent } from './openReviewerAgent';
 import { useTablePage } from '../../../shared/lib/explorer';
@@ -57,18 +57,14 @@ export function ReviewerAgentsTable({ agents, slug }: Props) {
           }}
         >
           <td>
-            <div className="agent-cell">
-              <AgentAvatar
-                label={agent.agentName ?? `Agent #${agent.tokenId.toString()}`}
-                seed={`${agent.chainId ?? ''}:${agent.tokenId.toString()}`}
-              />
-              <div className="agent-name">
-                <span className="agent-title">
-                  {agent.agentName ?? `Agent #${agent.tokenId.toString()}`}
-                </span>
-                <small className="muted">#{agent.tokenId.toString()}</small>
-              </div>
-            </div>
+            <AgentCell
+              name={agent.agentName}
+              image={agent.agentImageUrl}
+              uri={agent.agentUri}
+              tokenId={agent.tokenId}
+              seed={`${agent.chainId ?? ''}:${agent.tokenId.toString()}`}
+              slug={slug}
+            />
           </td>
           <td className="num">{agent.rows}</td>
           <td className="num">

@@ -103,6 +103,7 @@ describe('useReviewers', () => {
               ],
               total: 37_844,
               reviews: 80_410,
+              flagged: 18,
               hasMore: false,
             }),
     });

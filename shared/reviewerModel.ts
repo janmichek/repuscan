@@ -11,6 +11,8 @@ export type ReviewerRow = {
   revoked: boolean;
   createdAt?: number;
   agentName?: string;
+  agentImageUrl?: string;
+  agentUri?: string;
   agentOwner?: Address;
   agentWallet?: Address;
 };
@@ -61,6 +63,8 @@ export type AgentShare = {
   tokenId: bigint;
   chainId?: number;
   agentName?: string;
+  agentImageUrl?: string;
+  agentUri?: string;
   rows: number;
   average: number | null;
   /** Scored ratings on this agent only, normalised to 0–100. */

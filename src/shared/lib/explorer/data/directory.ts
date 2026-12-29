@@ -13,7 +13,13 @@ export type OwnerEntry = {
    * Newest agent on the owner's main chain (its highest token ID there). Token IDs
    * are per chain, so there is no single "newest" across chains.
    */
-  latest: { chainId: number; tokenId: bigint };
+  latest: {
+    chainId: number;
+    tokenId: bigint;
+    name?: string;
+    imageUrl?: string;
+    agentUri?: string;
+  };
 };
 
 /** Reviewers in a feed window, with their profile, most reviews first. */

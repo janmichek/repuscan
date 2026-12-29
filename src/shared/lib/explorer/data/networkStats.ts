@@ -13,6 +13,8 @@ const LOOKALIKE_MIN_SHARED = 2;
 export type AgentActivity = {
   tokenId: bigint;
   agentName?: string;
+  agentImageUrl?: string;
+  agentUri?: string;
   rows: number;
   reviewers: number;
   average: number | null;
@@ -29,7 +31,7 @@ export type SuspectReviewer = {
 
 /** Agents whose reviewer sets nearly coincide. */
 export type LookalikeGroup = {
-  agents: { tokenId: bigint; agentName?: string }[];
+  agents: { tokenId: bigint; agentName?: string; agentImageUrl?: string; agentUri?: string }[];
   reviewers: Address[];
   similarity: number;
 };
@@ -64,6 +66,20 @@ export type NetworkStats = {
   suspects: SuspectReviewer[];
   lookalikes: LookalikeGroup[];
 };
+
+type AgentMeta = { agentName?: string; agentImageUrl?: string; agentUri?: string };
+
+function agentMetaOf(group: FeedbackEvent[]): AgentMeta {
+  const named = group.find((row) => row.agentName);
+  const withImage = group.find((row) => row.agentImageUrl);
+  const withUri = group.find((row) => row.agentUri);
+
+  return {
+    ...(named?.agentName ? { agentName: named.agentName } : {}),
+    ...(withImage?.agentImageUrl ? { agentImageUrl: withImage.agentImageUrl } : {}),
+    ...(withUri?.agentUri ? { agentUri: withUri.agentUri } : {}),
+  };
+}
 
 function mean(xs: number[]): number | null {
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
@@ -129,9 +145,7 @@ export function computeNetworkStats(rows: FeedbackEvent[], topN = 10): NetworkSt
       const agentRatings = ratedOf(group);
       return {
         tokenId: group[0]!.tokenId,
-        ...(group.find((r) => r.agentName)?.agentName
-          ? { agentName: group.find((r) => r.agentName)!.agentName! }
-          : {}),
+        ...agentMetaOf(group),
         rows: group.length,
         reviewers: new Set(
           group.filter((r) => !r.revoked && !isSelf(r)).map((r) => r.client.toLowerCase())
@@ -168,7 +182,7 @@ export function computeNetworkStats(rows: FeedbackEvent[], topN = 10): NetworkSt
     .map(([key, group]) => ({
       key,
       tokenId: group[0]!.tokenId,
-      agentName: group.find((r) => r.agentName)?.agentName,
+      ...agentMetaOf(group),
       reviewers: new Set(
         group.filter((r) => !r.revoked && !isSelf(r)).map((r) => r.client.toLowerCase())
       ),
@@ -195,6 +209,8 @@ export function computeNetworkStats(rows: FeedbackEvent[], topN = 10): NetworkSt
         agents: members.map((m) => ({
           tokenId: m.tokenId,
           ...(m.agentName ? { agentName: m.agentName } : {}),
+          ...(m.agentImageUrl ? { agentImageUrl: m.agentImageUrl } : {}),
+          ...(m.agentUri ? { agentUri: m.agentUri } : {}),
         })),
         reviewers: shared.map((r) => byClient.get(r)![0]!.client),
         // Weakest pair in the group; chained groups can dip below the threshold end to end.

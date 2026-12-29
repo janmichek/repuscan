@@ -88,7 +88,7 @@ function unavailableOwners(): OwnerStore {
 }
 
 function unavailableReviewers(): ReviewerStore {
-  return { listReviewers: unavailable };
+  return { listReviewers: unavailable, getReviewerProfile: unavailable };
 }
 
 function unavailableStars(): StarStore {

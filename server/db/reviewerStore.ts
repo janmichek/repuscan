@@ -1,13 +1,16 @@
 import { getAddress } from 'viem';
 import { z } from 'zod';
-import { buildReviewerProfile, type ReviewerRow } from '../../shared/reviewers';
+import { buildReviewerProfile } from '../../shared/reviewers';
 import {
   reviewerPageSchema,
   type ReviewerPagePayload,
+  type ReviewerProfilePayload,
+  type ReviewerProfileQueryParams,
   type ReviewerQueryParams,
 } from '../../shared/schemas';
 import type { QueryParam, Sql } from './client';
-import { chainScope } from './queryScope';
+import { readReviewerProfile } from './reviewerProfileStore';
+import { reviewerWhereClause, toReviewerRows } from './reviewerRows';
 
 const DEFAULT_PAGE_SIZE = 25;
 
@@ -21,16 +24,6 @@ const pageRowSchema = z.object({
 const totalRowSchema = z.object({
   total: z.coerce.number().int().min(0),
   reviews: z.coerce.number().int().min(0),
-});
-
-const feedbackRowSchema = z.object({
-  client_address: z.string(),
-  chain_id: z.coerce.number().int(),
-  token_id: z.union([z.string(), z.number()]).transform(String),
-  value_scaled: z.coerce.number(),
-  tag1: z.string().nullable(),
-  revoked: z.boolean(),
-  created_at: z.coerce.number().int(),
 });
 
 const PAGE = `SELECT f.client_address AS address,
@@ -54,40 +47,35 @@ const ROWS = `SELECT f.client_address, f.chain_id, f.token_id, f.value_scaled, f
   %WHERE% %AND% f.client_address = ANY($%CLIENTS%)
   ORDER BY f.client_address ASC, f.chain_id ASC, f.token_id ASC, f.feedback_index ASC`;
 
-function whereClause(query: ReviewerQueryParams, params: QueryParam[]): string {
-  const clauses = chainScope(query, 'f.chain_id', params);
+const FLAGGED = `WITH scoped AS (
+    SELECT f.client_address, f.chain_id, f.token_id, f.value_scaled, f.tag1,
+      f.revoked, f.created_at
+    FROM feedbacks f
+    %WHERE%
+  )
+  SELECT client_address, chain_id, token_id, value_scaled, tag1, revoked, created_at
+  FROM scoped
+  WHERE client_address IN (
+    SELECT client_address FROM scoped GROUP BY client_address HAVING COUNT(*) >= 3
+  )
+  ORDER BY client_address ASC, chain_id ASC, token_id ASC`;
 
-  return clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
-}
+function countFlagged(rows: object[]): number {
+  let flagged = 0;
 
-function toReviewerRows(rows: object[]): Map<string, ReviewerRow[]> {
-  const grouped = new Map<string, ReviewerRow[]>();
-
-  for (const raw of rows) {
-    const row = feedbackRowSchema.parse(raw);
-    const key = row.client_address.toLowerCase();
-    const list = grouped.get(key) ?? [];
-
-    const reviewerRow: ReviewerRow = {
-      client: getAddress(row.client_address),
-      tokenId: BigInt(row.token_id),
-      chainId: row.chain_id,
-      value: row.value_scaled,
-      revoked: row.revoked,
-      createdAt: row.created_at,
-    };
-
-    if (row.tag1) reviewerRow.tag1 = row.tag1;
-
-    list.push(reviewerRow);
-    grouped.set(key, list);
+  for (const [client, list] of toReviewerRows(rows)) {
+    if (buildReviewerProfile(getAddress(client), list).labels.length > 0) flagged++;
   }
 
-  return grouped;
+  return flagged;
 }
 
 export type ReviewerStore = {
   listReviewers(query: ReviewerQueryParams): Promise<ReviewerPagePayload>;
+  getReviewerProfile(
+    address: string,
+    query: ReviewerProfileQueryParams
+  ): Promise<ReviewerProfilePayload>;
 };
 
 export function createReviewerStore(db: Sql): ReviewerStore {
@@ -96,7 +84,7 @@ export function createReviewerStore(db: Sql): ReviewerStore {
       const page = query.page ?? 0;
       const pageSize = query.pageSize ?? DEFAULT_PAGE_SIZE;
       const pageParams: QueryParam[] = [];
-      const pageWhere = whereClause(query, pageParams);
+      const pageWhere = reviewerWhereClause(query, pageParams);
       const limitAt = pageParams.length + 1;
       const offsetAt = pageParams.length + 2;
 
@@ -105,28 +93,35 @@ export function createReviewerStore(db: Sql): ReviewerStore {
         .replace('%OFFSET%', String(offsetAt));
 
       const totalParams: QueryParam[] = [];
-      const totalWhere = whereClause(query, totalParams);
+      const totalWhere = reviewerWhereClause(query, totalParams);
       const totalSql = TOTAL.replace('%WHERE%', totalWhere);
 
-      const [pageRows, totalRows] = await Promise.all([
+      const flaggedParams: QueryParam[] = [];
+      const flaggedWhere = reviewerWhereClause(query, flaggedParams);
+      const flaggedSql = FLAGGED.replace('%WHERE%', flaggedWhere);
+
+      const [pageRows, totalRows, flaggedRows] = await Promise.all([
         db.query(pageSql, [...pageParams, pageSize, page * pageSize]),
         db.query(totalSql, totalParams),
+        db.query(flaggedSql, flaggedParams),
       ]);
 
       const total = totalRowSchema.parse(totalRows[0] ?? { total: 0, reviews: 0 });
       const items = pageRows.map((raw) => pageRowSchema.parse(raw));
+      const flagged = countFlagged(flaggedRows);
 
       if (items.length === 0) {
         return reviewerPageSchema.parse({
           items: [],
           total: total.total,
           reviews: total.reviews,
+          flagged,
           hasMore: page * pageSize < total.total,
         });
       }
 
       const rowParams: QueryParam[] = [];
-      const rowWhere = whereClause(query, rowParams);
+      const rowWhere = reviewerWhereClause(query, rowParams);
       const clientsAt = rowParams.length + 1;
 
       const rowSql = ROWS.replace('%WHERE%', rowWhere)
@@ -159,8 +154,13 @@ export function createReviewerStore(db: Sql): ReviewerStore {
         items: itemsWithFlags,
         total: total.total,
         reviews: total.reviews,
+        flagged,
         hasMore: page * pageSize + items.length < total.total,
       });
+    },
+
+    getReviewerProfile(address, query) {
+      return readReviewerProfile(db, address, query);
     },
   };
 }

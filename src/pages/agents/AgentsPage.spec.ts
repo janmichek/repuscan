@@ -241,7 +241,6 @@ test('says no networks are indexed when the directory has no indexed chains', as
 
   await page.goto('/agents/all');
 
-  await expect(page.locator('.agents-count').first()).toHaveText('not indexed yet');
   await expect(page.locator('.empty-state')).toContainText('No networks are indexed yet');
   await expect(page.locator('.empty-state')).toContainText(
     'Select a single network to read live from the chain.'
@@ -276,7 +275,6 @@ test('counts indexed chains even when their cursor is older than the fresh windo
   await page.goto('/agents/all');
 
   await expect(page.locator('.agents-meta')).toContainText('1 of 2 indexed');
-  await expect(page.locator('.agents-count').first()).toHaveText('AGENTS (2)');
 });
 
 test('shows an empty directory when a chain has no registered agents', async ({ page }) => {
@@ -292,7 +290,6 @@ test('shows an empty directory when a chain has no registered agents', async ({ 
   await page.goto('/agents/sepolia');
 
   await expect(page.locator('.agents-meta')).toContainText('Testnet · Ethereum Sepolia');
-  await expect(page.locator('.agents-count')).toHaveText('AGENTS (0)');
   await expect(page.locator('.empty-state')).toContainText('No agents registered yet');
 });
 

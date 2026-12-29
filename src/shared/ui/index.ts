@@ -20,6 +20,8 @@ export { AgentAvatar } from './marks/AgentAvatar';
 
 export { AgentCell } from './explorer/AgentCell';
 
+export { FeedbackAgentCell } from './explorer/FeedbackAgentCell';
+
 export { AddressIdenticon } from './marks/AddressIdenticon';
 
 export { BrandMark } from './marks/BrandMark';

@@ -59,11 +59,7 @@ export function OverviewCharts({
       <ActivityGrid label="Activity" times={datedTimes} />
       <div className="chart-grid">
         <ColumnChart title="Feedback over time" columns={activity} series={ACTIVITY_SERIES} />
-        <ColumnChart
-          title="Rating values, normalised"
-          columns={distribution}
-          series={COUNT_SERIES}
-        />
+        <ColumnChart title="Rating distribution" columns={distribution} series={COUNT_SERIES} />
       </div>
       {undated > 0 ? (
         <p className="muted note">

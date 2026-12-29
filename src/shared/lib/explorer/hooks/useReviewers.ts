@@ -31,6 +31,8 @@ type ReviewerDirectory = {
   total?: number | undefined;
   /** Feedback rows in scope. */
   reviews: number;
+  /** Reviewers in scope with at least one flag. */
+  flagged: number;
   /** Reviewers in the loaded window; only set when the index cannot serve. */
   knownReviewers?: number | undefined;
   /** True when the rows are a bounded live window rather than the index. */
@@ -80,6 +82,7 @@ function useLiveDirectory(
     items: pageOf(derived, page, pageSize),
     total: undefined,
     reviews: live.rows.length,
+    flagged: derived.filter((profile) => profile.labels.length > 0).length,
     knownReviewers: derived.length,
     sampled: true,
     stale: false,
@@ -126,6 +129,7 @@ export function useReviewers(scope: Scope, page: number, pageSize = 25): Reviewe
       items: query.data.items,
       total: query.data.total,
       reviews: query.data.reviews,
+      flagged: query.data.flagged,
       sampled: false,
       stale: !index.fresh,
       staleSeconds: index.staleSeconds,
@@ -145,6 +149,7 @@ export function useReviewers(scope: Scope, page: number, pageSize = 25): Reviewe
       items: [],
       total: undefined,
       reviews: 0,
+      flagged: 0,
       sampled: false,
       stale: false,
       staleSeconds: 0,

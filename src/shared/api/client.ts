@@ -117,6 +117,10 @@ function toFeedbackEvent(row: FeedbackEventRow): FeedbackEvent {
 
   if (row.agentName) event.agentName = row.agentName;
 
+  if (row.agentImageUrl) event.agentImageUrl = row.agentImageUrl;
+
+  if (row.agentUri) event.agentUri = row.agentUri;
+
   if (row.agentOwner) event.agentOwner = getAddress(row.agentOwner);
 
   if (row.agentWallet) event.agentWallet = getAddress(row.agentWallet);
@@ -125,11 +129,22 @@ function toFeedbackEvent(row: FeedbackEventRow): FeedbackEvent {
 }
 
 function toOwnerEntry(row: OwnerEntryRow): OwnerEntry {
+  const latest: OwnerEntry['latest'] = {
+    chainId: row.latest.chainId,
+    tokenId: BigInt(row.latest.tokenId),
+  };
+
+  if (row.latest.name) latest.name = row.latest.name;
+
+  if (row.latest.imageUrl) latest.imageUrl = row.latest.imageUrl;
+
+  if (row.latest.agentUri) latest.agentUri = row.latest.agentUri;
+
   return {
     owner: getAddress(row.owner),
     agents: row.agents,
     chainIds: row.chainIds,
-    latest: { chainId: row.latest.chainId, tokenId: BigInt(row.latest.tokenId) },
+    latest,
   };
 }
 

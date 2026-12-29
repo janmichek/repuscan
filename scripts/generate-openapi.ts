@@ -17,6 +17,8 @@ import {
   ownerQueryFields,
   probeResultSchema,
   reviewerPageSchema,
+  reviewerProfileQueryFields,
+  reviewerProfileSchema,
   reviewerQueryFields,
   starListSchema,
   starWriteSchema,
@@ -82,6 +84,13 @@ const document = {
         operationId: 'listReviewers',
         parameters: queryParameters(reviewerQueryFields),
         responses: { 200: ok('Reviewer directory', reviewerPageSchema) },
+      },
+    },
+    '/api/reviewers/{address}': {
+      get: {
+        operationId: 'getReviewerProfile',
+        parameters: [path('address'), ...queryParameters(reviewerProfileQueryFields)],
+        responses: { 200: ok('Reviewer profile', reviewerProfileSchema) },
       },
     },
     '/api/owners/directory': {

@@ -17,7 +17,7 @@ export function NetworkCharts({ volume, stats }: { volume: VolumeBucket[]; stats
     <div className="chart-grid">
       <ColumnChart title="Feedback volume" columns={columns} series={VOLUME_SERIES} />
       <ColumnChart
-        title="Rating values, normalised"
+        title="Rating distribution"
         columns={distribution}
         series={COUNT_SERIES}
         marker={stats.average !== null ? { at: stats.average, label: 'network avg' } : undefined}

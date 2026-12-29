@@ -29,7 +29,16 @@ const RESULT = {
   scanned: '3',
   total: '2',
   items: [
-    { owner: OWNER, agents: '2', chain_id: '8453', chain_agents: '2', latest: '9' },
+    {
+      owner: OWNER,
+      agents: '2',
+      chain_id: '8453',
+      chain_agents: '2',
+      latest: '9',
+      latest_name: 'Atlas Broker',
+      latest_image: 'https://example.test/atlas.png',
+      latest_uri: 'https://example.test/atlas.json',
+    },
     { owner: OWNER, agents: '2', chain_id: '1', chain_agents: '1', latest: '4' },
     { owner: OTHER, agents: '1', chain_id: '8453', chain_agents: '1', latest: '8' },
   ],
@@ -46,7 +55,13 @@ describe('ownerStore', () => {
           owner: OWNER,
           agents: 2,
           chainIds: [8453, 1],
-          latest: { chainId: 8453, tokenId: '9' },
+          latest: {
+            chainId: 8453,
+            tokenId: '9',
+            name: 'Atlas Broker',
+            imageUrl: 'https://example.test/atlas.png',
+            agentUri: 'https://example.test/atlas.json',
+          },
         },
         {
           owner: OTHER,
@@ -117,7 +132,13 @@ describe('listOwnerDirectory', () => {
           owner: OWNER,
           agents: 2,
           chainIds: [8453, 1],
-          latest: { chainId: 8453, tokenId: '9' },
+          latest: {
+            chainId: 8453,
+            tokenId: '9',
+            name: 'Atlas Broker',
+            imageUrl: 'https://example.test/atlas.png',
+            agentUri: 'https://example.test/atlas.json',
+          },
         },
         {
           owner: OTHER,

@@ -20,8 +20,9 @@ export function useOwnerAgents() {
     order,
   });
 
-  const scores = useOwnerScores(chain, data?.items);
-  const canSortCreated = data?.sourceKind === 'subgraph';
+  const chainScores = useOwnerScores(chain, data?.scores ? undefined : data?.items);
+  const scores = data?.scores ?? chainScores;
+  const canSortCreated = data?.sourceKind !== 'rpc';
   const createdSort = canSortCreated && sort === 'created' ? order : null;
 
   return {

@@ -34,12 +34,8 @@ export function AgentsPage() {
             ? { id: feed.selectedChain.chainId, name: feed.selectedChain.name }
             : undefined
         }
-        loading={feed.agentsQuery.isLoading}
-        unindexed={unindexed}
         networkCount={feed.envChains.length}
         indexedCount={feed.indexedCount}
-        readingLive={feed.readingLive}
-        total={feed.agentsQuery.data?.total}
       />
       <AgentsResults
         error={feed.agentsQuery.error ? String(feed.agentsQuery.error) : undefined}

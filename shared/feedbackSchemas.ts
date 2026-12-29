@@ -23,6 +23,8 @@ const feedbackEventSchema = z.object({
   createdAt: z.number().int(),
   txHash: hexSchema.optional(),
   agentName: z.string().optional(),
+  agentImageUrl: z.string().optional(),
+  agentUri: z.string().optional(),
   agentOwner: addressSchema.optional(),
   agentWallet: addressSchema.optional(),
 });
@@ -44,6 +46,8 @@ const feedbackSortSchema = z.enum(['network', 'agent', 'reviewer', 'value', 'whe
 /** One entry per `/api/feedbacks` query parameter. */
 export const feedbackQueryFields = {
   ...pageQueryFields(250),
+  /** Only rows left by this reviewer address. */
+  client: addressSchema.optional(),
   sort: feedbackSortSchema.optional(),
   order: z.enum(['asc', 'desc']).optional(),
 };

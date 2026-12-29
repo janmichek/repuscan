@@ -15,6 +15,7 @@ type Props = {
   slug: string;
   agentId: string;
   agentName: string;
+  agentImage?: string | undefined;
   chain: ChainInfo;
   row: Feedback;
 };
@@ -68,7 +69,7 @@ function whenValue(createdAt: number | undefined) {
   );
 }
 
-export function FeedbackDetailSummary({ slug, agentId, agentName, chain, row }: Props) {
+export function FeedbackDetailSummary({ slug, agentId, agentName, agentImage, chain, row }: Props) {
   return (
     <section className="panel tab-panel feedback-detail-summary">
       <dl className="identity-list">
@@ -81,7 +82,11 @@ export function FeedbackDetailSummary({ slug, agentId, agentName, chain, row }: 
               className="address-mark feedback-agent-link"
             >
               <span aria-hidden="true">
-                <AgentAvatar label={agentName} seed={`${chain.chainId}:${agentId}`} />
+                <AgentAvatar
+                  image={agentImage}
+                  label={agentName}
+                  seed={`${chain.chainId}:${agentId}`}
+                />
               </span>
               {agentName}
             </Link>

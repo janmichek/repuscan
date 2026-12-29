@@ -41,7 +41,7 @@ function overview(overrides: Partial<Parameters<typeof ReviewerOverview>[0]> = {
     <ReviewerOverview
       chain={chain}
       profile={buildReviewerProfile(address, items)}
-      feed={{ items, cursor: 'more', since }}
+      activity={[{ day: Math.floor(since / 86_400) * 86_400, count: items.length }]}
       wallet={null}
       walletLoading={false}
       loadingFeed={false}

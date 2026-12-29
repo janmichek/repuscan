@@ -3,7 +3,6 @@ import { DAY, monthLabelsOf } from './activityMath';
 import type { ActivityCell } from './activityMath';
 import { ActivityGridFacts } from './ActivityGridFacts';
 import { ActivityGridHead } from './ActivityGridHead';
-import { ActivityGridLegend } from './ActivityGridLegend';
 import { ActivityGridWeeks } from './ActivityGridWeeks';
 import { usePastDays, usePastTimes } from './activityPast';
 import type { ActivityDay } from './activityPast';
@@ -203,7 +202,6 @@ export function ActivityGrid({
           <div className="activity-body">
             <ActivityGridWeeks weeks={weeks} year={year} labels={labels} scrollRef={gridRef} />
           </div>
-          <ActivityGridLegend />
           <ActivityGridFacts
             year={year}
             total={total}

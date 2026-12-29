@@ -1,24 +1,23 @@
-import { useNavigate } from '@tanstack/react-router';
 import type { ChainInfo, FeedbackEvent } from '../../../shared/lib/explorer';
-import { latestFeedbackColumns, useTable } from '../../../shared/ui';
+import { latestFeedbackColumns, useFeedbackOpen } from '../../../shared/ui';
 import { ReviewerFeedbackRow } from './ReviewerFeedbackRow';
 import { ReviewerTablePanel } from './ReviewerTablePanel';
-import { openReviewerAgent } from './openReviewerAgent';
 import { useTablePage } from '../../../shared/lib/explorer';
+import { useTable } from '../../../shared/ui';
 
 type Props = { items: FeedbackEvent[]; chain: ChainInfo };
 
 const PAGE_SIZE = 25;
 
 function rowKey(row: FeedbackEvent): string {
-  return `${row.chainId ?? 0}:${row.tokenId}:${row.client}:${row.index ?? row.txHash ?? ''}`;
+  return `${row.chainId ?? 0}:${row.tokenId}:${row.client}:${row.index ?? row.txHash ?? row.feedbackURI ?? ''}`;
 }
 
+/** Fallback table for a live window; indexed reviewers page through ReviewerFeedbackPanel. */
 export function ReviewerFeedbackTable({ items, chain }: Props) {
-  const navigate = useNavigate();
   const { sorted, state, toggle, columns } = useTable(items, latestFeedbackColumns(false));
   const paged = useTablePage(sorted, PAGE_SIZE);
-  const open = openReviewerAgent(navigate, chain.slug);
+  const open = useFeedbackOpen(chain.slug);
 
   function onToggle(key: string) {
     paged.resetPage();
