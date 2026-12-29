@@ -24,9 +24,10 @@ test.describe('theme switch', () => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto(PAGE);
 
-    const switchGroup = page.getByRole('group', { name: 'Color theme' });
+    const trigger = page.getByRole('button', { name: /Color theme/ });
 
-    await switchGroup.getByRole('button', { name: 'Dark', exact: true }).click();
+    await trigger.click();
+    await page.getByRole('option', { name: 'Dark', exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(page.locator('body')).toHaveCSS('color', INK.dark);
 
@@ -38,10 +39,12 @@ test.describe('theme switch', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(page.locator('body')).toHaveCSS('color', INK.dark);
 
-    await switchGroup.getByRole('button', { name: 'Light', exact: true }).click();
+    await trigger.click();
+    await page.getByRole('option', { name: 'Light', exact: true }).click();
     await expect(page.locator('body')).toHaveCSS('color', INK.light);
 
-    await switchGroup.getByRole('button', { name: /Auto/ }).click();
+    await trigger.click();
+    await page.getByRole('option', { name: /Auto/ }).click();
     await expect(page.locator('html')).not.toHaveAttribute('data-theme');
     await expect(page.locator('body')).toHaveCSS('color', INK.light);
     expect(await page.evaluate(() => localStorage.getItem('repuscan:theme'))).toBeNull();

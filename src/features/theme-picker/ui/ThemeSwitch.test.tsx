@@ -8,23 +8,32 @@ afterEach(() => {
 });
 
 describe('ThemeSwitch', () => {
-  it('offers auto, light and dark and pins the chosen scheme', () => {
+  it('keeps the options collapsed behind a single icon and pins the chosen scheme', () => {
     document.head.innerHTML = '<meta name="color-scheme" content="light dark">';
     initTheme();
     render(<ThemeSwitch />);
 
-    expect(screen.getByRole('group', { name: 'Color theme' })).toBeTruthy();
+    const trigger = screen.getByRole('button', { name: /Color theme/ });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Light' }));
+    expect(screen.queryByRole('option')).toBeNull();
+
+    fireEvent.click(trigger);
+
+    expect(screen.getByRole('listbox', { name: 'Color theme' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('option', { name: 'Light' }));
 
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
     expect(localStorage.getItem('repuscan:theme')).toBe('light');
+    expect(screen.queryByRole('option')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Dark' }));
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole('option', { name: 'Dark' }));
 
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
 
-    fireEvent.click(screen.getByRole('button', { name: /Auto/ }));
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole('option', { name: /Auto/ }));
 
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
     expect(localStorage.getItem('repuscan:theme')).toBeNull();
