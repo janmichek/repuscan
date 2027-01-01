@@ -10052,10 +10052,12 @@ textarea,
   filter: drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 26%, transparent));
 }
 
-.brand-loader-mark .brand-mark-star {
+.brand-mark-star {
+  /* The star is a normal element (not <mask> content) so its transform can spin
+     the cut-out around its own centre, inside the letter. */
+  mix-blend-mode: destination-out;
   transform-box: fill-box;
   transform-origin: 50% 50%;
-  animation: brand-loader-star-spin 8s linear infinite;
 }
 
 .brand-loader-label {
@@ -10084,55 +10086,6 @@ textarea,
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.08em;
-}
-
-/* Quick snaps separated by slow crawls, so the spin never feels mechanical. */
-@keyframes brand-loader-star-spin {
-  0% {
-    transform: rotate(0turn);
-  }
-
-  5% {
-    transform: rotate(0.32turn);
-  }
-
-  14% {
-    transform: rotate(0.36turn);
-  }
-
-  28% {
-    transform: rotate(0.39turn);
-  }
-
-  34% {
-    transform: rotate(0.76turn);
-  }
-
-  45% {
-    transform: rotate(0.8turn);
-  }
-
-  62% {
-    transform: rotate(0.83turn);
-  }
-
-  68% {
-    transform: rotate(1.16turn);
-  }
-
-  79% {
-    transform: rotate(1.2turn);
-  }
-
-  100% {
-    transform: rotate(2turn);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .brand-loader-mark .brand-mark-star {
-    animation: none;
-  }
 }
 
 /* Identity tab: two records, a quality meter and full-width services. ---- */
