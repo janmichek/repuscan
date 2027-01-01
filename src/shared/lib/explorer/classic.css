@@ -10052,10 +10052,6 @@ textarea,
   filter: drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 26%, transparent));
 }
 
-.brand-mark-star {
-  /* Star is mask content; no blend/transform needed. */
-}
-
 .brand-loader-label {
   font-family: var(--mono);
   font-size: 9.5px;
