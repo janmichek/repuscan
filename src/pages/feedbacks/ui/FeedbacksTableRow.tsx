@@ -31,13 +31,13 @@ export function FeedbacksTableRow({ row, slug, all, onOpen }: Props) {
       }}
     >
       {all && chain ? (
-        <td>
+        <td className="chain-td">
           <ChainName chainId={row.chainId} name={chain.name} />
         </td>
       ) : null}
       <FeedbacksAgentCell row={row} />
       <FeedbacksReviewerCell row={row} slug={slug} />
-      <td className="num">
+      <td className="num value-td">
         <b>{formatScore(row.value)}</b>
       </td>
       <FeedbackTagsCell row={row} />

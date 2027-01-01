@@ -18,7 +18,7 @@ export function FeedbacksTable({ rows, columns, all, slug, sortState, toggle, on
 
   return (
     <TableWrap>
-      <table>
+      <table className="feedbacks-table">
         <thead>
           <SortHeaderRow columns={columns} state={sortState} toggle={toggle} />
         </thead>

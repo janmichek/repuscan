@@ -281,3 +281,77 @@ test('keeps the pager usable when an index page fails', async ({ page }) => {
   await expect(page.getByRole('cell', { name: /Beta/ })).toBeVisible();
   await expect(page.getByText(/Could not load this page of feedback/)).toHaveCount(0);
 });
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  const phoneNetwork = {
+    code: 'BASE',
+    name: 'Base',
+    shortName: 'Base',
+    slug: 'base',
+    symbol: 'B',
+    color: 'blue',
+    chainId: 8453,
+    testnet: false,
+    lastIndexedBlock: 10_000,
+    syncStatus: 'ok',
+    syncedAt: now - 3_600,
+    headBlock: 10_100,
+    lagBlocks: 100,
+    indexed: true,
+  };
+
+  test('reads a feedback row as one card, not a clipped table', async ({ page }) => {
+    await page.route('**/*', (route) => {
+      const url = new URL(route.request().url());
+
+      if (url.pathname === '/api/networks') return route.fulfill({ json: [phoneNetwork] });
+
+      if (url.pathname === '/api/feedbacks') {
+        return route.fulfill({
+          json: {
+            items: [
+              {
+                ...feedbackRow('0x1111111111111111111111111111111111111111', '1', 'Alpha', 90),
+                tag1: 'quality',
+              },
+            ],
+            hasMore: false,
+            total: 1,
+            agents: 1,
+            reviewers: 1,
+          },
+        });
+      }
+
+      if (url.hostname === '127.0.0.1' || url.hostname === 'localhost') return route.continue();
+
+      return route.fulfill({ status: 404, json: { error: 'not mocked' } });
+    });
+
+    await page.goto('/feedbacks/base');
+
+    const table = page.locator('.feedbacks-table');
+    const row = table.locator('tbody tr').first();
+
+    // The header row gives way to the card, and the row's own facts stay on screen.
+    await expect(table.locator('thead')).toBeHidden();
+    await expect(row.getByText('Alpha')).toBeVisible();
+    await expect(row.getByText('90')).toBeVisible();
+    await expect(row.getByText('quality')).toBeVisible();
+    await expect(row.getByText('2m ago')).toBeVisible();
+
+    // Nothing is parked off screen behind a horizontal scroll.
+    const hidden = await page
+      .locator('.table-wrap')
+      .evaluate((el) => el.scrollWidth - el.clientWidth);
+
+    expect(hidden).toBeLessThanOrEqual(0);
+
+    // The whole card is still one link to the row's detail page.
+    await row.click();
+
+    await expect(page).toHaveURL(/\/feedbacks\/base\/1\/0\?client=0x111/);
+  });
+});
