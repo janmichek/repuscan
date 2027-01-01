@@ -75,7 +75,7 @@
     "@typescript/native": "npm:typescript@^7.0.2",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "5.1.2",
-    "chromatic": "^18.15.6",
+    "chromatic": "^19.0.1",
     "esbuild": "0.28.2",
     "fallow": "^3.58.0",
     "happy-dom": "^21.0.3",
