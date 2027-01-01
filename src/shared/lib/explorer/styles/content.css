@@ -65,15 +65,43 @@
   right: 8%;
   width: 120px;
   height: 64px;
-  background-image: radial-gradient(
-    circle at center,
-    color-mix(in srgb, var(--star) 60%, transparent) 0 1px,
-    transparent 1.4px
+  background-image: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--star) 42%, transparent) 0%,
+    color-mix(in srgb, var(--star) 72%, transparent) 32%,
+    color-mix(in srgb, var(--star) 100%, transparent) 50%,
+    color-mix(in srgb, var(--star) 72%, transparent) 68%,
+    color-mix(in srgb, var(--star) 42%, transparent) 100%
   );
-  background-size: 15px 13px;
-  mask-image: radial-gradient(ellipse at center, #000 8%, transparent 72%);
+  background-position: 0% 50%;
+  background-repeat: no-repeat;
+  background-size: 220% 100%;
+  -webkit-mask-image:
+    radial-gradient(circle at center, #000 0 1px, transparent 1.4px),
+    radial-gradient(ellipse at center, #000 8%, transparent 72%);
+  mask-image:
+    radial-gradient(circle at center, #000 0 1px, transparent 1.4px),
+    radial-gradient(ellipse at center, #000 8%, transparent 72%);
+  -webkit-mask-repeat: repeat, no-repeat;
+  mask-repeat: repeat, no-repeat;
+  -webkit-mask-size:
+    15px 13px,
+    100% 100%;
+  mask-size:
+    15px 13px,
+    100% 100%;
+  -webkit-mask-position:
+    0 0,
+    0 0;
+  mask-position:
+    0 0,
+    0 0;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
   opacity: 0.42;
-  animation: dots-in 0.3s ease-out both;
+  animation:
+    dots-in 0.3s ease-out both,
+    dots-wave 9s ease-in-out infinite alternate;
   pointer-events: none;
 }
 

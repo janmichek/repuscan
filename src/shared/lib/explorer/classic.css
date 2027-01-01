@@ -7387,6 +7387,16 @@ input::placeholder {
   }
 }
 
+@keyframes dots-wave {
+  from {
+    background-position: 0% 50%;
+  }
+
+  to {
+    background-position: 100% 50%;
+  }
+}
+
 /* States: seam ground, one dot cluster, no gradient type. ----------------- */
 
 .state {
@@ -7913,6 +7923,7 @@ footer::before {
   .tile,
   .score-card,
   .state,
+  .state::after,
   .table-wrap tbody tr:not(.detail-row),
   .tabpanel[data-state='active'],
   .score-ring-fill,
@@ -8292,75 +8303,44 @@ button.star-toggle:active {
 }
 
 .state::after {
+  --state-dots:
+    radial-gradient(circle at 74% 16%, rgb(0 0 0 / 66%) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 86% 28%, rgb(0 0 0 / 48%) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 92% 15%, rgb(0 0 0 / 54%) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 66% 34%, rgb(0 0 0 / 40%) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 79% 42%, rgb(0 0 0 / 58%) 0 1.1px, transparent 1.7px),
+    radial-gradient(circle at 91% 50%, rgb(0 0 0 / 34%) 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 70% 58%, rgb(0 0 0 / 46%) 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 82% 66%, rgb(0 0 0 / 30%) 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 94% 72%, rgb(0 0 0 / 42%) 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 61% 74%, rgb(0 0 0 / 26%) 0 0.6px, transparent 1.2px),
+    radial-gradient(circle at 76% 84%, rgb(0 0 0 / 38%) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 88% 88%, rgb(0 0 0 / 24%) 0 0.6px, transparent 1.2px);
   content: '';
   position: absolute;
   top: 14px;
   right: 3%;
   width: 196px;
   height: 134px;
-  background-image:
-    radial-gradient(
-      circle at 74% 16%,
-      color-mix(in srgb, var(--star) 66%, transparent) 0 1.2px,
-      transparent 1.8px
-    ),
-    radial-gradient(
-      circle at 86% 28%,
-      color-mix(in srgb, var(--star) 48%, transparent) 0 0.8px,
-      transparent 1.4px
-    ),
-    radial-gradient(
-      circle at 92% 15%,
-      color-mix(in srgb, var(--star) 54%, transparent) 0 1px,
-      transparent 1.5px
-    ),
-    radial-gradient(
-      circle at 66% 34%,
-      color-mix(in srgb, var(--star) 40%, transparent) 0 0.8px,
-      transparent 1.4px
-    ),
-    radial-gradient(
-      circle at 79% 42%,
-      color-mix(in srgb, var(--star) 58%, transparent) 0 1.1px,
-      transparent 1.7px
-    ),
-    radial-gradient(
-      circle at 91% 50%,
-      color-mix(in srgb, var(--star) 34%, transparent) 0 0.7px,
-      transparent 1.3px
-    ),
-    radial-gradient(
-      circle at 70% 58%,
-      color-mix(in srgb, var(--star) 46%, transparent) 0 0.9px,
-      transparent 1.5px
-    ),
-    radial-gradient(
-      circle at 82% 66%,
-      color-mix(in srgb, var(--star) 30%, transparent) 0 0.7px,
-      transparent 1.3px
-    ),
-    radial-gradient(
-      circle at 94% 72%,
-      color-mix(in srgb, var(--star) 42%, transparent) 0 0.9px,
-      transparent 1.5px
-    ),
-    radial-gradient(
-      circle at 61% 74%,
-      color-mix(in srgb, var(--star) 26%, transparent) 0 0.6px,
-      transparent 1.2px
-    ),
-    radial-gradient(
-      circle at 76% 84%,
-      color-mix(in srgb, var(--star) 38%, transparent) 0 0.8px,
-      transparent 1.4px
-    ),
-    radial-gradient(
-      circle at 88% 88%,
-      color-mix(in srgb, var(--star) 24%, transparent) 0 0.6px,
-      transparent 1.2px
-    );
+  background-image: linear-gradient(
+    105deg,
+    color-mix(in srgb, var(--star) 40%, transparent) 0%,
+    color-mix(in srgb, var(--star) 68%, transparent) 30%,
+    color-mix(in srgb, var(--star) 100%, transparent) 50%,
+    color-mix(in srgb, var(--star) 68%, transparent) 70%,
+    color-mix(in srgb, var(--star) 40%, transparent) 100%
+  );
+  background-position: 0% 50%;
   background-repeat: no-repeat;
+  background-size: 240% 100%;
+  -webkit-mask-image: var(--state-dots);
+  mask-image: var(--state-dots);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
   opacity: 0.62;
+  animation: dots-wave 11s ease-in-out infinite alternate;
   pointer-events: none;
 }
 
@@ -8536,7 +8516,8 @@ tbody tr:hover .addr-identicon {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .state {
+  .state,
+  .state::after {
     animation: none !important;
   }
 }
