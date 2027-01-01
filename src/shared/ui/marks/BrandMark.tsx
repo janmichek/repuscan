@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
 type Props = {
   size?: number | undefined;
@@ -12,6 +12,10 @@ const R_OUTER = 'M4.2 3.2 H13.2 A5.4 5.4 0 0 1 16.12 13.14 L21.29 21 H16.5 L11.8
 
 const STAR_CUT =
   'M11.1 4.7 L12.13 7.38 L15 7.53 L12.76 9.34 L13.51 12.12 L11.1 10.55 L8.69 12.12 L9.44 9.34 L7.2 7.53 L10.07 7.38 Z';
+
+// Bounding-box centre of the star; matches transform-origin 50% 50%.
+const STAR_CX = 11.1;
+const STAR_CY = (4.7 + 12.12) / 2;
 
 const STAR_TURN_KEYFRAMES: Array<{ p: number; turns: number }> = [
   { p: 0, turns: 0 },
@@ -47,61 +51,90 @@ function turnsAt(progress: number): number {
   return result;
 }
 
+function rotatePath(d: string, angle: number): string {
+  const rad = (angle * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+
+  return d.replace(
+    /([ML])\s*(-?[\d.]+)\s+(-?[\d.]+)/g,
+    (_m: string, cmd: string, x: string, y: string) => {
+      const px = parseFloat(x);
+      const py = parseFloat(y);
+      const rx = STAR_CX + (px - STAR_CX) * cos - (py - STAR_CY) * sin;
+      const ry = STAR_CY + (px - STAR_CX) * sin + (py - STAR_CY) * cos;
+
+      return `${cmd}${rx.toFixed(2)} ${ry.toFixed(2)}`;
+    }
+  );
+}
+
 /**
  * The repuscan mark: a geometric R with a five-point star cut out of its bowl
- * as true negative space. It doubles as the capital initial in the wordmark
- * lockup; the favicon renders the same glyph on a night tile.
- *
- * The star is painted with `mix-blend-mode: destination-out` so it erases the R
- * beneath it (a real hole) while staying a normal element whose transform can
- * animate. CSS transforms do not apply to elements inside a `<mask>`, so the
- * star cannot be spun while it is mask content — hence no `<mask>` here.
+ * as true negative space. The star is erased with an SVG <mask> (a supported
+ * technique) so the cut-out stays a real hole and does not bleed into the
+ * backdrop. The star is animated by rotating its path geometry directly,
+ * because CSS transforms do not apply to elements inside a <mask>.
  */
 export function BrandMark({ size = 28, decorative, animated }: Props) {
   const starRef = useRef<SVGPathElement | null>(null);
   const frameRef = useRef<number | null>(null);
   const startedRef = useRef<number>(0);
+  const maskId = `brand-mark-star-${useId().replace(/:/g, '')}`;
 
   useEffect(() => {
     const el = starRef.current;
-    let cleanup: (() => void) | undefined;
 
-    if (animated && el) {
-      const mql = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!animated || !el) return () => {};
 
-      if (!mql.matches) {
-        const duration = 8000;
+    const mql = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-        startedRef.current = performance.now();
+    const stop = () => {
+      if (frameRef.current !== null) {
+        cancelAnimationFrame(frameRef.current);
+        frameRef.current = null;
+      }
 
-        const loop = (now: number) => {
-          const current = starRef.current;
+      el.setAttribute('d', STAR_CUT);
+    };
 
-          if (!current) return;
+    const start = () => {
+      if (mql.matches) return;
+      startedRef.current = performance.now();
 
-          const progress = ((now - startedRef.current) % duration) / duration;
-          const angle = turnsAt(progress) * 360;
+      const loop = (now: number) => {
+        const current = starRef.current;
 
-          el.style.transform = `rotate(${angle}deg)`;
+        if (!current) return;
 
-          frameRef.current = requestAnimationFrame(loop);
-        };
+        const progress = ((now - startedRef.current) % 8000) / 8000;
+        const angle = turnsAt(progress) * 360;
+
+        current.setAttribute('d', rotatePath(STAR_CUT, angle));
 
         frameRef.current = requestAnimationFrame(loop);
+      };
 
-        cleanup = () => {
-          if (frameRef.current !== null) {
-            cancelAnimationFrame(frameRef.current);
+      frameRef.current = requestAnimationFrame(loop);
+    };
 
-            frameRef.current = null;
-          }
-
-          el.style.transform = '';
-        };
+    const onChange = () => {
+      if (mql.matches) {
+        stop();
+      } else {
+        stop();
+        start();
       }
-    }
+    };
 
-    return cleanup;
+    if (!mql.matches) start();
+
+    mql.addEventListener('change', onChange);
+
+    return () => {
+      mql.removeEventListener('change', onChange);
+      stop();
+    };
   }, [animated]);
 
   return (
@@ -114,8 +147,13 @@ export function BrandMark({ size = 28, decorative, animated }: Props) {
       aria-label={decorative ? undefined : 'repuscan'}
       aria-hidden={decorative ? true : undefined}
     >
-      <path d={R_OUTER} fill="currentColor" />
-      <path ref={starRef} className="brand-mark-star" d={STAR_CUT} fill="currentColor" />
+      <defs>
+        <mask id={maskId} maskUnits="userSpaceOnUse">
+          <rect x="4.2" y="3.2" width="17.09" height="17.8" fill="white" />
+          <path ref={starRef} d={STAR_CUT} fill="black" />
+        </mask>
+      </defs>
+      <path d={R_OUTER} fill="currentColor" mask={`url(#${maskId})`} />
     </svg>
   );
 }

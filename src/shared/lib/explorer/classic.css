@@ -10053,11 +10053,7 @@ textarea,
 }
 
 .brand-mark-star {
-  /* The star is a normal element (not <mask> content) so its transform can spin
-     the cut-out around its own centre, inside the letter. */
-  mix-blend-mode: destination-out;
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
+  /* Star is mask content; no blend/transform needed. */
 }
 
 .brand-loader-label {
